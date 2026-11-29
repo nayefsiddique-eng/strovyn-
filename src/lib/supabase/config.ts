@@ -74,6 +74,12 @@ export function isValidSupabaseKeyStructure(
  * configuration is valid.
  */
 export function isSupabaseAnonConfigured(): boolean {
+  if (
+    process.env.STROVYN_DESIGN_PREVIEW === 'true' ||
+    process.env.NEXT_PUBLIC_DESIGN_PREVIEW === 'true'
+  ) {
+    return false;
+  }
   return (
     isValidSupabaseUrl(process.env.NEXT_PUBLIC_SUPABASE_URL) &&
     isValidSupabaseKeyStructure(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, 'anon')

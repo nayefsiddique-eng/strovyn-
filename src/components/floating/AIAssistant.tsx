@@ -3,6 +3,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
+  DESIGN_PREVIEW_FORM_NOTICE,
+  IS_CLIENT_DESIGN_PREVIEW,
+} from '@/lib/previewClient';
+import {
   ArrowUpRight,
   CheckCircle2,
   ClipboardList,
@@ -316,6 +320,11 @@ export const AIAssistant: React.FC = () => {
       return;
     }
 
+    if (IS_CLIENT_DESIGN_PREVIEW) {
+      setQuoteError(DESIGN_PREVIEW_FORM_NOTICE);
+      return;
+    }
+
     if (!idempotencyKeyRef.current) {
       idempotencyKeyRef.current =
         typeof crypto !== 'undefined' && crypto.randomUUID
@@ -514,6 +523,14 @@ export const AIAssistant: React.FC = () => {
             <>
               {/* Conversation Viewport */}
               <div className="flex-1 min-h-[210px] overflow-y-auto overflow-x-hidden p-4 space-y-3.5 text-[12.5px] bg-ivory-light dark:bg-[#191A18]">
+                {IS_CLIENT_DESIGN_PREVIEW && (
+                  <div
+                    role="note"
+                    className="px-3 py-2 bg-ivory-dark/70 dark:bg-[#222320] border border-warm-grey/40 dark:border-white/15 font-mono text-[10px] uppercase tracking-[0.12em] text-charcoal/80 dark:text-[#E5E2DC]"
+                  >
+                    Design preview — demonstration responses only.
+                  </div>
+                )}
                 {messages.map((msg, idx) => (
                   <div
                     key={idx}
@@ -732,6 +749,14 @@ export const AIAssistant: React.FC = () => {
                 </div>
               ) : (
                 <form onSubmit={handleQuoteSubmit} className="space-y-3">
+                  {IS_CLIENT_DESIGN_PREVIEW && (
+                    <div
+                      role="note"
+                      className="p-2.5 bg-ivory-dark/70 dark:bg-[#222320] border border-warm-grey/40 dark:border-white/15 font-mono text-[10px] uppercase tracking-[0.12em] text-charcoal/80 dark:text-[#E5E2DC]"
+                    >
+                      {DESIGN_PREVIEW_FORM_NOTICE}
+                    </div>
+                  )}
                   <div className="space-y-1">
                     <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-bronze dark:text-[#C9B28F] font-semibold">
                       Guided Project Intake

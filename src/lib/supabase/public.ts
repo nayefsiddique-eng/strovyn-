@@ -1,5 +1,6 @@
 import 'server-only';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { IS_DESIGN_PREVIEW } from '@/lib/preview';
 import {
   isSupabaseAnonConfigured,
   isValidSupabaseKeyStructure,
@@ -13,6 +14,9 @@ export const isPublicSupabaseConfigured = isSupabaseAnonConfigured;
  * paths (`status = 'published'`). Uses only the public anon key.
  */
 export function createPublicSupabaseClient(): SupabaseClient {
+  if (IS_DESIGN_PREVIEW) {
+    throw new Error('Public Supabase client is disabled in design-preview mode.');
+  }
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
 

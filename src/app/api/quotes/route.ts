@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { previewGuard } from '@/lib/preview';
 import { createHash } from 'crypto';
 import { addQuote, AttachmentClaimError } from '@/lib/db/mockData';
 import {
@@ -51,6 +52,8 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const previewR = previewGuard('Quote submission');
+  if (previewR) return previewR;
   try {
     const clientIp = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'local-client';
     const rateCheck = await checkRateLimit(`quote_${clientIp}`, 5, 300000);

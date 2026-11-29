@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { previewGuard } from '@/lib/preview';
 import { createHash } from 'crypto';
 import { validateVacancyForPublicApplication } from '@/lib/cms/careersService';
 import { EditorialHttpError } from '@/lib/cms/http';
@@ -51,6 +52,8 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const previewR = previewGuard('Career application submission');
+  if (previewR) return previewR;
   try {
     const clientIp = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'local-client';
     const rateCheck = await checkRateLimit(`application_${clientIp}`, 5, 600000);

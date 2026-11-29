@@ -6,6 +6,10 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
 import { Select } from '@/components/ui/Select';
+import {
+  DESIGN_PREVIEW_FORM_NOTICE,
+  IS_CLIENT_DESIGN_PREVIEW,
+} from '@/lib/previewClient';
 
 const INITIAL_FORM_STATE = {
   fullName: '',
@@ -129,6 +133,11 @@ function ContactFormContent() {
     }
     if (formState.description.trim().length < 10) {
       setErrorMsg('Please provide a brief project scope description (at least 10 characters).');
+      return;
+    }
+
+    if (IS_CLIENT_DESIGN_PREVIEW) {
+      setErrorMsg(DESIGN_PREVIEW_FORM_NOTICE);
       return;
     }
 
@@ -276,6 +285,14 @@ function ContactFormContent() {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-6">
+                  {IS_CLIENT_DESIGN_PREVIEW && (
+                    <div
+                      role="note"
+                      className="p-3.5 bg-ivory-dark/60 dark:bg-[#222320] border border-warm-grey/40 dark:border-white/15 font-mono text-[11px] uppercase tracking-[0.14em] text-charcoal/80 dark:text-[#E5E2DC]"
+                    >
+                      {DESIGN_PREVIEW_FORM_NOTICE}
+                    </div>
+                  )}
                   {errorMsg && (
                     <div role="alert" className="p-4 bg-red-50 border border-red-300 text-xs text-red-800">
                       {errorMsg}
@@ -395,6 +412,10 @@ function ContactFormContent() {
                       onChange={async (e) => {
                         const file = e.target.files?.[0];
                         if (!file) return;
+                        if (IS_CLIENT_DESIGN_PREVIEW) {
+                          setErrorMsg(DESIGN_PREVIEW_FORM_NOTICE);
+                          return;
+                        }
                         setUploading(true);
                         setErrorMsg('');
                         const fd = new FormData();

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { IS_DESIGN_PREVIEW } from '@/lib/preview';
 import { aiAssistantSchema } from '@/lib/security/schemas';
 import { readJsonBodyWithLimit } from '@/lib/security/requestLimits';
 import {
@@ -399,19 +400,21 @@ export async function POST(req: Request) {
       return buildErrorResponse('Please enter a valid question for STRO.', 400);
     }
 
-    // 3. Cross-Instance Rate Limiting & Daily Usage Protection
-    const clientIp =
-      req.headers.get('x-nf-client-connection-ip')?.trim() ||
-      req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-      'local-client';
+    // 3. Cross-Instance Rate Limiting & Daily Usage Protection (skipped in design-preview mode)
+    if (!IS_DESIGN_PREVIEW) {
+      const clientIp =
+        req.headers.get('x-nf-client-connection-ip')?.trim() ||
+        req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+        'local-client';
 
-    const abuseCheck = await checkStroPublicAbuseLimits({ clientIp, sessionId });
-    if (!abuseCheck.allowed) {
-      return buildErrorResponse(
-        abuseCheck.reason ||
-          'Too many requests in a short period. Please wait a moment before sending another message.',
-        429
-      );
+      const abuseCheck = await checkStroPublicAbuseLimits({ clientIp, sessionId });
+      if (!abuseCheck.allowed) {
+        return buildErrorResponse(
+          abuseCheck.reason ||
+            'Too many requests in a short period. Please wait a moment before sending another message.',
+          429
+        );
+      }
     }
 
     // 4. Sanitize & normalize client history (strips serialized JSON objects if any existed)
@@ -437,6 +440,18 @@ export async function POST(req: Request) {
 
     // 5. Classify intent for contextual fallback & suggested action chips
     const classified = classifyStroIntent(message, cleanHistory);
+
+    // In design-preview mode: skip Gemini, return the local classifier response directly
+    if (IS_DESIGN_PREVIEW) {
+      return NextResponse.json({
+        success: true,
+        preview: true,
+        reply: { role: 'assistant' as const, content: classified.message },
+        message: classified.message,
+        intent: classified.intent,
+        actions: classified.actions,
+      });
+    }
 
     const result = await generateStroConversationalReply({
       message,

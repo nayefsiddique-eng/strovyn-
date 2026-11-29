@@ -2,6 +2,10 @@
 
 import React, { useRef, useState } from 'react';
 import {
+  DESIGN_PREVIEW_FORM_NOTICE,
+  IS_CLIENT_DESIGN_PREVIEW,
+} from '@/lib/previewClient';
+import {
   AlertTriangle,
   CheckCircle2,
   FileText,
@@ -151,6 +155,11 @@ export function PublicInsuranceSection({ status }: PublicInsuranceSectionProps) 
         setErrorMessage('Please confirm you understand the incident notification statement.');
         return;
       }
+    }
+
+    if (IS_CLIENT_DESIGN_PREVIEW) {
+      setErrorMessage(DESIGN_PREVIEW_FORM_NOTICE);
+      return;
     }
 
     if (!idempotencyKeyRef.current) {
@@ -384,6 +393,14 @@ export function PublicInsuranceSection({ status }: PublicInsuranceSectionProps) 
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+              {IS_CLIENT_DESIGN_PREVIEW && (
+                <div
+                  role="note"
+                  className="p-3.5 bg-ivory-dark/60 dark:bg-[#222320] border border-warm-grey/40 dark:border-white/15 font-mono text-[11px] uppercase tracking-[0.14em] text-charcoal/80 dark:text-[#E5E2DC]"
+                >
+                  {DESIGN_PREVIEW_FORM_NOTICE}
+                </div>
+              )}
               {/* Honeypot anti-spam field */}
               <div className="hidden" aria-hidden="true">
                 <label htmlFor="ins-website-hp">Website</label>

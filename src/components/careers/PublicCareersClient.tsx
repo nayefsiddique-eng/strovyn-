@@ -5,6 +5,10 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
 import type { PublicVacancyItem } from '@/lib/cms/publicCareers';
+import {
+  DESIGN_PREVIEW_FORM_NOTICE,
+  IS_CLIENT_DESIGN_PREVIEW,
+} from '@/lib/previewClient';
 
 function formatDeadline(iso: string | null): string | null {
   if (!iso) return null;
@@ -58,6 +62,10 @@ export function PublicCareersClient({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (loading || uploadingResume) return;
+    if (IS_CLIENT_DESIGN_PREVIEW) {
+      setErrorMsg(DESIGN_PREVIEW_FORM_NOTICE);
+      return;
+    }
     setLoading(true);
     setErrorMsg('');
 
@@ -241,6 +249,14 @@ export function PublicCareersClient({
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-6">
+              {IS_CLIENT_DESIGN_PREVIEW && (
+                <div
+                  role="note"
+                  className="p-3.5 bg-ivory-dark/60 dark:bg-[#222320] border border-warm-grey/40 dark:border-white/15 font-mono text-[11px] uppercase tracking-[0.14em] text-charcoal/80 dark:text-[#E5E2DC]"
+                >
+                  {DESIGN_PREVIEW_FORM_NOTICE}
+                </div>
+              )}
               {errorMsg && (
                 <div
                   role="alert"
@@ -373,6 +389,10 @@ export function PublicCareersClient({
                   onChange={async (e) => {
                     const file = e.target.files?.[0];
                     if (!file) return;
+                    if (IS_CLIENT_DESIGN_PREVIEW) {
+                      setErrorMsg(DESIGN_PREVIEW_FORM_NOTICE);
+                      return;
+                    }
                     setUploadingResume(true);
                     setErrorMsg('');
                     const fd = new FormData();
