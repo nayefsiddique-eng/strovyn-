@@ -249,7 +249,7 @@ export const FeaturedProjects: React.FC<FeaturedProjectsProps> = ({
                   className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#A70401] dark:text-[#F43125] hover:text-[#161413] dark:hover:text-white font-bold transition-colors inline-flex items-center gap-2"
                 >
                   <span>Explore Case Study</span>
-                  <span aria-hidden="true">&nearr;</span>
+                  <span aria-hidden="true">&#8599;</span>
                 </Link>
               </div>
             </div>

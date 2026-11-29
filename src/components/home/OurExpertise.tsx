@@ -163,7 +163,7 @@ export const OurExpertise: React.FC<OurExpertiseProps> = ({ className = '' }) =>
                         className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[#161413] dark:text-[#F5F3EF] hover:text-[#A70401] dark:hover:text-[#F43125] font-bold pt-1"
                       >
                         <span>Explore Specifications</span>
-                        <span aria-hidden="true">&nearr;</span>
+                        <span aria-hidden="true">&#8599;</span>
                       </Link>
                     </div>
                   )}
@@ -202,7 +202,7 @@ export const OurExpertise: React.FC<OurExpertiseProps> = ({ className = '' }) =>
                   </p>
                 </div>
                 <span className="font-mono text-xs uppercase tracking-widest text-[#65625D] dark:text-[#A19E97] group-hover:text-[#A70401] dark:group-hover:text-[#F43125]">
-                  Specs &nearr;
+                  Specs &#8599;
                 </span>
               </div>
             </Link>

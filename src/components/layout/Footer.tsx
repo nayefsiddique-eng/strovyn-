@@ -83,7 +83,7 @@ export const Footer: React.FC<FooterProps> = ({ className }) => {
               className="inline-flex items-center justify-center gap-2 bg-[#A70401] hover:bg-[#F5F3EF] text-white hover:text-[#0B0A09] px-7 py-3.5 font-mono text-[11px] uppercase tracking-[0.22em] transition-colors shrink-0 self-start lg:self-end"
             >
               <span>Start a Project</span>
-              <span aria-hidden="true">&nearr;</span>
+              <span aria-hidden="true">&#8599;</span>
             </Link>
           </div>
 
@@ -246,7 +246,7 @@ export const Footer: React.FC<FooterProps> = ({ className }) => {
       </section>
 
       {/* Bottom Legal Bar */}
-      <div className="border-t border-white/10 pt-7 pb-24 md:pb-8">
+      <div className="border-t border-white/10 pt-7 pb-24 md:pb-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {legalNotice && (
             <div

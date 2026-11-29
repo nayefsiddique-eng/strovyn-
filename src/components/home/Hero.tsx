@@ -121,7 +121,7 @@ export const Hero: React.FC<HeroProps> = ({
                 className="inline-flex items-center gap-3 bg-[#A70401] hover:bg-[#161413] text-white dark:hover:bg-[#F5F3EF] dark:hover:text-[#131211] px-8 py-4 font-mono text-xs uppercase tracking-[0.2em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A70401]"
               >
                 <span>Start a Project</span>
-                <span aria-hidden="true">&nearr;</span>
+                <span aria-hidden="true">&#8599;</span>
               </Link>
 
               <Link
@@ -170,7 +170,7 @@ export const Hero: React.FC<HeroProps> = ({
 
       {/* Bottom Scroll Anchor */}
       <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4">
-        <div className="flex items-center justify-between border-t border-[#E2DFDA] dark:border-[#2F2D27] pt-4 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.24em] text-[#65625D] dark:text-[#A19E97]">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E2DFDA] dark:border-[#2F2D27] pt-4 md:pr-60 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.24em] text-[#65625D] dark:text-[#A19E97]">
           <a
             href="#editorial-statement"
             className="inline-flex items-center gap-2 hover:text-[#A70401] dark:hover:text-[#F43125] transition-colors"
@@ -178,7 +178,7 @@ export const Hero: React.FC<HeroProps> = ({
             <span aria-hidden="true">&darr;</span>
             <span>Scroll</span>
           </a>
-          <span>Residential &middot; Heritage &middot; Commercial</span>
+          <span className="hidden sm:inline">Residential &middot; Heritage &middot; Commercial</span>
         </div>
       </div>
     </section>
