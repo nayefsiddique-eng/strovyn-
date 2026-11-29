@@ -141,10 +141,10 @@ export const ClientExperiencesCarousel: React.FC<ClientExperiencesCarouselProps>
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between border-b border-warm-grey/30 pb-6 mb-12 md:mb-16 gap-6">
           <div>
-            <span className="font-sans text-xs sm:text-sm uppercase tracking-[0.2em] text-bronze font-medium block mb-3">
-              [ 04 / CLIENT EXPERIENCES ]
+            <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#A70401] dark:text-[#F43125] block mb-3">
+              Word of Mouth
             </span>
-            <h2 className="type-section-title text-3xl sm:text-4xl md:text-5xl text-charcoal max-w-2xl">
+            <h2 className="type-section-title text-4xl sm:text-5xl text-[#161413] dark:text-[#F5F3EF] max-w-2xl uppercase">
               The Finish Speaks. So Do Our Clients.
             </h2>
           </div>

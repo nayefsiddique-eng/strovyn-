@@ -49,8 +49,8 @@ export default async function ServiceDetailPage({ params }: Props) {
 
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-3xl">
-            <span className="font-sans text-xs uppercase tracking-[0.2em] text-bronze font-medium block mb-3">
-              [ DISCIPLINE {service.number} &mdash; {service.category} ]
+            <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#A70401] dark:text-[#F43125] block mb-3">
+              Discipline {service.number} &mdash; {service.category}
             </span>
             <h1 className="type-page-title text-4xl sm:text-5xl md:text-6xl text-charcoal">
               {service.title}

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Search, ChevronDown, ChevronUp, HelpCircle } from 'lucide-react';
+import { Search, ChevronDown, ChevronUp } from 'lucide-react';
 
 interface FAQItem {
   question: string;
@@ -70,16 +70,16 @@ export const SearchableFAQ: React.FC = () => {
   });
 
   return (
-    <section aria-label="Frequently Asked Questions" className="py-20 md:py-28 px-6 sm:px-8 lg:px-12 max-w-7xl mx-auto border-b border-warm-grey/30">
+    <section aria-label="Frequently Asked Questions" className="py-20 md:py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-b border-[#E2DFDA] dark:border-[#2F2D27]">
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-12">
-          <span className="font-sans text-xs uppercase tracking-[0.2em] text-bronze font-medium block mb-3">
-            [ 01 / TRANSPARENT METHODOLOGY ]
+          <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#A70401] dark:text-[#F43125] block mb-3">
+            Transparent Methodology
           </span>
-          <h2 className="type-section-title text-3xl sm:text-4xl md:text-5xl text-charcoal mb-4">
+          <h2 className="type-section-title text-4xl sm:text-5xl uppercase text-[#161413] dark:text-[#F5F3EF] mb-4">
             Frequently Asked Questions
           </h2>
-          <p className="font-sans text-base text-charcoal/75 max-w-xl mx-auto leading-relaxed">
+          <p className="font-sans text-base text-[#65625D] dark:text-[#A19E97] max-w-xl mx-auto leading-relaxed">
             Clear answers regarding our substrate preparation, free Adelaide consultations, paint chemistry, and daylight sign-offs.
           </p>
         </div>
@@ -131,8 +131,8 @@ export const SearchableFAQ: React.FC = () => {
                   className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-ivory/50 transition-colors"
                 >
                   <div className="flex items-center gap-3">
-                    <HelpCircle size={16} className="text-bronze flex-shrink-0" />
-                    <span className="font-sans text-base sm:text-lg text-charcoal font-semibold leading-snug">
+                    <span className="w-1.5 h-1.5 bg-[#A70401] dark:bg-[#F43125] shrink-0" aria-hidden="true" />
+                    <span className="font-sans text-base sm:text-lg text-[#161413] dark:text-[#F5F3EF] font-semibold leading-snug">
                       {item.question}
                     </span>
                   </div>

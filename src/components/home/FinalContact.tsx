@@ -17,7 +17,7 @@ export const FinalContact: React.FC<FinalContactProps> = ({
     <section
       id="contact-section"
       aria-label="Commence an Architectural Project"
-      className={`relative w-full bg-brand-red text-white py-20 md:py-28 overflow-hidden ${className}`}
+      className={`relative w-full bg-[#A70401] text-white py-20 md:py-28 overflow-hidden ${className}`}
     >
       <div className="relative z-10 max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
@@ -153,9 +153,9 @@ export const FinalContact: React.FC<FinalContactProps> = ({
               <div className="pt-2">
                 <button
                   type="submit"
-                  className="w-full bg-[#111110] hover:bg-black text-white py-4 font-mono text-xs uppercase tracking-[0.24em] font-medium transition-colors"
+                  className="w-full bg-[#161413] hover:bg-[#A70401] text-white py-4 font-mono text-xs uppercase tracking-[0.24em] font-medium transition-colors cursor-pointer"
                 >
-                  SUBMIT SPECIFICATION
+                  Submit Specification &rarr;
                 </button>
               </div>
 

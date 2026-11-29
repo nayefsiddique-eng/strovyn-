@@ -178,8 +178,8 @@ function ProjectDetailBody({
       {project.beforeAfterPairs.length > 0 && (
         <section className="py-16 md:py-20 px-6 sm:px-8 lg:px-12 max-w-7xl mx-auto border-b border-warm-grey/30">
           <div className="mb-10">
-            <span className="font-sans text-xs uppercase tracking-[0.2em] text-bronze font-medium block mb-2">
-              [ SUBSTRATE TRANSFORMATION ]
+            <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#A70401] dark:text-[#F43125] block mb-2">
+              Substrate Transformation
             </span>
             <h2 className="type-section-title text-3xl text-charcoal">
               Before &amp; After Documentation
@@ -213,8 +213,8 @@ function ProjectDetailBody({
       {/* Gallery */}
       <section className="py-16 md:py-24 px-6 sm:px-8 lg:px-12 max-w-7xl mx-auto border-b border-warm-grey/30">
         <div className="mb-12">
-          <span className="font-sans text-xs uppercase tracking-[0.2em] text-bronze font-medium block mb-2">
-            [ PHOTOGRAPHIC ARCHIVE ]
+          <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#A70401] dark:text-[#F43125] block mb-2">
+            Photographic Archive
           </span>
           <h2 className="type-section-title text-3xl text-charcoal">
             Detailed Surface Views

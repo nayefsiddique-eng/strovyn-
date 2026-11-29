@@ -1,8 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
-import { FileText } from 'lucide-react';
 import { WHATSAPP_DETAILS } from '@/lib/constants';
 
 const WhatsAppGlyph: React.FC<{ className?: string }> = ({ className = 'w-5 h-5' }) => (
@@ -16,8 +14,8 @@ const WhatsAppGlyph: React.FC<{ className?: string }> = ({ className = 'w-5 h-5'
 );
 
 /**
- * FloatingContact — Coordinated bottom-right WhatsApp channel on md+ screens
- * (paired cleanly beneath STRO) and docked sticky action bar on < 768px phones.
+ * FloatingContact — Clean, non-overlapping bottom-right WhatsApp square control
+ * paired cleanly beside the STRO concierge launcher across mobile, tablet, and desktop.
  */
 export const FloatingContact: React.FC = () => {
   const [labelVisible, setLabelVisible] = useState(false);
@@ -25,63 +23,34 @@ export const FloatingContact: React.FC = () => {
   const whatsappHref = `${WHATSAPP_DETAILS.chatUrl}?text=${WHATSAPP_DETAILS.defaultEnquiryMessage}`;
 
   return (
-    <>
-      {/* Desktop & Tablet Floating WhatsApp Control (Bottom Right anchor below STRO) */}
-      <aside
-        aria-label="WhatsApp Direct Contact"
-        data-floating-whatsapp="true"
-        className="fixed bottom-5 right-5 z-40 hidden md:flex items-center gap-3 font-sans"
+    <aside
+      aria-label="WhatsApp Direct Contact"
+      data-floating-whatsapp="true"
+      className="fixed bottom-4 right-4 md:bottom-5 md:right-5 z-40 flex items-center gap-3 font-sans"
+    >
+      <span
+        className={`hidden md:block absolute bottom-14 right-0 px-3 py-1.5 text-[11px] font-mono uppercase tracking-[0.16em] bg-[#F7F5F2] dark:bg-[#1B1A18] text-[#161413] dark:text-[#F5F3EF] border border-[#E2DFDA] dark:border-[#2F2D27] shadow-md pointer-events-none transition-all duration-200 whitespace-nowrap ${
+          labelVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1'
+        }`}
+        aria-hidden="true"
       >
-        <span
-          className={`absolute bottom-14 right-0 px-3 py-1.5 text-[11px] font-mono uppercase tracking-[0.16em] bg-ivory-light dark:bg-[#1E1F1D] text-charcoal dark:text-[#F4F1EA] border border-warm-grey/50 dark:border-white/15 shadow-md pointer-events-none transition-all duration-200 whitespace-nowrap ${
-            labelVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1'
-          }`}
-          aria-hidden="true"
-        >
-          WhatsApp &middot; {WHATSAPP_DETAILS.displayNumber}
-        </span>
+        WhatsApp &middot; {WHATSAPP_DETAILS.displayNumber}
+      </span>
 
-        <a
-          href={whatsappHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          onMouseEnter={() => setLabelVisible(true)}
-          onMouseLeave={() => setLabelVisible(false)}
-          onFocus={() => setLabelVisible(true)}
-          onBlur={() => setLabelVisible(false)}
-          aria-label={`Chat with Strovyn on WhatsApp (${WHATSAPP_DETAILS.displayNumber})`}
-          className="h-11 w-11 rounded-full bg-[#1B8A4B] hover:bg-[#16733E] text-white flex items-center justify-center shadow-[0_10px_28px_-6px_rgba(0,0,0,0.35)] hover:shadow-[0_14px_34px_-6px_rgba(0,0,0,0.45)] border border-white/25 dark:border-white/15 transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bronze focus-visible:ring-offset-2"
-        >
-          <WhatsAppGlyph className="w-5 h-5" />
-        </a>
-      </aside>
-
-      {/* Mobile Sticky Contact Bar (Phones < 768px) */}
-      <nav
-        aria-label="Mobile Contact Bar"
-        data-mobile-contact-bar="true"
-        className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-ivory-light/95 dark:bg-[#181917]/95 backdrop-blur-md border-t border-warm-grey/40 dark:border-white/15 px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] flex items-center justify-between gap-2 shadow-lg"
+      <a
+        href={whatsappHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        onMouseEnter={() => setLabelVisible(true)}
+        onMouseLeave={() => setLabelVisible(false)}
+        onFocus={() => setLabelVisible(true)}
+        onBlur={() => setLabelVisible(false)}
+        aria-label={`Chat with Strovyn on WhatsApp (${WHATSAPP_DETAILS.displayNumber})`}
+        className="h-11 w-11 bg-[#1B8A4B] hover:bg-[#16733E] text-white flex items-center justify-center shadow-[0_10px_28px_-6px_rgba(0,0,0,0.35)] border border-white/20 transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A70401]"
       >
-        <Link
-          href="/contact"
-          className="flex-1 py-2.5 px-3 bg-bronze hover:bg-bronze-hover text-white text-center font-sans text-xs uppercase tracking-wider font-medium flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bronze"
-        >
-          <FileText size={14} aria-hidden="true" />
-          <span>Request a Quote</span>
-        </Link>
-
-        <a
-          href={whatsappHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="py-2.5 px-4 bg-[#1B7A43] hover:bg-[#156336] text-white flex items-center justify-center gap-2 font-sans text-xs uppercase tracking-wider font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bronze"
-          aria-label="Chat with Strovyn on WhatsApp"
-        >
-          <WhatsAppGlyph className="w-4 h-4" />
-          <span>WhatsApp</span>
-        </a>
-      </nav>
-    </>
+        <WhatsAppGlyph className="w-5 h-5" />
+      </a>
+    </aside>
   );
 };
 

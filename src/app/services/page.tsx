@@ -16,8 +16,8 @@ export default function ServicesPage() {
     <main className="w-full min-h-screen bg-ivory text-charcoal">
       {/* Hero Header */}
       <section className="relative pt-36 pb-20 md:pt-44 md:pb-28 border-b border-warm-grey/30 px-6 sm:px-8 lg:px-12 max-w-7xl mx-auto">
-        <span className="font-sans text-xs uppercase tracking-[0.2em] text-bronze font-medium block mb-4">
-          [ ARCHITECTURAL CAPABILITIES ]
+        <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#A70401] dark:text-[#F43125] block mb-4">
+          Architectural Capabilities
         </span>
         <h1 className="type-page-title text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-charcoal max-w-4xl mb-8">
           Architectural Finishing Disciplines
@@ -103,8 +103,8 @@ export default function ServicesPage() {
       {/* Bottom CTA */}
       <section className="py-20 bg-charcoal text-white px-6 sm:px-8 lg:px-12 border-t border-charcoal">
         <div className="max-w-4xl mx-auto text-center">
-          <span className="font-sans text-xs uppercase tracking-[0.2em] text-bronze font-medium block mb-4">
-            [ BESPOKE SPECIFICATIONS ]
+          <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#F43125] block mb-4">
+            Bespoke Specifications
           </span>
           <h2 className="type-section-title text-3xl sm:text-4xl md:text-5xl mb-6">
             Need custom chemistry or on-site drawdown samples?

@@ -244,8 +244,8 @@ export function PublicInsuranceSection({ status }: PublicInsuranceSectionProps) 
         {/* Left Editorial Introduction */}
         <div className="lg:col-span-5 space-y-6">
           <div>
-            <span className="font-sans text-xs uppercase tracking-[0.2em] text-bronze font-medium block mb-3">
-              [ 03 / GOVERNANCE &amp; ENQUIRIES ]
+            <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#A70401] dark:text-[#F43125] block mb-3">
+              Governance &amp; Enquiries
             </span>
             <h2
               id="public-liability-insurance-heading"

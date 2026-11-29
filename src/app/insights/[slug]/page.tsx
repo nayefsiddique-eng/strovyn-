@@ -56,8 +56,8 @@ export default async function ArticleDetailPage({ params }: Props) {
           <span className="text-bronze font-medium truncate">{article.title}</span>
         </nav>
 
-        <span className="font-sans text-xs uppercase tracking-[0.2em] text-bronze font-medium block mb-4">
-          [ {article.category} &mdash; {article.readTimeLabel} ]
+        <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#A70401] dark:text-[#F43125] block mb-4">
+          {article.category} &mdash; {article.readTimeLabel}
         </span>
         <h1 className="type-page-title text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-charcoal mb-6">
           {article.title}

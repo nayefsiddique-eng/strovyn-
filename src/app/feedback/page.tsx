@@ -67,8 +67,8 @@ export default function FeedbackPage() {
   return (
     <main className="w-full min-h-screen bg-ivory text-charcoal">
       <section className="relative pt-36 pb-16 md:pt-44 md:pb-24 border-b border-warm-grey/30 px-6 sm:px-8 lg:px-12 max-w-7xl mx-auto">
-        <span className="font-sans text-xs uppercase tracking-[0.2em] text-bronze font-medium block mb-4">
-          [ 01 / CLIENT REFLECTIONS ]
+        <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#A70401] dark:text-[#F43125] block mb-4">
+          Client Reflections
         </span>
         <h1 className="type-page-title text-4xl sm:text-5xl md:text-6xl text-charcoal max-w-4xl mb-6">
           Client Feedback &amp; Project Evaluation

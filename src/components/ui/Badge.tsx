@@ -23,8 +23,8 @@ const variantStyles: Record<BadgeVariant, { container: string; dot: string }> = 
     dot: "bg-charcoal",
   },
   bronze: {
-    container: "bg-bronze/10 border-bronze text-bronze-hover dark:text-[#C9B28F]",
-    dot: "bg-bronze dark:bg-[#C9B28F]",
+    container: "bg-[#A70401]/10 border-[#A70401] text-[#A70401] dark:text-[#F43125] dark:border-[#F43125]/60",
+    dot: "bg-[#A70401] dark:bg-[#F43125]",
   },
   success: {
     container: "bg-emerald-950/5 dark:bg-emerald-950/40 border-emerald-700/40 dark:border-emerald-500/40 text-emerald-800 dark:text-emerald-300",

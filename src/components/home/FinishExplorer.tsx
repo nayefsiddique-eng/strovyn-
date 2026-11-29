@@ -88,21 +88,21 @@ export const FinishExplorer: React.FC = () => {
     <section
       id="finish-studio"
       aria-labelledby="finish-studio-heading"
-      className="relative bg-ivory dark:bg-[#1C1A17] text-charcoal dark:text-[#F4F1EA] border-t border-warm-grey/30 dark:border-white/10 py-16 md:py-24 overflow-hidden"
+      className="relative bg-[#EEEBE7] dark:bg-[#1B1A18] text-[#161413] dark:text-[#F5F3EF] border-b border-[#E2DFDA] dark:border-[#2F2D27] py-16 md:py-24 overflow-hidden"
     >
-      <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
           {/* Left Column: Editorial Intro & Studio CTAs */}
           <div className="lg:col-span-4 space-y-6">
             <div className="space-y-3">
-              <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-bronze dark:text-[#C9B28F]">
-                THE FINISH STUDIO
+              <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#A70401] dark:text-[#F43125]">
+                The Finish Studio
               </p>
               <h2
                 id="finish-studio-heading"
-                className="font-display font-normal text-4xl sm:text-5xl lg:text-[3.4rem] leading-[0.95] tracking-tight uppercase text-charcoal dark:text-white"
+                className="font-display font-normal text-4xl sm:text-5xl lg:text-[3.4rem] leading-[0.95] tracking-tight uppercase text-[#161413] dark:text-[#F5F3EF]"
               >
-                EXPLORE COLOURS &amp; FINISHES
+                Explore Colours &amp; Finishes
               </h2>
             </div>
 
@@ -115,14 +115,14 @@ export const FinishExplorer: React.FC = () => {
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
                 href={`/visualiser?color=${encodeURIComponent(activeColour.hex)}&finish=${encodeURIComponent(activeColour.name)}`}
-                className="inline-flex items-center justify-center gap-2 bg-bronze hover:bg-bronze/90 text-white px-5 py-3 font-mono text-xs uppercase tracking-[0.16em] font-semibold transition-colors shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-bronze"
+                className="inline-flex items-center justify-center gap-2 bg-[#A70401] hover:bg-[#161413] text-white dark:hover:bg-[#F5F3EF] dark:hover:text-[#131211] px-5 py-3 font-mono text-xs uppercase tracking-[0.18em] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A70401]"
               >
                 <span>Browse All Finishes</span>
                 <span aria-hidden="true">&rarr;</span>
               </Link>
               <Link
                 href="/contact"
-                className="inline-flex items-center justify-center gap-2 border border-charcoal/30 dark:border-white/25 hover:border-bronze px-5 py-3 font-mono text-xs uppercase tracking-[0.16em] text-charcoal dark:text-[#F4F1EA] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-bronze"
+                className="inline-flex items-center justify-center gap-2 border border-[#161413]/40 dark:border-[#2F2D27] hover:border-[#A70401] dark:hover:border-[#F43125] px-5 py-3 font-mono text-xs uppercase tracking-[0.18em] text-[#161413] dark:text-[#F5F3EF] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A70401]"
               >
                 <span>Request Sample Board</span>
               </Link>

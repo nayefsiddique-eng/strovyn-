@@ -1,10 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { Button } from "@/components/ui";
-
 import { WHATSAPP_DETAILS } from "@/lib/constants";
 
 export interface FooterProps {
@@ -23,6 +20,7 @@ const servicesLinks = [
 
 const companyLinks = [
   { label: "About", href: "/about" },
+  { label: "Public Liability", href: "/about#public-liability-insurance" },
   { label: "Projects", href: "/projects" },
   { label: "Insights", href: "/insights" },
   { label: "Careers", href: "/careers" },
@@ -31,113 +29,125 @@ const companyLinks = [
 
 export const Footer: React.FC<FooterProps> = ({ className }) => {
   const currentYear = 2026;
-  // Temporary honest disclosure state until approved legal copy is provided for /privacy, /terms, /cookies
-  const [legalNotice, setLegalNotice] = React.useState<'privacy' | 'terms' | 'cookies' | null>(null);
+  const [adelaideTime, setAdelaideTime] = useState<string>("");
+  const [legalNotice, setLegalNotice] = useState<"privacy" | "terms" | "cookies" | null>(null);
 
-  const toggleNotice = (key: 'privacy' | 'terms' | 'cookies') => {
+  useEffect(() => {
+    const updateClock = () => {
+      try {
+        const formatted = new Intl.DateTimeFormat("en-AU", {
+          timeZone: "Australia/Adelaide",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: true,
+        }).format(new Date());
+        setAdelaideTime(formatted);
+      } catch {
+        setAdelaideTime("");
+      }
+    };
+    updateClock();
+    const timer = setInterval(updateClock, 30000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const toggleNotice = (key: "privacy" | "terms" | "cookies") => {
     setLegalNotice((prev) => (prev === key ? null : key));
   };
 
   return (
     <footer
-      className={`bg-charcoal text-warm-grey border-t border-charcoal-light font-sans ${
+      className={`bg-[#0B0A09] text-[#F5F3EF] border-t border-white/10 font-sans ${
         className || ""
       }`}
     >
-      {/* Top Section: "Let's Create Something Beautiful" CTA */}
+      {/* Monumental Architectural Wordmark Band (strovyn.com signature) */}
       <section
-        aria-label="Call to action"
-        className="border-b border-warm-grey/15 py-16 sm:py-20 lg:py-24"
+        aria-label="Strovyn Brand Footer"
+        className="border-b border-white/10 pt-14 sm:pt-20 pb-10 sm:pb-14"
       >
-        <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
-          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8 lg:gap-16">
-            <div className="max-w-3xl">
-              <span className="block text-xs uppercase tracking-[0.2em] text-bronze font-sans mb-3 font-medium">
-                Inquiries & Commissions
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-10 sm:mb-12">
+            <div>
+              <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#F43125] block mb-3">
+                Adelaide, South Australia
               </span>
-              <h2 className="type-section-title text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-white">
-                Let&apos;s Create Something Beautiful
-              </h2>
-              <p className="mt-5 text-warm-grey text-base sm:text-lg max-w-2xl font-light leading-relaxed">
-                From curated private residences to expansive commercial spaces,
-                our finishing specialists bring architectural precision, refined
-                craftsmanship, and enduring beauty to every surface.
+              <p className="font-sans text-sm sm:text-base text-[#A19E97] max-w-xl leading-relaxed">
+                Premium residential and commercial painting. Substrate diagnostics,
+                zero-tolerance preparation, and architectural finishes calibrated for
+                South Australian light.
               </p>
             </div>
-            <div className="shrink-0 pt-2 lg:pt-0">
-              <Button
-                href="/contact"
-                variant="primary"
-                size="lg"
-                className="tracking-[0.16em] w-full sm:w-auto"
-              >
-                Get a Quote
-              </Button>
-            </div>
+            <Link
+              href="/contact"
+              className="inline-flex items-center justify-center gap-2 bg-[#A70401] hover:bg-[#F5F3EF] text-white hover:text-[#0B0A09] px-7 py-3.5 font-mono text-[11px] uppercase tracking-[0.22em] transition-colors shrink-0 self-start lg:self-end"
+            >
+              <span>Start a Project</span>
+              <span aria-hidden="true">&nearr;</span>
+            </Link>
+          </div>
+
+          <div className="overflow-hidden select-none">
+            <span className="font-display font-normal uppercase tracking-[-0.03em] text-[#F5F3EF] text-[20vw] sm:text-[18vw] lg:text-[12.5rem] leading-[0.84] block">
+              STROVYN
+            </span>
           </div>
         </div>
       </section>
 
-      {/* Main Grid: 4 Columns */}
+      {/* Main 4-Column Directory */}
       <section
         aria-label="Directory and contact details"
-        className="py-16 sm:py-20 lg:py-24"
+        className="py-14 sm:py-16"
       >
-        <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8">
-            {/* Column 1: Brand, Description, Social Links */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
+            {/* Column 1: Brand Badge & Direct Channels */}
             <div className="lg:col-span-4 flex flex-col justify-between">
               <div>
                 <Link
                   href="/"
-                  className="inline-flex items-start focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-bronze"
+                  className="inline-flex items-center focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#F43125]"
                   aria-label="Strovyn Painting Co. - Return to homepage"
                 >
-                  <div className="w-[130px] sm:w-[140px]">
-                    <Image
-                      src="/images/strovyn-logo.png"
-                      alt="Strovyn Painting Co."
-                      width={636}
-                      height={317}
-                      className="w-full h-auto"
-                    />
-                  </div>
+                  <span className="bg-[#A70401] text-white font-display font-normal tracking-tight text-2xl px-3 py-1 uppercase leading-none">
+                    STROVYN
+                  </span>
                 </Link>
-                <p className="mt-6 text-sm text-warm-grey leading-relaxed max-w-sm font-light">
-                  Specialized in premium architectural painting, surface
-                  restoration, and bespoke finishes. Built on an
-                  uncompromising dedication to craft and quiet luxury.
+                <p className="mt-5 text-sm text-[#A19E97] leading-relaxed max-w-sm">
+                  Precision prep, flawless finish, and colour treated as craft.
+                  Serving private residences, architects, and commercial spaces
+                  across Greater Adelaide.
                 </p>
               </div>
 
-              {/* Verified Direct Channels (No unverified social profiles) */}
-              <div className="mt-8 pt-6 border-t border-warm-grey/10">
-                <span className="block text-[11px] uppercase tracking-[0.16em] text-white font-sans font-medium mb-3">
+              <div className="mt-8 pt-6 border-t border-white/10">
+                <span className="block font-mono text-[10px] uppercase tracking-[0.22em] text-[#F43125] mb-3">
                   Direct Channels
                 </span>
                 <nav
                   aria-label="Direct contact links"
-                  className="flex flex-wrap gap-x-6 gap-y-2"
+                  className="flex flex-wrap gap-x-5 gap-y-2"
                 >
                   <a
                     href={WHATSAPP_DETAILS.chatUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs uppercase tracking-[0.12em] text-warm-grey hover:text-bronze transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-bronze"
+                    className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#A19E97] hover:text-white transition-colors"
                   >
                     WhatsApp ({WHATSAPP_DETAILS.displayNumber})
                   </a>
                   <Link
                     href="/contact"
-                    className="text-xs uppercase tracking-[0.12em] text-warm-grey hover:text-bronze transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-bronze"
+                    className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#A19E97] hover:text-white transition-colors"
                   >
                     Quote Form
                   </Link>
                   <Link
                     href="/visualiser"
-                    className="text-xs uppercase tracking-[0.12em] text-warm-grey hover:text-bronze transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-bronze"
+                    className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#A19E97] hover:text-white transition-colors"
                   >
-                    Wall Visualiser
+                    Visualiser
                   </Link>
                 </nav>
               </div>
@@ -145,15 +155,15 @@ export const Footer: React.FC<FooterProps> = ({ className }) => {
 
             {/* Column 2: Services */}
             <div className="lg:col-span-3">
-              <h3 className="text-xs uppercase tracking-[0.16em] text-white font-sans font-medium mb-6">
+              <h3 className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#F43125] mb-5">
                 Services
               </h3>
-              <ul className="space-y-3.5">
+              <ul className="space-y-3">
                 {servicesLinks.map((item) => (
                   <li key={item.label}>
                     <Link
                       href={item.href}
-                      className="text-sm text-warm-grey hover:text-bronze transition-colors block font-light focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-bronze"
+                      className="text-sm text-[#A19E97] hover:text-white transition-colors block"
                     >
                       {item.label}
                     </Link>
@@ -164,15 +174,15 @@ export const Footer: React.FC<FooterProps> = ({ className }) => {
 
             {/* Column 3: Company */}
             <div className="lg:col-span-2">
-              <h3 className="text-xs uppercase tracking-[0.16em] text-white font-sans font-medium mb-6">
+              <h3 className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#F43125] mb-5">
                 Company
               </h3>
-              <ul className="space-y-3.5">
+              <ul className="space-y-3">
                 {companyLinks.map((item) => (
                   <li key={item.label}>
                     <Link
                       href={item.href}
-                      className="text-sm text-warm-grey hover:text-bronze transition-colors block font-light focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-bronze"
+                      className="text-sm text-[#A19E97] hover:text-white transition-colors block"
                     >
                       {item.label}
                     </Link>
@@ -181,46 +191,53 @@ export const Footer: React.FC<FooterProps> = ({ className }) => {
               </ul>
             </div>
 
-            {/* Column 4: Contact Info */}
+            {/* Column 4: Contact & Live Adelaide Time */}
             <div className="lg:col-span-3">
-              <h3 className="text-xs uppercase tracking-[0.16em] text-white font-sans font-medium mb-6">
+              <h3 className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#F43125] mb-5">
                 Contact
               </h3>
-              <div className="space-y-4 text-sm font-light text-warm-grey">
+              <div className="space-y-4 text-sm text-[#A19E97]">
                 <div>
-                  <span className="block text-[10px] uppercase tracking-[0.14em] text-warm-grey-dark mb-1 font-normal">
-                    Free Consultations
+                  <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#A19E97]/70 mb-1">
+                    Consultations
                   </span>
                   <Link
                     href="/contact"
-                    className="hover:text-bronze transition-colors block text-warm-grey focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-bronze"
+                    className="hover:text-white transition-colors block"
                   >
-                    Book On-Site Adelaide Assessment &rarr;
+                    Book On-Site Assessment &rarr;
                   </Link>
                 </div>
 
                 <div>
-                  <span className="block text-[10px] uppercase tracking-[0.14em] text-warm-grey-dark mb-1 font-normal">
+                  <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#A19E97]/70 mb-1">
                     WhatsApp Business
                   </span>
                   <a
                     href={WHATSAPP_DETAILS.chatUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-mono text-xs text-warm-grey hover:text-bronze transition-colors block focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-bronze"
+                    className="font-mono text-xs text-[#F5F3EF] hover:text-[#F43125] transition-colors block"
                   >
                     {WHATSAPP_DETAILS.internationalDisplay}
                   </a>
                 </div>
 
                 <div>
-                  <span className="block text-[10px] uppercase tracking-[0.14em] text-warm-grey-dark mb-1 font-normal">
-                    Location &amp; Service Region
+                  <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#A19E97]/70 mb-1">
+                    Location
                   </span>
-                  <address className="not-italic text-warm-grey leading-relaxed text-xs">
-                    Adelaide, South Australia<br />
+                  <address className="not-italic text-xs leading-relaxed text-[#A19E97]">
+                    Adelaide, South Australia
+                    <br />
                     Serving Greater Adelaide Metropolitan
                   </address>
+                  {adelaideTime && (
+                    <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[#A19E97]/80 flex items-center gap-2">
+                      <span className="w-1.5 h-1.5 bg-[#F43125] inline-block" aria-hidden="true" />
+                      <span>Adelaide {adelaideTime}</span>
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
@@ -228,18 +245,18 @@ export const Footer: React.FC<FooterProps> = ({ className }) => {
         </div>
       </section>
 
-      {/* Bottom Bar: Thin top border, copyright, temporary honest legal notice triggers, and mobile bar clearance */}
-      <div className="border-t border-warm-grey/15 pt-8 pb-32 md:pb-10">
-        <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+      {/* Bottom Legal Bar */}
+      <div className="border-t border-white/10 pt-7 pb-24 md:pb-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {legalNotice && (
             <div
               id="footer-legal-notice"
               role="region"
               aria-label="Legal policy status notice"
-              className="mb-6 p-4 border border-warm-grey/25 bg-[#1B1C1A] text-xs text-warm-grey flex flex-col sm:flex-row sm:items-start justify-between gap-4"
+              className="mb-6 p-4 border border-white/15 bg-[#1B1A18] text-xs text-[#A19E97] flex flex-col sm:flex-row sm:items-start justify-between gap-4"
             >
               <div className="space-y-1 max-w-3xl leading-relaxed">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-bronze font-semibold">
+                <p className="font-mono text-[11px] uppercase tracking-wider text-[#F43125] font-semibold">
                   {legalNotice === "privacy" && "Privacy Policy — Formal Document Pending Publication"}
                   {legalNotice === "terms" && "Terms of Service — Formal Document Pending Publication"}
                   {legalNotice === "cookies" && "Cookie & Browser Storage Notice"}
@@ -247,7 +264,7 @@ export const Footer: React.FC<FooterProps> = ({ className }) => {
                 {legalNotice === "privacy" && (
                   <p>
                     Strovyn Painting Co. is preparing formal Privacy Policy documentation for website publication. Information submitted through our{" "}
-                    <Link href="/contact" className="underline hover:text-white">
+                    <Link href="/contact" className="underline text-white">
                       quotation form
                     </Link>{" "}
                     is used to respond to project enquiries. Please contact our Adelaide team directly for written privacy details prior to engagement.
@@ -267,19 +284,16 @@ export const Footer: React.FC<FooterProps> = ({ className }) => {
               <button
                 type="button"
                 onClick={() => setLegalNotice(null)}
-                className="self-start px-3 py-1 border border-warm-grey/30 text-[11px] font-mono uppercase tracking-wider text-warm-grey hover:text-white hover:border-white/50 cursor-pointer shrink-0"
+                className="self-start px-3 py-1 border border-white/25 text-[11px] font-mono uppercase tracking-wider text-[#A19E97] hover:text-white hover:border-white cursor-pointer shrink-0"
               >
                 Close
               </button>
             </div>
           )}
 
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-light text-warm-grey-dark">
-            <p>
-              &copy; {currentYear} Strovyn Painting Co. All rights reserved.
-            </p>
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.14em] text-[#A19E97]">
+            <p>&copy; {currentYear} Strovyn Painting Co. All rights reserved.</p>
 
-            {/* Future approved legal routes: /privacy, /terms, /cookies */}
             <nav
               aria-label="Legal navigation"
               className="flex flex-wrap items-center justify-center gap-4 sm:gap-6"
@@ -289,31 +303,27 @@ export const Footer: React.FC<FooterProps> = ({ className }) => {
                 onClick={() => toggleNotice("privacy")}
                 aria-expanded={legalNotice === "privacy"}
                 aria-controls="footer-legal-notice"
-                className="hover:text-bronze transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-bronze cursor-pointer"
+                className="hover:text-white transition-colors cursor-pointer"
               >
                 Privacy Policy
               </button>
-              <span className="text-warm-grey" aria-hidden="true">
-                /
-              </span>
+              <span aria-hidden="true">/</span>
               <button
                 type="button"
                 onClick={() => toggleNotice("terms")}
                 aria-expanded={legalNotice === "terms"}
                 aria-controls="footer-legal-notice"
-                className="hover:text-bronze transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-bronze cursor-pointer"
+                className="hover:text-white transition-colors cursor-pointer"
               >
                 Terms of Service
               </button>
-              <span className="text-warm-grey" aria-hidden="true">
-                /
-              </span>
+              <span aria-hidden="true">/</span>
               <button
                 type="button"
                 onClick={() => toggleNotice("cookies")}
                 aria-expanded={legalNotice === "cookies"}
                 aria-controls="footer-legal-notice"
-                className="hover:text-bronze transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-bronze cursor-pointer"
+                className="hover:text-white transition-colors cursor-pointer"
               >
                 Cookie Preferences
               </button>

@@ -471,7 +471,7 @@ export function CinematicIntro({ onEnter }: CinematicIntroProps) {
       data-intro-exiting={isExiting ? 'true' : 'false'}
       className={`fixed inset-0 z-[100] flex h-[100dvh] w-full flex-col justify-between overflow-hidden select-none outline-none transition-colors duration-500 ${
         isExiting ? 'pointer-events-none' : 'pointer-events-auto'
-      } ${isDark ? 'bg-[#161715] text-[#FAF8F5]' : 'bg-[#EAE4D8] text-[#20211F]'}`}
+      } ${isDark ? 'bg-[#131211] text-[#F5F3EF]' : 'bg-[#F7F5F2] text-[#161413]'}`}
     >
       {/* Dynamic R3F Sunlit Architectural Plaster Backdrop + Non-WebGL Fallback */}
       <IntroArchitecturalBackdrop
@@ -497,14 +497,14 @@ export function CinematicIntro({ onEnter }: CinematicIntroProps) {
         className="relative z-20 mx-auto w-full max-w-[1440px] px-5 pt-4 sm:px-10 sm:pt-7 lg:px-14"
       >
         <div className="flex items-center justify-between gap-3 pb-3 sm:pb-4">
-          <div className="flex min-w-0 items-center gap-2 text-[9.5px] font-medium tracking-[0.11em] uppercase sm:gap-2.5 sm:text-[11px] sm:tracking-[0.2em]">
+          <div className="flex min-w-0 items-center gap-2 font-mono text-[9.5px] tracking-[0.16em] uppercase sm:gap-2.5 sm:text-[11px] sm:tracking-[0.22em]">
             <span
-              className="inline-block h-1.5 w-1.5 shrink-0 bg-[#7E6340] dark:bg-[#C9B28F]"
+              className="inline-block h-1.5 w-1.5 shrink-0 bg-[#A70401] dark:bg-[#F43125]"
               aria-hidden="true"
             />
             <span
               className={`truncate ${
-                isDark ? 'text-[#EAE5DB]/85' : 'text-[#20211F]/80'
+                isDark ? 'text-[#F5F3EF]/85' : 'text-[#161413]/80'
               }`}
             >
               Architectural Finishing
@@ -518,10 +518,10 @@ export function CinematicIntro({ onEnter }: CinematicIntroProps) {
             onClick={() => handleDismiss('skip')}
             aria-label="Skip Intro"
             data-testid="intro-skip-btn"
-            className={`group inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap px-3.5 py-2 text-[11px] font-medium tracking-[0.18em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
+            className={`group inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap border px-3.5 py-2 font-mono text-[11px] tracking-[0.2em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
               isDark
-                ? 'bg-[#252623]/85 text-[#FAF8F5]/95 hover:bg-[#FAF8F5]/15 hover:text-white focus-visible:outline-[#C9B28F]'
-                : 'bg-[#FAF8F5]/85 text-[#20211F]/90 hover:bg-[#20211F]/10 hover:text-[#20211F] focus-visible:outline-[#7E6340]'
+                ? 'border-[#2F2D27] bg-[#1B1A18]/90 text-[#F5F3EF] hover:border-[#F43125] hover:text-[#F43125] focus-visible:outline-[#F43125]'
+                : 'border-[#E2DFDA] bg-white/90 text-[#161413] hover:border-[#A70401] hover:text-[#A70401] focus-visible:outline-[#A70401]'
             }`}
           >
             <span>Skip Intro</span>
@@ -640,8 +640,8 @@ export function CinematicIntro({ onEnter }: CinematicIntroProps) {
             className="flex flex-col items-start lg:col-span-7 lg:pl-6"
           >
             <span
-              className={`mb-2.5 inline-flex items-center gap-2 text-[10px] font-medium tracking-[0.24em] uppercase sm:mb-3.5 sm:text-[11px] ${
-                isDark ? 'text-[#C9B28F]' : 'text-[#7E6340]'
+              className={`mb-2.5 inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.24em] uppercase sm:mb-3.5 sm:text-[11px] ${
+                isDark ? 'text-[#F43125]' : 'text-[#A70401]'
               }`}
             >
               <span
@@ -661,7 +661,7 @@ export function CinematicIntro({ onEnter }: CinematicIntroProps) {
                 <span
                   ref={headlineLine2Ref}
                   className={`block ${
-                    isDark ? 'text-[#C9B28F]' : 'text-[#6B5335]'
+                    isDark ? 'text-[#F43125]' : 'text-[#A70401]'
                   }`}
                 >
                   Perfecting Every Finish.

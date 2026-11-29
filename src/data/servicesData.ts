@@ -21,7 +21,7 @@ export const SERVICES_DATA: ServiceDetail[] = [
     category: 'Residential & Commercial Architecture',
     shortDescription: 'Level 5 finish standards, precision shadow lines, and light-responsive pigment depths.',
     fullDescription: 'Specialized full-scale interior coatings engineered to AS/NZS 2311 Level 5 specifications. We ensure continuous planar uniformity, micro-sanded drywalls, and crisp intersections across high-raking light environments.',
-    heroImage: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=80',
+    heroImage: '/images/projects/adelaide-luxury-residence/living-dining-2.jpg',
     tolerances: 'Planar deviation < 1.5mm across 2m straightedge; zero orange-peel stipple under 500-lumen raking light.',
     chemistry: 'Ultra-low VOC acrylic polymers, mineral silicates, and deep-matte non-reflective formulations.',
     features: [
@@ -71,7 +71,7 @@ export const SERVICES_DATA: ServiceDetail[] = [
     category: 'Artisanal Joinery & Bespoke Furniture',
     shortDescription: 'Factory-grade spray finishing, 2K polyurethanes, and velvet satin cabinetry finishes.',
     fullDescription: 'Precision spray finishes applied both on-site within sealed micro-containment booths and in off-site controlled spray facilities. We achieve furniture-grade conversion finishes with scratch-resistant polymer matrices.',
-    heroImage: 'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=1800&q=80',
+    heroImage: '/images/projects/adelaide-luxury-residence/kitchen-island-patio-3.jpg',
     tolerances: 'Dry film thickness 120-150 microns; cross-hatch adhesion ASTM D3359 Class 5B.',
     chemistry: 'Catalyzed 2K polyurethanes, conversion varnishes, and water-borne hybrid lacquers.',
     features: [

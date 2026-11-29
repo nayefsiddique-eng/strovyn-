@@ -45,7 +45,7 @@ export const InsightsArticles: React.FC<InsightsArticlesProps> = ({
           CONTINUOUS MOVING EDITORIAL TICKER
           PREPARATION / PRECISION / CRAFTSMANSHIP / DETAIL / FINISH / QUALITY
           ========================================================================= */}
-      <div className="w-full border-y border-warm-grey/30 bg-white/70 py-4 mb-16 md:mb-24 overflow-hidden select-none">
+      <div className="w-full border-y border-[#E2DFDA] dark:border-[#2F2D27] bg-[#EEEBE7]/70 dark:bg-[#1B1A18] py-4 mb-16 md:mb-20 overflow-hidden select-none">
         <motion.div
           animate={shouldReduce ? {} : { x: ['0%', '-50%'] }}
           transition={{
@@ -53,31 +53,31 @@ export const InsightsArticles: React.FC<InsightsArticlesProps> = ({
             repeat: Infinity,
             ease: 'linear',
           }}
-          className="flex whitespace-nowrap gap-12 font-mono text-xs sm:text-sm tracking-[0.3em] uppercase text-charcoal/80 font-medium"
+          className="flex whitespace-nowrap gap-12 font-mono text-xs sm:text-sm tracking-[0.3em] uppercase text-[#161413]/80 dark:text-[#F5F3EF]/85"
         >
           {tickerWords.map((word, i) => (
             <span key={i} className="inline-flex items-center gap-12">
               <span>{word}</span>
-              <span className="text-brand-red font-semibold">/</span>
+              <span className="text-[#A70401] dark:text-[#F43125] font-bold">/</span>
             </span>
           ))}
         </motion.div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-80px' }}
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-col md:flex-row md:items-end justify-between border-b border-warm-grey/30 pb-6 mb-16 gap-6"
+          className="flex flex-col md:flex-row md:items-end justify-between border-b border-[#E2DFDA] dark:border-[#2F2D27] pb-6 mb-12 gap-6"
         >
           <div>
-            <span className="font-sans text-xs sm:text-sm uppercase tracking-[0.2em] text-bronze font-medium block mb-3">
-              [ 05 / EDITORIAL &amp; INSIGHTS ]
+            <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#A70401] dark:text-[#F43125] block mb-3">
+              Editorial &amp; Insights
             </span>
-            <h2 className="type-section-title text-3xl sm:text-5xl md:text-6xl text-charcoal max-w-2xl">
+            <h2 className="type-section-title text-4xl sm:text-5xl md:text-6xl uppercase text-[#161413] dark:text-[#F5F3EF] max-w-2xl">
               Perspectives on Paint, Space &amp; Craft.
             </h2>
           </div>

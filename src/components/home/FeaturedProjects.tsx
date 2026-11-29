@@ -6,7 +6,6 @@ import Image from 'next/image';
 import { motion } from 'framer-motion';
 import type { PublicProjectDetail } from '@/lib/cms/publicProjects';
 import Button from '@/components/ui/Button';
-import { ArchitecturalTiltCard } from '@/components/ui/ArchitecturalTiltCard';
 
 export interface VerifiedProjectGalleryItem {
   id: string;
@@ -29,21 +28,21 @@ export const VERIFIED_PROJECT = {
     {
       id: 'view-living-dining',
       viewTitle: 'Living & Dining Gallery',
-      aspectLabel: 'VIEW 01 // OPEN-PLAN LIVING & DINING',
+      aspectLabel: 'OPEN-PLAN LIVING & DINING',
       image: '/images/projects/adelaide-luxury-residence/living-dining-2.jpg',
       alt: 'Adelaide Residence — Living and dining view showcasing finished walls and ceilings by Strovyn Painting Co.',
     },
     {
       id: 'view-living-kitchen',
       viewTitle: 'Living Suite & Transition',
-      aspectLabel: 'VIEW 02 // LIVING SUITE & KITCHEN TRANSITION',
+      aspectLabel: 'LIVING SUITE & KITCHEN TRANSITION',
       image: '/images/projects/adelaide-luxury-residence/living-kitchen-1.jpg',
       alt: 'Adelaide Residence — Living suite and kitchen junction with precision ceiling cut-in lines by Strovyn Painting Co.',
     },
     {
       id: 'view-kitchen-patio',
       viewTitle: 'Kitchen Island & Patio Aspect',
-      aspectLabel: 'VIEW 03 // KITCHEN ISLAND & PATIO ASPECT',
+      aspectLabel: 'KITCHEN ISLAND & PATIO ASPECT',
       image: '/images/projects/adelaide-luxury-residence/kitchen-island-patio-3.jpg',
       alt: 'Adelaide Residence — Kitchen island looking toward sliding patio doors with seamless daylight reflection by Strovyn Painting Co.',
     },
@@ -62,7 +61,7 @@ function mapFeaturedProject(featured?: PublicProjectDetail | null) {
             viewTitle: isLegacyNorthAdelaide ? VERIFIED_PROJECT.views[0].viewTitle : 'Primary View',
             aspectLabel: isLegacyNorthAdelaide
               ? VERIFIED_PROJECT.views[0].aspectLabel
-              : 'VIEW 01 // ARCHITECTURAL PRIMARY',
+              : 'ARCHITECTURAL PRIMARY',
             image: featured.heroImage,
             alt: featured.title,
           },
@@ -78,7 +77,7 @@ function mapFeaturedProject(featured?: PublicProjectDetail | null) {
               aspectLabel:
                 isLegacyNorthAdelaide && VERIFIED_PROJECT.views[idx + 1]
                   ? VERIFIED_PROJECT.views[idx + 1].aspectLabel
-                  : `VIEW 0${idx + 2} // COMMISSION ARCHIVE`,
+                  : `COMMISSION ARCHIVE 0${idx + 2}`,
               image: img,
               alt: `${featured.title} — View ${idx + 2}`,
             })),
@@ -87,7 +86,7 @@ function mapFeaturedProject(featured?: PublicProjectDetail | null) {
           {
             id: 'view-cover',
             viewTitle: 'Primary View',
-            aspectLabel: 'VIEW 01 // ARCHITECTURAL PRIMARY',
+            aspectLabel: 'ARCHITECTURAL PRIMARY',
             image: featured.heroImage,
             alt: featured.title,
           },
@@ -121,13 +120,13 @@ export const FeaturedProjects: React.FC<FeaturedProjectsProps> = ({
       <section
         id="projects"
         aria-label="Featured Architectural Projects"
-        className={`relative w-full bg-ivory text-charcoal py-24 md:py-36 border-b border-warm-grey/30 overflow-hidden ${className}`}
+        className={`relative w-full bg-[#F7F5F2] dark:bg-[#131211] text-[#161413] dark:text-[#F5F3EF] py-20 md:py-28 border-b border-[#E2DFDA] dark:border-[#2F2D27] overflow-hidden ${className}`}
       >
-        <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 text-center space-y-4">
-          <span className="font-sans text-xs uppercase tracking-[0.2em] text-bronze font-medium block">
-            [ 03 / PORTFOLIO &amp; COMMISSIONS ]
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
+          <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#A70401] dark:text-[#F43125] block">
+            Selected Work
           </span>
-          <p className="font-sans text-sm text-charcoal/75">
+          <p className="font-sans text-sm text-[#65625D] dark:text-[#A19E97]">
             Architectural commission case studies are currently being updated.
           </p>
           <Button variant="outline" size="md" href="/projects">
@@ -137,78 +136,41 @@ export const FeaturedProjects: React.FC<FeaturedProjectsProps> = ({
       </section>
     );
   }
+
   return (
     <section
       id="projects"
       aria-label="Featured Architectural Projects"
-      className={`relative w-full bg-ivory text-charcoal py-24 md:py-36 border-b border-warm-grey/30 overflow-hidden ${className}`}
+      className={`relative w-full bg-[#F7F5F2] dark:bg-[#131211] text-[#161413] dark:text-[#F5F3EF] py-20 md:py-28 border-b border-[#E2DFDA] dark:border-[#2F2D27] overflow-hidden ${className}`}
     >
-      <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-80px' }}
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-col md:flex-row md:items-end justify-between border-b border-warm-grey/30 pb-6 mb-16 gap-6"
+          className="flex flex-col md:flex-row md:items-end justify-between border-b border-[#E2DFDA] dark:border-[#2F2D27] pb-6 mb-12 gap-6"
         >
           <div>
-            <span className="font-sans text-xs sm:text-sm uppercase tracking-[0.2em] text-bronze font-medium block mb-3">
-              [ 03 / PORTFOLIO &amp; COMMISSIONS ]
+            <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#A70401] dark:text-[#F43125] block mb-3">
+              Selected Work
             </span>
-            <h2 className="type-section-title text-3xl sm:text-5xl md:text-6xl text-charcoal max-w-2xl">
-              Featured Architectural Commissions.
+            <h2 className="type-section-title text-4xl sm:text-5xl md:text-6xl uppercase text-[#161413] dark:text-[#F5F3EF] max-w-2xl">
+              Featured Commissions.
             </h2>
           </div>
 
-          <div className="flex items-center gap-4">
-            <span className="font-mono text-xs text-warm-grey-dark uppercase tracking-widest hidden sm:inline-block">
-              [COMMISSION ARCHIVE // ADELAIDE]
-            </span>
-            <Button
-              variant="outline"
-              size="md"
-              href="/projects"
-              rightIcon={
-                <svg
-                  className="w-4 h-4 ml-1"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M3 8H13M13 8L8.5 3.5M13 8L8.5 12.5"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="square"
-                  />
-                </svg>
-              }
-            >
-              View All Projects
-            </Button>
-          </div>
+          <Button variant="outline" size="md" href="/projects">
+            View All Projects &rarr;
+          </Button>
         </motion.div>
 
-        {/* Editorial Notice on Verified Commission */}
-        <div className="mb-10 p-3 bg-white/70 border border-warm-grey/30 text-xs font-mono text-warm-grey-dark flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <span>PROJECT ARCHIVE // VERIFIED RESIDENTIAL COMMISSION</span>
-          <span className="text-bronze font-semibold uppercase">{activeProject.location}</span>
-        </div>
-
-        {/* Unified Project Showcase: 1 Verified Project Gallery */}
-        <div className="border border-warm-grey/40 bg-white overflow-hidden shadow-md">
-          {/* Top Hero Layout: Flagship Living & Dining View paired with Project Narrative */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 border-b border-warm-grey/30">
-            {/* Primary View (Living & Dining) */}
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-60px' }}
-              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:col-span-7 relative aspect-[16/10] sm:aspect-[16/9] lg:aspect-auto lg:min-h-[420px] overflow-hidden bg-charcoal group"
-            >
+        {/* Hairline Architectural Commission Card */}
+        <div className="border border-[#E2DFDA] dark:border-[#2F2D27] bg-white dark:bg-[#1B1A18] overflow-hidden">
+          <div className="grid grid-cols-1 lg:grid-cols-12 border-b border-[#E2DFDA] dark:border-[#2F2D27]">
+            {/* Primary View */}
+            <div className="lg:col-span-7 relative aspect-[16/10] lg:aspect-auto lg:min-h-[420px] overflow-hidden bg-[#161413] group">
               <Link
                 href={`/projects/${activeProject.slug}`}
                 className="relative block w-full h-full cursor-pointer"
@@ -220,110 +182,90 @@ export const FeaturedProjects: React.FC<FeaturedProjectsProps> = ({
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 60vw"
-                  className="object-cover object-center filter contrast-[1.04] transition-transform duration-1000 ease-out group-hover:scale-105"
+                  className="object-cover object-center transition-transform duration-1000 ease-out group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors duration-300" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
 
-                {/* Identification Badges */}
                 <div className="absolute top-4 left-4 z-10 flex items-center gap-2">
-                  <span className="font-mono text-[10px] bg-charcoal text-white px-2.5 py-1 tracking-widest uppercase">
+                  <span className="font-mono text-[10px] bg-[#A70401] text-white px-2.5 py-1 tracking-[0.18em] uppercase">
                     {activeProject.category}
                   </span>
-                  <span className="font-mono text-[10px] bg-white text-charcoal border border-warm-grey/40 px-2 py-1 tracking-widest font-semibold uppercase">
-                    Adelaide
-                  </span>
                 </div>
 
-                {/* Corner Spec Stamp */}
-                <div className="absolute bottom-4 left-4 right-4 z-10 font-mono text-[10px] text-white/90 uppercase tracking-widest bg-black/60 px-3 py-1.5 backdrop-blur-none flex items-center justify-between pointer-events-none">
+                <div className="absolute bottom-4 left-4 right-4 z-10 font-mono text-[10px] text-white/90 uppercase tracking-[0.18em] flex items-center justify-between pointer-events-none">
                   <span>{activeProject.views[0].aspectLabel}</span>
-                  <span className="text-white font-medium">STROVYN RESIDENTIAL</span>
+                  <span>{activeProject.location}</span>
                 </div>
               </Link>
-            </motion.div>
+            </div>
 
-            {/* Project Narrative & Meta Column */}
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-60px' }}
-              transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:col-span-5 p-6 sm:p-10 flex flex-col justify-between bg-white"
-            >
+            {/* Project Narrative Column */}
+            <div className="lg:col-span-5 p-6 sm:p-10 flex flex-col justify-between">
               <div>
-                <div className="flex items-center justify-between text-xs font-mono text-warm-grey-dark uppercase tracking-wider mb-3">
+                <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-[#65625D] dark:text-[#A19E97] mb-3">
                   <span>{activeProject.location}</span>
-                  <span className="text-bronze font-medium">COMPLETED COMMISSION</span>
+                  <span className="text-[#A70401] dark:text-[#F43125] font-bold">Completed</span>
                 </div>
 
-                <h3 className="type-card-title text-2xl sm:text-3xl lg:text-4xl text-charcoal mb-2">
+                <h3 className="type-card-title text-3xl sm:text-4xl uppercase text-[#161413] dark:text-[#F5F3EF] mb-2">
                   <Link
                     href={`/projects/${activeProject.slug}`}
-                    className="hover:text-bronze transition-colors"
+                    className="hover:text-[#A70401] dark:hover:text-[#F43125] transition-colors"
                   >
                     {activeProject.title}
                   </Link>
                 </h3>
 
-                <span className="font-mono text-xs uppercase tracking-wider text-brand-red font-medium block mb-4">
+                <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#A70401] dark:text-[#F43125] block mb-4">
                   {activeProject.subtitle}
                 </span>
 
-                <p className="font-sans text-xs sm:text-sm text-charcoal-muted leading-relaxed font-light mb-6">
+                <p className="font-sans text-sm text-[#65625D] dark:text-[#A19E97] leading-relaxed mb-6">
                   {activeProject.overview}
                 </p>
 
-                <div className="space-y-2 border-t border-warm-grey/25 pt-4 text-xs font-mono text-charcoal/80">
-                  <div className="flex justify-between">
-                    <span className="text-warm-grey-dark uppercase">Scope:</span>
-                    <span className="font-medium text-right">Living, Dining &amp; Kitchen Interior</span>
+                <div className="space-y-2.5 border-t border-[#E2DFDA] dark:border-[#2F2D27] pt-4 text-xs font-mono">
+                  <div className="flex justify-between gap-4">
+                    <span className="text-[#65625D] dark:text-[#A19E97] uppercase">Scope</span>
+                    <span className="text-[#161413] dark:text-[#F5F3EF] text-right">Living, Dining &amp; Kitchen Interior</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-warm-grey-dark uppercase">Surface Prep:</span>
-                    <span className="font-medium text-right">Planar Skim &amp; Dustless Sanding</span>
+                  <div className="flex justify-between gap-4">
+                    <span className="text-[#65625D] dark:text-[#A19E97] uppercase">Surface Prep</span>
+                    <span className="text-[#161413] dark:text-[#F5F3EF] text-right">Planar Skim &amp; Dustless Sanding</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-warm-grey-dark uppercase">Finish Standard:</span>
-                    <span className="font-medium text-right">Light-Responsive Wall &amp; Ceiling Finish</span>
+                  <div className="flex justify-between gap-4">
+                    <span className="text-[#65625D] dark:text-[#A19E97] uppercase">Finish</span>
+                    <span className="text-[#161413] dark:text-[#F5F3EF] text-right">Light-Responsive Wall &amp; Ceiling</span>
                   </div>
                 </div>
               </div>
 
-              <div className="pt-6 border-t border-warm-grey/25 mt-6 flex items-center justify-between">
-                <span className="font-mono text-xs text-warm-grey-dark uppercase tracking-widest">
-                  {activeProject.views.length} GALLERY VIEWS
+              <div className="pt-6 border-t border-[#E2DFDA] dark:border-[#2F2D27] mt-6 flex items-center justify-between">
+                <span className="font-mono text-[11px] text-[#65625D] dark:text-[#A19E97] uppercase tracking-widest">
+                  {activeProject.views.length} Gallery Views
                 </span>
                 <Link
                   href={`/projects/${activeProject.slug}`}
-                  className="font-mono text-xs uppercase tracking-[0.16em] text-charcoal hover:text-brand-red font-semibold transition-colors inline-flex items-center gap-2"
+                  className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#A70401] dark:text-[#F43125] hover:text-[#161413] dark:hover:text-white font-bold transition-colors inline-flex items-center gap-2"
                 >
                   <span>Explore Case Study</span>
-                  <span className="transition-transform hover:translate-x-1">&rarr;</span>
+                  <span aria-hidden="true">&nearr;</span>
                 </Link>
               </div>
-            </motion.div>
+            </div>
           </div>
 
-          {/* Bottom Secondary Views: 2-Column Grid presenting remaining authentic perspectives */}
+          {/* Secondary Views Hairline Grid */}
           {activeProject.views.length > 1 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-warm-grey/30 bg-ivory/20">
-              {activeProject.views.slice(1).map((view, idx) => (
-                <ArchitecturalTiltCard
+            <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#E2DFDA] dark:divide-[#2F2D27]">
+              {activeProject.views.slice(1).map((view) => (
+                <div
                   key={view.id}
-                  maxTilt={3.2}
-                  sheenOpacity={0.07}
-                  className="bg-white/60"
+                  className="group flex flex-col justify-between p-6 sm:p-8"
                 >
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: '-60px' }}
-                    transition={{ duration: 0.7, delay: 0.12 * (idx + 1), ease: [0.16, 1, 0.3, 1] }}
-                    className="group flex flex-col justify-between p-6 sm:p-8"
-                  >
                   <Link
                     href={`/projects/${activeProject.slug}`}
-                    className="relative aspect-[16/10] w-full overflow-hidden bg-charcoal block cursor-pointer mb-4"
+                    className="relative aspect-[16/10] w-full overflow-hidden bg-[#161413] block cursor-pointer mb-4"
                     aria-label={`${activeProject.title} - ${view.viewTitle}`}
                   >
                     <Image
@@ -331,29 +273,26 @@ export const FeaturedProjects: React.FC<FeaturedProjectsProps> = ({
                       alt={view.alt}
                       fill
                       sizes="(max-width: 768px) 100vw, 50vw"
-                      className="object-cover object-center filter contrast-[1.04] transition-transform duration-700 ease-out group-hover:scale-105"
+                      className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
                     />
-                    <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors duration-300" />
-
-                    <div className="absolute bottom-3 left-3 right-3 font-mono text-[9px] sm:text-[10px] text-white uppercase tracking-wider bg-black/60 px-2.5 py-1 pointer-events-none">
+                    <div className="absolute bottom-3 left-3 right-3 font-mono text-[10px] text-white uppercase tracking-[0.16em] bg-black/60 px-2.5 py-1 pointer-events-none">
                       {view.aspectLabel}
                     </div>
                   </Link>
 
-                  <div className="flex items-center justify-between text-xs font-mono">
-                    <span className="type-card-title text-base text-charcoal">
+                  <div className="flex items-center justify-between">
+                    <span className="type-card-title text-lg uppercase text-[#161413] dark:text-[#F5F3EF]">
                       {view.viewTitle}
                     </span>
                     <Link
                       href={`/projects/${activeProject.slug}`}
-                      className="text-bronze hover:text-charcoal uppercase tracking-wider text-[11px] font-semibold transition-colors inline-flex items-center gap-1"
+                      className="font-mono text-[11px] text-[#A70401] dark:text-[#F43125] hover:text-[#161413] dark:hover:text-white uppercase tracking-[0.16em] font-bold transition-colors inline-flex items-center gap-1"
                     >
                       <span>View Detail</span>
-                      <span>&rarr;</span>
+                      <span aria-hidden="true">&rarr;</span>
                     </Link>
                   </div>
-                </motion.div>
-                </ArchitecturalTiltCard>
+                </div>
               ))}
             </div>
           )}

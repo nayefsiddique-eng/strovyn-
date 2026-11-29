@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import { inter, anton } from '@/styles/fonts';
+import { plusJakartaSans, anton, spaceMono } from '@/styles/fonts';
 import { Header, Footer } from '@/components/layout';
 import { PublicConversionWidgets } from '@/components/floating/PublicConversionWidgets';
 import { IntroWrapper } from '@/components/intro';
@@ -47,7 +47,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} ${anton.variable} h-full`}
+      className={`${plusJakartaSans.variable} ${anton.variable} ${spaceMono.variable} h-full`}
     >
       <head>
         <script

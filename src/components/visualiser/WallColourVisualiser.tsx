@@ -426,8 +426,8 @@ export const WallColourVisualiser: React.FC = () => {
       {/* Header & Privacy Assurance */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between border-b border-warm-grey/40 dark:border-white/15 pb-6 mb-8 gap-6">
         <div>
-          <span className="font-mono text-xs uppercase tracking-[0.22em] text-bronze dark:text-[#C9B28F] font-semibold block mb-2">
-            [ 02 / INTERACTIVE WALL COLOUR VISUALISER ]
+          <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#A70401] dark:text-[#F43125] block mb-2">
+            Interactive Wall Colour Visualiser
           </span>
           <h1 className="type-page-title text-3xl sm:text-4xl lg:text-5xl text-charcoal dark:text-white">
             Preview Finishes On Your Own Walls
