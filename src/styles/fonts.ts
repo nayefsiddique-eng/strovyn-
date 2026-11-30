@@ -15,7 +15,7 @@ export const plusJakartaSans = localFont({
       weight: '400',
     },
   ],
-  variable: '--font-sans',
+  variable: '--font-next-sans',
   display: 'swap',
   fallback: ['system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
 });
@@ -30,7 +30,7 @@ export const anton = localFont({
       weight: '400',
     },
   ],
-  variable: '--font-display',
+  variable: '--font-next-display',
   display: 'swap',
   weight: '400',
   fallback: ['Arial Narrow', 'Impact', 'sans-serif'],
@@ -51,7 +51,7 @@ export const spaceMono = localFont({
       weight: '700',
     },
   ],
-  variable: '--font-mono',
+  variable: '--font-next-mono',
   display: 'swap',
   fallback: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
 });

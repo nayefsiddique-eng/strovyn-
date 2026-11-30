@@ -35,9 +35,9 @@
   --color-brand-red-muted: rgba(167, 4, 1, 0.12);
 
   /* Official Font Stacks */
-  --font-display: var(--font-display), "Anton", "Arial Narrow", "Impact", sans-serif;
-  --font-sans: var(--font-sans), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-mono), "Space Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: var(--font-next-display), "Anton", "Arial Narrow", "Impact", sans-serif;
+  --font-sans: var(--font-next-sans), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-next-mono), "Space Mono", ui-monospace, SFMono-Regular, monospace;
 
   /* Editorial Spacing Scales */
   --spacing-18: 4.5rem;
@@ -292,9 +292,11 @@
   background-color: var(--border);
 }
 
-/* Strict Design Rule: Architectural Square Edges - No Rounded Corners */
-button, input, textarea, select, img {
-  border-radius: 0 !important;
+/* Default Architectural Square Edges (overridable by utility classes) */
+@layer base {
+  button, input, textarea, select, img {
+    border-radius: 0;
+  }
 }
 
 /* Official Strovyn Chamfered Media Clip */
