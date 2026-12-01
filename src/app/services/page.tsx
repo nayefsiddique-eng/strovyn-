@@ -6,9 +6,9 @@ import { SERVICES_DATA } from '@/data/servicesData';
 import { Button } from '@/components/ui/Button';
 
 export const metadata: Metadata = {
-  title: 'Services & Finishes',
+  title: 'Painting Services Adelaide',
   description:
-    'Comprehensive architectural painting, Level 5 interior coatings, exterior facade restoration, artisanal Venetian plasters, and fine millwork lacquering.',
+    'Interior house painting, exterior facade painting, cabinetry and trim finishes, feature plasters, heritage home restoration, and commercial painting across Adelaide SA.',
 };
 
 export default function ServicesPage() {

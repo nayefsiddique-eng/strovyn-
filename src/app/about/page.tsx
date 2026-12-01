@@ -3,9 +3,9 @@ import type { Metadata } from 'next';
 import { Button } from '@/components/ui/Button';
 
 export const metadata: Metadata = {
-  title: 'About',
+  title: 'About Strovyn Painting Co. | Adelaide Painters',
   description:
-    'Learn about our dedication to architectural coatings, Level 5 surface preparation, and the philosophy of quiet luxury in contemporary finishes.',
+    'Learn about Strovyn Painting Co. in Adelaide, South Australia — patient surface preparation, tidy worksites, and lasting interior, exterior, and heritage painting.',
 };
 
 export default function AboutPage() {

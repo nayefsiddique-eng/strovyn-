@@ -60,10 +60,10 @@ export const PROJECTS_DATA: ProjectData[] = [
     year: '2026',
     architect: 'Design Reference Spec [Client Case Study Pending]',
     builder: 'Prestige Regional Builder [Demonstration Study]',
-    heroImage: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1800&q=80',
+    heroImage: '/images/painting/exterior-adelaide-painting.jpg',
     galleryImages: [
-      'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1600566752355-35792bedcfea?auto=format&fit=crop&w=1200&q=80',
+      '/images/painting/exterior-adelaide-painting.jpg',
+      '/images/architectural-pavilion.jpg',
     ],
     scope: [
       'Exterior facade weatherproofing and high-performance protective coatings',
@@ -85,10 +85,10 @@ export const PROJECTS_DATA: ProjectData[] = [
     year: '2024',
     architect: 'Heritage Conservation Spec [Demonstration Study]',
     builder: 'Craftsman Heritage Restorations [Demonstration Study]',
-    heroImage: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1800&q=80',
+    heroImage: '/images/painting/heritage-plaster-prep.jpg',
     galleryImages: [
-      'https://images.unsplash.com/photo-1600585152220-90363fe7e115?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1200&q=80',
+      '/images/painting/heritage-plaster-prep.jpg',
+      '/images/painting/brushwork-trim-craftsmanship.jpg',
     ],
     scope: [
       'Gentle thermal removal of failed historical enamel on period woodwork',
@@ -110,10 +110,10 @@ export const PROJECTS_DATA: ProjectData[] = [
     year: '2026',
     architect: 'Interior Design Spec [Demonstration Study]',
     builder: 'Boutique Residential Builder [Demonstration Study]',
-    heroImage: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1800&q=80',
+    heroImage: '/images/architectural-paint-swatch.jpg',
     galleryImages: [
-      'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=80',
+      '/images/architectural-paint-swatch.jpg',
+      '/images/painting/painter-interior-roller.jpg',
     ],
     scope: [
       'Burnished Venetian Marmorino feature walls and curved fireplace surround',

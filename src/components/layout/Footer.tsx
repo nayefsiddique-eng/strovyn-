@@ -72,9 +72,8 @@ export const Footer: React.FC<FooterProps> = ({ className }) => {
                 Adelaide, South Australia
               </span>
               <p className="font-sans text-sm sm:text-base text-[#A19E97] max-w-xl leading-relaxed">
-                Premium residential and commercial painting. Substrate diagnostics,
-                zero-tolerance preparation, and architectural finishes calibrated for
-                South Australian light.
+                Careful surface preparation, crisp finishes, and reliable residential and
+                commercial painting across Adelaide, South Australia.
               </p>
             </div>
             <Link

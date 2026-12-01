@@ -14,26 +14,26 @@ export const metadata: Metadata = {
     canonical: '/',
   },
   title: {
-    default: 'Strovyn Painting Co. | Premium Architectural Painting — Adelaide SA',
-    template: '%s | Strovyn Painting Co.',
+    default: 'Strovyn Painting Co. | Adelaide Residential & Commercial Painters',
+    template: '%s | Strovyn Painting Co. Adelaide',
   },
   description:
-    'Strovyn Painting Co. delivers premium architectural painting, heritage restoration and bespoke surface treatments across Adelaide, South Australia. A new standard in innovation.',
+    'Strovyn Painting Co. provides residential and commercial painting across Adelaide, South Australia — careful preparation, crisp finishes, interior, exterior, and heritage home painting.',
   keywords: [
-    'painting services Adelaide',
-    'interior painting',
-    'exterior painting',
-    'architectural finishes',
-    'heritage restoration',
-    'Adelaide painter',
-    'premium painting Adelaide SA',
+    'Adelaide painters',
+    'residential painters Adelaide',
+    'interior painting Adelaide',
+    'exterior painting Adelaide',
+    'heritage home painting Adelaide',
+    'commercial painters Adelaide SA',
+    'house painters Adelaide',
   ],
   openGraph: {
     type: 'website',
     siteName: 'Strovyn Painting Co.',
-    title: 'Strovyn Painting Co. | Premium Architectural Painting — Adelaide SA',
+    title: 'Strovyn Painting Co. | Adelaide Residential & Commercial Painters',
     description:
-      'Premium architectural painting, heritage restoration and bespoke surface treatments across Adelaide, South Australia.',
+      'Careful preparation, crisp finishes, and reliable residential, exterior, and heritage painting across Adelaide, South Australia.',
     images: ['/images/strovyn-logo.png'],
   },
 };

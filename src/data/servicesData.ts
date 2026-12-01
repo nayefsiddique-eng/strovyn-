@@ -46,7 +46,7 @@ export const SERVICES_DATA: ServiceDetail[] = [
     category: 'Protective & Architectural Exterior Finishes',
     shortDescription: 'Breathable mineral silicates and protective elastomeric systems built for extreme weather.',
     fullDescription: 'Comprehensive facade remediation and architectural coating systems designed for coastal, heritage, and contemporary external structures. Engineered to resist UV degradation, salt-mist ingress, and thermal movement.',
-    heroImage: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1800&q=80',
+    heroImage: '/images/painting/exterior-adelaide-painting.jpg',
     tolerances: 'Vapor permeability Class 1; dynamic crack bridging up to 1.8mm at -10°C to +50°C.',
     chemistry: 'Potassium mineral silicates, siloxane-modified acrylics, and elastomeric polymer barriers.',
     features: [
@@ -96,7 +96,7 @@ export const SERVICES_DATA: ServiceDetail[] = [
     category: 'Decorative & Mineral Finishes',
     shortDescription: 'Hand-trowelled Venetian plaster, slaked lime washes, and organic marmorino textures.',
     fullDescription: 'Tactile, mineral-rich wall treatments that bring depth, organic variation, and natural radiance to architectural spaces. Sourced from authentic Italian limestone pits and crafted with master hand techniques.',
-    heroImage: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1800&q=80',
+    heroImage: '/images/architectural-paint-swatch.jpg',
     tolerances: 'Natural artisanal variation; hand-burnished surface sheen 15% to 85% gloss reflectance.',
     chemistry: 'Slaked lime (calcium hydroxide), crushed Carrara marble, and natural iron oxide pigments.',
     features: [
@@ -121,7 +121,7 @@ export const SERVICES_DATA: ServiceDetail[] = [
     category: 'Heritage Restoration & Archival Craft',
     shortDescription: 'Period molding restoration, archival paint analysis, and heritage pigment matching.',
     fullDescription: 'Conservation of Victorian, Edwardian, and mid-century architectural fabrics. We combine historical archival pigment studies with gentle lead-safe paint removal and hand-cast plaster stabilization.',
-    heroImage: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1800&q=80',
+    heroImage: '/images/painting/heritage-plaster-prep.jpg',
     tolerances: 'Strict adherence to Australia ICOMOS Burra Charter guidelines.',
     chemistry: 'Archival distempers, pure linseed oil paints, and lime-putty formulations.',
     features: [

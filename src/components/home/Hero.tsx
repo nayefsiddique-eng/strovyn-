@@ -112,7 +112,7 @@ export const Hero: React.FC<HeroProps> = ({
           {/* Left 7 Columns: Official Stacked Anton Hero Typography */}
           <div className="lg:col-span-7 flex flex-col items-start">
             <span className="hero-reveal font-mono text-[11px] uppercase tracking-[0.28em] text-[#A70401] dark:text-[#F43125] mb-5 block">
-              Strovyn Painting Co. &mdash; Adelaide, South Australia
+              STROVYN &mdash; Adelaide Residential &amp; Commercial Painters
             </span>
 
             <h1 className="hero-reveal type-hero uppercase text-[3.5rem] sm:text-[5rem] md:text-[5.75rem] xl:text-[6.5rem] leading-[0.94] tracking-[-0.025em] text-[#161413] dark:text-[#F5F3EF] mb-6 select-none">
@@ -123,8 +123,9 @@ export const Hero: React.FC<HeroProps> = ({
             </h1>
 
             <p className="hero-reveal font-sans text-base sm:text-lg text-[#65625D] dark:text-[#A19E97] max-w-xl leading-relaxed mb-8">
-              Interior and exterior painting services in Adelaide, South Australia.
-              Precision preparation and refined architectural finishes.
+              Interior and exterior painting across Adelaide. Careful surface
+              preparation, colour consultation, and lasting finishes for modern and
+              heritage homes.
             </p>
 
             <div className="hero-reveal flex items-center">
@@ -172,7 +173,7 @@ export const Hero: React.FC<HeroProps> = ({
                     Adelaide Residence
                   </span>
                   <span className="font-sans text-sm font-medium text-white">
-                    A new standard in innovation
+                    Interior Walls, Ceilings &amp; Joinery
                   </span>
                 </div>
                 <span className="font-display text-2xl sm:text-3xl tracking-tight text-white/95 leading-none">

@@ -14,35 +14,35 @@ export interface ProcessStep {
 export const processStages: ProcessStep[] = [
   {
     number: '01',
-    title: 'Understand',
-    subtitle: 'Diagnostic Consultation & Light Analysis',
+    title: 'Inspect',
+    subtitle: 'On-Site Walkthrough & Colour Advice',
     description:
-      'We inspect on-site substrate integrity, moisture equilibrium, and natural raking light angles across architectural planes before formulating coating specifications.',
-    action: 'Plan Review & Moisture Audit',
+      'We inspect every wall, ceiling, and timber surface in natural daylight, check for moisture or cracking, and help you confirm colours and sheen levels.',
+    action: 'Walkthrough & Clear Scope',
   },
   {
     number: '02',
     title: 'Prepare',
-    subtitle: 'Zero-Deflection Substrate Engineering',
+    subtitle: 'Protection, Filling & Dust-Free Sanding',
     description:
-      'The vast majority of finish quality is won in preparation. We execute multi-pass skim coating, joint bedding, and dual-axis HEPA sanding under inspection lights.',
-    action: 'Micro-Skim & HEPA Sanding',
+      'Great finishes are won in preparation. We cover floors and furniture, fill cracks and gaps, prime bare patches, and sand smoothly with HEPA dust extraction.',
+    action: 'Masking, Filling & Sanding',
   },
   {
     number: '03',
-    title: 'Apply',
-    subtitle: 'Calibrated Formulation & Conversion',
+    title: 'Paint',
+    subtitle: 'Crisp Cut Lines & Even Coverage',
     description:
-      'Precision spray and hand-cut applications using mineral silicates, artisanal lime washes, or 2K polyurethanes with zero lap marks and surgical edge clarity.',
-    action: 'Micron-Calibrated Coating',
+      'Careful brush, roller, and spray application using proven low-VOC wall paints, tough trim enamels, and weather-resistant exterior coatings.',
+    action: 'Precision Multi-Coat Finish',
   },
   {
     number: '04',
-    title: 'Refine',
-    subtitle: 'Raking Light Audit & Handover',
+    title: 'Handover',
+    subtitle: 'Daylight Inspection & Clean-Up',
     description:
-      'Final surfaces are audited against natural daylight transitions. Zero orange-peel, zero texture telegraphing, and complete touch-up archives handed over.',
-    action: 'Daylight Sign-Off & Archive',
+      'We walk through every room with you in natural light, touch up any fine details, leave labelled touch-up tins, and leave your home spotless.',
+    action: 'Final Walkthrough & Clean-Up',
   },
 ];
 

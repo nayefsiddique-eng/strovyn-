@@ -19,10 +19,10 @@ import { HomeProjectsSection } from '@/components/home/HomeProjectsSection';
 
 export const metadata: Metadata = {
   title: {
-    absolute: 'Strovyn Painting Co. | Premium Painters Adelaide, South Australia',
+    absolute: 'Strovyn Painting Co. | Adelaide Residential & Commercial Painters',
   },
   description:
-    'Thoughtful preparation, refined finishes and professional painting for spaces that deserve a higher standard. Serving greater Adelaide, South Australia.',
+    'Careful preparation, crisp finishes, and reliable house and commercial painting across Adelaide, South Australia — interiors, exteriors, cabinetry, and heritage homes.',
 };
 
 export default function HomePage() {

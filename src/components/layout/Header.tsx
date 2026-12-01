@@ -116,7 +116,7 @@ export const Header: React.FC<HeaderProps> = ({ className }) => {
                 className="group inline-flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A70401]"
                 aria-label="Strovyn Painting Co. - Return to homepage"
               >
-                <span className="bg-[#A70401] text-white font-display font-normal tracking-tight text-2xl sm:text-[1.7rem] px-3.5 py-1.5 uppercase leading-none select-none transition-colors group-hover:bg-[#161413] dark:group-hover:bg-[#F43125]">
+                <span className="bg-[#A70401] text-white font-display font-normal tracking-tight text-2xl sm:text-[1.9rem] px-4 py-1.5 uppercase leading-none select-none transition-colors group-hover:bg-[#161413] dark:group-hover:bg-[#F43125]">
                   STROVYN
                 </span>
               </Link>

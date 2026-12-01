@@ -28,7 +28,7 @@ export const EditorialStatement: React.FC<EditorialStatementProps> = ({ classNam
           >
             <div>
               <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#A70401] dark:text-[#F43125] block mb-4">
-                The Strovyn Principle
+                Craftsmanship First
               </span>
 
               <h2 className="type-section-title text-4xl sm:text-5xl md:text-6xl text-[#161413] dark:text-[#F5F3EF] mb-6 uppercase">
@@ -36,21 +36,19 @@ export const EditorialStatement: React.FC<EditorialStatementProps> = ({ classNam
               </h2>
 
               <p className="font-sans text-lg sm:text-xl text-[#65625D] dark:text-[#A19E97] leading-relaxed mb-8">
-                Great finishes begin long before the first brushstroke. Preparation,
-                attention to detail, and the right finishing approach shape the result.
+                Great painting starts long before the first coat. Thorough surface
+                preparation, careful masking, and proven coatings make the difference.
               </p>
 
               <div className="space-y-4 font-sans text-base text-[#161413]/85 dark:text-[#F5F3EF]/85 leading-relaxed border-l-2 border-[#A70401] dark:border-[#F43125] pl-6 my-8">
                 <p>
-                  At Strovyn Painting Co., we treat architectural coatings not as
-                  cosmetic coverage, but as the critical tactile skin of a built
-                  environment. Our craftsmen execute exacting finishes with zero
-                  substrate deflection, laser-straight shadow lines, and
-                  dust-controlled HEPA extraction on-site.
+                  Across Adelaide homes and heritage villas, our painters focus on clean
+                  wall preparation, dust-controlled sanding, crisp cut-in lines, and
+                  even finishes that hold up in natural daylight.
                 </p>
                 <p className="text-sm text-[#65625D] dark:text-[#A19E97]">
-                  Calibrated against South Australian natural light transitions to
-                  preserve visual clarity from morning through dusk.
+                  Reliable scheduling, tidy worksites, and clear communication from
+                  colour consultation to final walkthrough.
                 </p>
               </div>
             </div>
@@ -71,8 +69,8 @@ export const EditorialStatement: React.FC<EditorialStatementProps> = ({ classNam
             className="lg:col-span-6 relative aspect-[4/3] lg:aspect-[5/4] w-full overflow-hidden bg-[#EEEBE7] dark:bg-[#1B1A18] border border-[#E2DFDA] dark:border-[#2F2D27] group"
           >
             <Image
-              src="/images/projects/adelaide-luxury-residence/living-kitchen-1.jpg"
-              alt="Completed Adelaide Residence interior wall and ceiling planes finished by Strovyn Painting Co."
+              src="/images/painting/painter-interior-roller.jpg"
+              alt="Adelaide painter rolling warm ivory matte paint onto a masked interior wall"
               fill
               sizes="(max-width: 1024px) 100vw, 50vw"
               className="object-cover object-center transition-transform duration-1000 ease-out group-hover:scale-[1.03]"
