@@ -30,6 +30,9 @@ export { default as ServiceAreasBand } from './ServiceAreasBand';
 export * from './QuoteConversionSection';
 export { default as QuoteConversionSection } from './QuoteConversionSection';
 
+export * from './VisualiserBanner';
+export { default as VisualiserBanner } from './VisualiserBanner';
+
 export * from './BeforeAfterSlider';
 export { default as BeforeAfterSlider } from './BeforeAfterSlider';
 

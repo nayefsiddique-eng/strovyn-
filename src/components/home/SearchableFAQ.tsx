@@ -6,51 +6,55 @@ import { Search, ChevronDown, ChevronUp } from 'lucide-react';
 interface FAQItem {
   question: string;
   answer: string;
-  category: 'Preparation & Standards' | 'Quotations & Process' | 'Materials & Chemistry' | 'Adelaide Service';
+  category:
+    | 'Surface Preparation'
+    | 'Quotes & Process'
+    | 'Paints & Finishes'
+    | 'Adelaide Service';
 }
 
 const FAQ_DATA: FAQItem[] = [
   {
-    category: 'Preparation & Standards',
-    question: 'What is Strovyn’s zero-tolerance surface preparation process?',
+    category: 'Surface Preparation',
+    question: 'What does your surface preparation process include?',
     answer:
-      'We invest significant craftsmanship and focus in substrate diagnostics, crack remediation, planar skim leveling, and dust-controlled orbital sanding. We never paint over unstable, chalking, or poorly bonded surfaces.',
+      'Every lasting finish starts before the first coat. We cover floors and furniture, patch cracks and dents, spot-prime bare or repaired areas, and sand with HEPA dust extraction so walls look smooth even in bright Adelaide daylight.',
   },
   {
-    category: 'Preparation & Standards',
-    question: 'How do you handle high-raking sunlight across ceilings and walls?',
+    category: 'Surface Preparation',
+    question: 'How do you prevent roller marks or patches in bright natural light?',
     answer:
-      'Raking natural light exposes every joint defect. We illuminate surfaces with 500-lumen cross-axis inspection lights during mechanical sanding passes to ensure continuous planar uniformity before coatings are applied.',
+      'We inspect walls under directional light during sanding, maintain wet edges during rolling, and apply full even coats suited to the sheen level and room aspect.',
   },
   {
-    category: 'Quotations & Process',
-    question: 'Do you offer free on-site consultations across Adelaide?',
+    category: 'Quotes & Process',
+    question: 'Do you offer free on-site quotes across Adelaide?',
     answer:
-      'Yes. We provide free on-site consultations across greater metropolitan Adelaide — from Glenelg to the Adelaide Hills, and Gawler to McLaren Vale. We diagnose the substrate, measure square meterage, and issue detailed written schedules.',
+      'Yes. We provide free on-site walkthroughs and written quotes across greater Adelaide — from North Adelaide, Norwood, and Unley to Glenelg and the Adelaide Hills.',
   },
   {
-    category: 'Quotations & Process',
-    question: 'What is your daylight sign-off procedure before handover?',
+    category: 'Quotes & Process',
+    question: 'What happens at handover when painting is complete?',
     answer:
-      'Before handover, our lead painter inspects all finished surfaces under natural ambient daylight alongside the client to ensure hand-cut lines, sheen consistency, and uniform opacity satisfy expectations.',
+      'We walk through every room with you in natural daylight, check cut lines and trim, leave labelled touch-up paint, and leave your home clean and tidy.',
   },
   {
-    category: 'Materials & Chemistry',
-    question: 'Are your interior paints safe, low-VOC, and family-friendly?',
+    category: 'Paints & Finishes',
+    question: 'Do you use low-VOC, low-odour interior paints?',
     answer:
-      'Yes. We prioritize ultra-low VOC, low-odour waterborne formulations that allow spaces to be inhabited quickly with zero toxic lingering off-gassing.',
+      'Yes. We specify proven low-VOC, low-odour interior acrylics and hard-wearing waterborne enamels so rooms can be comfortably lived in right away.',
   },
   {
-    category: 'Materials & Chemistry',
-    question: 'Can you finish fine cabinetry and bespoke millwork?',
+    category: 'Paints & Finishes',
+    question: 'Can you repaint kitchen cabinetry, doors, and timber trim?',
     answer:
-      'Yes. Our team handles fine spray lacquering for custom kitchens, vanities, and architectural woodwork using high-durability conversion coatings and velvet satin finishes.',
+      'Yes. We finish doors, skirtings, window architraves, and cabinetry using durable satin or semi-gloss enamels and fine spray or hand-cut techniques.',
   },
   {
     category: 'Adelaide Service',
-    question: 'Which areas of South Australia do you service?',
+    question: 'Which suburbs and regions of South Australia do you cover?',
     answer:
-      'We service metro Adelaide including North Adelaide, Norwood, Unley, Burnside, Prospect, Glenelg, Brighton, Blackwood, Crafers, Stirling, Gawler, and McLaren Vale.',
+      'We service greater Adelaide including North Adelaide, Norwood, Unley, Burnside, Prospect, Glenelg, Brighton, Blackwood, Crafers, Stirling, Mount Barker, Gawler, and McLaren Vale.',
   },
 ];
 
@@ -59,7 +63,13 @@ export const SearchableFAQ: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<string>('All');
   const [expandedIndex, setExpandedIndex] = useState<number | null>(0);
 
-  const categories = ['All', 'Preparation & Standards', 'Quotations & Process', 'Materials & Chemistry', 'Adelaide Service'];
+  const categories = [
+    'All',
+    'Surface Preparation',
+    'Quotes & Process',
+    'Paints & Finishes',
+    'Adelaide Service',
+  ];
 
   const filtered = FAQ_DATA.filter((item) => {
     const matchesCat = activeCategory === 'All' || item.category === activeCategory;
@@ -70,31 +80,43 @@ export const SearchableFAQ: React.FC = () => {
   });
 
   return (
-    <section aria-label="Frequently Asked Questions" className="py-20 md:py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-b border-[#E2DFDA] dark:border-[#2F2D27]">
-      <div className="max-w-4xl mx-auto">
-        <div className="text-center mb-12">
-          <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#A70401] dark:text-[#F43125] block mb-3">
-            Transparent Methodology
-          </span>
-          <h2 className="type-section-title text-4xl sm:text-5xl uppercase text-[#161413] dark:text-[#F5F3EF] mb-4">
-            Frequently Asked Questions
+    <section
+      id="faq"
+      aria-label="Frequently Asked Questions"
+      className="w-full bg-[#0A0A0A] text-white py-20 sm:py-28 border-b border-white/10"
+    >
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="mb-10">
+          <div className="flex items-center gap-3 mb-4">
+            <span className="w-5 h-[2px] bg-[#CC0000]" aria-hidden="true" />
+            <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-zinc-400">
+              Common Questions
+            </span>
+          </div>
+          <h2 className="font-display uppercase text-4xl sm:text-5xl lg:text-6xl leading-[0.92] tracking-[-0.02em] text-white mb-4">
+            Frequently Asked <span className="text-[#CC0000]">Questions</span>
           </h2>
-          <p className="font-sans text-base text-[#65625D] dark:text-[#A19E97] max-w-xl mx-auto leading-relaxed">
-            Clear answers regarding our substrate preparation, free Adelaide consultations, paint chemistry, and daylight sign-offs.
+          <p className="font-sans text-sm sm:text-base text-zinc-400 max-w-xl leading-relaxed">
+            Clear answers on surface preparation, free Adelaide quotes, low-VOC
+            paints, and our handover walkthrough.
           </p>
         </div>
 
-        {/* Search & Filter */}
-        <div className="mb-10 space-y-4">
+        {/* Search & Category Filter */}
+        <div className="mb-8 space-y-4">
           <div className="relative">
-            <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-warm-grey-dark" />
+            <Search
+              size={16}
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500"
+              aria-hidden="true"
+            />
             <input
               type="text"
               aria-label="Search frequently asked questions"
-              placeholder="Search painting questions, preparation, VOCs, consults..."
+              placeholder="Search painting questions, prep, quotes, suburbs..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-white border border-warm-grey/40 pl-11 pr-4 py-3 text-xs sm:text-sm font-sans text-charcoal focus:outline-none focus:border-bronze"
+              className="w-full bg-[#141414] border border-white/15 pl-11 pr-4 py-3 text-xs sm:text-sm font-sans text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#CC0000]"
             />
           </div>
 
@@ -104,10 +126,10 @@ export const SearchableFAQ: React.FC = () => {
                 key={cat}
                 type="button"
                 onClick={() => setActiveCategory(cat)}
-                className={`font-sans text-xs uppercase tracking-wider px-3.5 py-1.5 border transition-all cursor-pointer ${
+                className={`font-mono text-[10px] uppercase tracking-[0.16em] px-3.5 py-2 border transition-colors cursor-pointer ${
                   activeCategory === cat
-                    ? 'bg-charcoal text-white border-charcoal'
-                    : 'bg-white text-charcoal/70 border-warm-grey/30 hover:border-charcoal'
+                    ? 'bg-[#CC0000] text-white border-[#CC0000]'
+                    : 'bg-[#141414] text-zinc-300 border-white/15 hover:border-white'
                 }`}
               >
                 {cat}
@@ -122,29 +144,30 @@ export const SearchableFAQ: React.FC = () => {
             const isExpanded = expandedIndex === index;
             return (
               <div
-                key={index}
-                className="bg-white border border-warm-grey/30 overflow-hidden transition-colors"
+                key={item.question}
+                className="rounded-lg bg-[#141414] border border-white/10 overflow-hidden"
               >
                 <button
                   type="button"
+                  aria-expanded={isExpanded}
                   onClick={() => setExpandedIndex(isExpanded ? null : index)}
-                  className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-ivory/50 transition-colors"
+                  className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-white/[0.03] transition-colors"
                 >
                   <div className="flex items-center gap-3">
-                    <span className="w-1.5 h-1.5 bg-[#A70401] dark:bg-[#F43125] shrink-0" aria-hidden="true" />
-                    <span className="font-sans text-base sm:text-lg text-[#161413] dark:text-[#F5F3EF] font-semibold leading-snug">
+                    <span className="w-1.5 h-1.5 bg-[#CC0000] shrink-0" aria-hidden="true" />
+                    <span className="font-sans text-sm sm:text-base text-white font-semibold leading-snug">
                       {item.question}
                     </span>
                   </div>
                   {isExpanded ? (
-                    <ChevronUp size={18} className="text-bronze flex-shrink-0" />
+                    <ChevronUp size={18} className="text-[#F43125] flex-shrink-0" />
                   ) : (
-                    <ChevronDown size={18} className="text-warm-grey-dark flex-shrink-0" />
+                    <ChevronDown size={18} className="text-zinc-400 flex-shrink-0" />
                   )}
                 </button>
 
                 {isExpanded && (
-                  <div className="px-5 pb-6 pt-1 sm:px-6 sm:pb-6 text-sm sm:text-base font-sans text-charcoal/80 leading-relaxed border-t border-warm-grey/15">
+                  <div className="px-5 pb-5 pt-2 sm:px-6 sm:pb-6 text-sm font-sans text-zinc-400 leading-relaxed border-t border-white/10">
                     {item.answer}
                   </div>
                 )}
@@ -153,8 +176,8 @@ export const SearchableFAQ: React.FC = () => {
           })}
 
           {filtered.length === 0 && (
-            <div className="p-8 text-center bg-white border border-warm-grey/30 text-sm text-warm-grey-dark">
-              No specific FAQ matched your search. Ask our AI Assistant or request a free consultation.
+            <div className="p-8 text-center rounded-lg bg-[#141414] border border-white/10 text-sm text-zinc-400">
+              No FAQ matched your search. Ask STRO or request a free Adelaide quote below.
             </div>
           )}
         </div>
@@ -162,3 +185,5 @@ export const SearchableFAQ: React.FC = () => {
     </section>
   );
 };
+
+export default SearchableFAQ;

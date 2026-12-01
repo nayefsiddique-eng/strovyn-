@@ -88,48 +88,50 @@ export const FinishExplorer: React.FC = () => {
     <section
       id="finish-studio"
       aria-labelledby="finish-studio-heading"
-      className="relative bg-[#EEEBE7] dark:bg-[#1B1A18] text-[#161413] dark:text-[#F5F3EF] border-b border-[#E2DFDA] dark:border-[#2F2D27] py-16 md:py-24 overflow-hidden"
+      className="relative bg-[#0A0A0A] text-white border-b border-white/10 py-20 md:py-28 overflow-hidden"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
           {/* Left Column: Editorial Intro & Studio CTAs */}
           <div className="lg:col-span-4 space-y-6">
             <div className="space-y-3">
-              <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#A70401] dark:text-[#F43125]">
-                The Finish Studio
-              </p>
+              <div className="flex items-center gap-3">
+                <span className="w-5 h-[2px] bg-[#CC0000]" aria-hidden="true" />
+                <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-zinc-400">
+                  The Finish Studio
+                </p>
+              </div>
               <h2
                 id="finish-studio-heading"
-                className="font-display font-normal text-4xl sm:text-5xl lg:text-[3.4rem] leading-[0.95] tracking-tight uppercase text-[#161413] dark:text-[#F5F3EF]"
+                className="font-display font-normal text-4xl sm:text-5xl lg:text-[3.4rem] leading-[0.92] tracking-tight uppercase text-white"
               >
-                Explore Colours &amp; Finishes
+                Explore Colours &amp; <span className="text-[#CC0000]">Finishes</span>
               </h2>
             </div>
 
-            <p className="font-sans text-sm sm:text-base leading-relaxed text-charcoal/75 dark:text-[#D5D0C7] max-w-md">
-              A curated palette of architectural colours and premium finishes. Select a
-              colour on the wheel to inspect its tone, sheen, and raking-light response in
-              real time.
+            <p className="font-sans text-sm sm:text-base leading-relaxed text-zinc-400 max-w-md">
+              A curated palette of architectural colours and painting finishes. Select a
+              tone on the wheel to inspect its sheen and daylight response in real time.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
                 href={`/visualiser?color=${encodeURIComponent(activeColour.hex)}&finish=${encodeURIComponent(activeColour.name)}`}
-                className="inline-flex items-center justify-center gap-2 bg-[#A70401] hover:bg-[#161413] text-white dark:hover:bg-[#F5F3EF] dark:hover:text-[#131211] px-5 py-3 font-mono text-xs uppercase tracking-[0.18em] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A70401]"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#CC0000] hover:bg-white text-white hover:text-[#0A0A0A] px-6 py-3 font-mono text-xs uppercase tracking-[0.18em] transition-colors"
               >
-                <span>Browse All Finishes</span>
-                <span aria-hidden="true">&rarr;</span>
+                <span>Open In Visualiser</span>
+                <span aria-hidden="true">&#8599;</span>
               </Link>
               <Link
-                href="/contact"
-                className="inline-flex items-center justify-center gap-2 border border-[#161413]/40 dark:border-[#2F2D27] hover:border-[#A70401] dark:hover:border-[#F43125] px-5 py-3 font-mono text-xs uppercase tracking-[0.18em] text-[#161413] dark:text-[#F5F3EF] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A70401]"
+                href={`/contact?finish=${encodeURIComponent(activeColour.name)}&hex=${encodeURIComponent(activeColour.hex)}`}
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 hover:border-white px-5 py-3 font-mono text-xs uppercase tracking-[0.18em] text-white transition-colors"
               >
-                <span>Request Sample Board</span>
+                <span>Request Sample</span>
               </Link>
             </div>
 
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-warm-grey-dark dark:text-[#9A958B]">
-              Illustrative finish &amp; colour studio — physical sample boards calibrated on site.
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-500">
+              Illustrative finish &amp; colour studio — physical sample boards matched on site.
             </p>
           </div>
 
@@ -190,8 +192,8 @@ export const FinishExplorer: React.FC = () => {
                       onClick={() => setActiveFinish(finish)}
                       className={`group flex flex-col items-center gap-1.5 p-2 border text-center transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-bronze ${
                         isSelected
-                          ? 'border-bronze bg-charcoal text-white dark:bg-[#F4F1EA] dark:text-charcoal shadow-sm'
-                          : 'border-warm-grey/35 dark:border-white/15 bg-white/70 dark:bg-[#26231F] text-charcoal dark:text-[#F4F1EA] hover:border-bronze'
+                          ? 'border-[#CC0000] bg-[#CC0000] text-white shadow-sm'
+                          : 'border-white/15 bg-[#141414] text-zinc-200 hover:border-white/40'
                       }`}
                     >
                       <span
@@ -256,8 +258,8 @@ export const FinishExplorer: React.FC = () => {
                     aria-pressed={lightTemp === 'daylight'}
                     className={`px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider border transition-colors cursor-pointer ${
                       lightTemp === 'daylight'
-                        ? 'bg-charcoal text-white border-charcoal dark:bg-[#F4F1EA] dark:text-charcoal dark:border-[#F4F1EA]'
-                        : 'bg-transparent text-charcoal/80 dark:text-[#D5D0C7] border-warm-grey/40 dark:border-white/15 hover:border-bronze'
+                        ? 'bg-[#CC0000] text-white border-[#CC0000]'
+                        : 'bg-transparent text-zinc-300 border-white/15 hover:border-white'
                     }`}
                   >
                     5500K Day
@@ -268,8 +270,8 @@ export const FinishExplorer: React.FC = () => {
                     aria-pressed={lightTemp === 'warm'}
                     className={`px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider border transition-colors cursor-pointer ${
                       lightTemp === 'warm'
-                        ? 'bg-charcoal text-white border-charcoal dark:bg-[#F4F1EA] dark:text-charcoal dark:border-[#F4F1EA]'
-                        : 'bg-transparent text-charcoal/80 dark:text-[#D5D0C7] border-warm-grey/40 dark:border-white/15 hover:border-bronze'
+                        ? 'bg-[#CC0000] text-white border-[#CC0000]'
+                        : 'bg-transparent text-zinc-300 border-white/15 hover:border-white'
                     }`}
                   >
                     2700K Warm

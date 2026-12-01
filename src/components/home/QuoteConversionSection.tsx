@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import Link from 'next/link';
 import { WHATSAPP_DETAILS } from '@/lib/constants';
 import {
   DESIGN_PREVIEW_FORM_NOTICE,
@@ -13,15 +14,32 @@ export const QuoteConversionSection: React.FC = () => {
   const [email, setEmail] = useState('');
   const [projectLocation, setProjectLocation] = useState('');
   const [serviceRequired, setServiceRequired] = useState('Interior Precision Painting');
+  const [propertyType, setPropertyType] = useState('Residential Villa / Home');
+  const [preferredContact, setPreferredContact] = useState<'phone' | 'email' | 'whatsapp'>('phone');
+  const [showMoreOptions, setShowMoreOptions] = useState(false);
   const [description, setDescription] = useState('');
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [message, setMessage] = useState('');
+  const idempotencyKeyRef = useRef<string>('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (status === 'submitting') return;
+
     if (IS_CLIENT_DESIGN_PREVIEW) {
       setStatus('success');
       setMessage(DESIGN_PREVIEW_FORM_NOTICE);
+      return;
+    }
+
+    if (fullName.trim().length < 2) {
+      setStatus('error');
+      setMessage('Please enter your name (at least 2 characters).');
+      return;
+    }
+    if (phone.trim().length < 6) {
+      setStatus('error');
+      setMessage('Please enter a valid contact phone number.');
       return;
     }
 
@@ -29,26 +47,38 @@ export const QuoteConversionSection: React.FC = () => {
     setMessage('');
 
     try {
+      if (!idempotencyKeyRef.current) {
+        idempotencyKeyRef.current =
+          typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+            ? crypto.randomUUID()
+            : `quote-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      }
+
       const res = await fetch('/api/quotes', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Idempotency-Key': idempotencyKeyRef.current,
+        },
         body: JSON.stringify({
-          fullName,
-          phone,
-          email,
-          projectLocation,
+          fullName: fullName.trim(),
+          phone: phone.trim(),
+          email: email.trim(),
+          projectLocation: projectLocation.trim(),
           serviceRequired,
-          propertyType: 'Residential Home',
-          preferredContact: 'phone',
-          description,
+          propertyType,
+          preferredContact,
+          description: description.trim() || `${serviceRequired} enquiry for ${projectLocation.trim()}.`,
+          idempotencyKey: idempotencyKeyRef.current,
         }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data?.error?.message || 'Unable to submit quote request.');
+        throw new Error(data?.error?.message || data?.error || 'Unable to submit quote request.');
       }
       setStatus('success');
       setMessage('Thank you. Our Adelaide team will be in touch within one business day.');
+      idempotencyKeyRef.current = '';
       setFullName('');
       setPhone('');
       setEmail('');
@@ -105,6 +135,12 @@ export const QuoteConversionSection: React.FC = () => {
               <p className="text-zinc-500">
                 Serving Greater Adelaide &amp; South Australia
               </p>
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-1.5 text-[#F43125] hover:text-white pt-2 transition-colors"
+              >
+                <span>Need to attach plans or site photos? Full Quote Form &#8599;</span>
+              </Link>
             </div>
           </div>
 
@@ -186,6 +222,55 @@ export const QuoteConversionSection: React.FC = () => {
                   <option value="Cabinet Refinishing & Spraying">Cabinetry &amp; Trim</option>
                   <option value="Commercial & Heritage Painting">Heritage &amp; Commercial</option>
                 </select>
+              </div>
+
+              {/* Progressive disclosure for Property Type & Preferred Contact */}
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setShowMoreOptions((prev) => !prev)}
+                  className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400 hover:text-white underline underline-offset-4 cursor-pointer"
+                >
+                  {showMoreOptions
+                    ? 'Hide property & contact options'
+                    : '+ Property type & contact preference'}
+                </button>
+
+                {showMoreOptions && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3 pt-3 border-t border-white/10">
+                    <div>
+                      <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-400 mb-2">
+                        Property Type
+                      </label>
+                      <select
+                        value={propertyType}
+                        onChange={(e) => setPropertyType(e.target.value)}
+                        className="w-full bg-[#0A0A0A] border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#CC0000]"
+                      >
+                        <option value="Residential Villa / Home">Residential Villa / Home</option>
+                        <option value="Heritage / Character Property">Heritage / Character Property</option>
+                        <option value="New Architectural Build">New Architectural Build</option>
+                        <option value="Commercial / Hospitality">Commercial / Hospitality</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-400 mb-2">
+                        Preferred Contact
+                      </label>
+                      <select
+                        value={preferredContact}
+                        onChange={(e) =>
+                          setPreferredContact(e.target.value as 'phone' | 'email' | 'whatsapp')
+                        }
+                        className="w-full bg-[#0A0A0A] border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#CC0000]"
+                      >
+                        <option value="phone">Phone Call</option>
+                        <option value="whatsapp">WhatsApp</option>
+                        <option value="email">Email</option>
+                      </select>
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div>

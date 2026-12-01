@@ -5,11 +5,17 @@ import {
   ServicesGrid,
   CraftManifesto,
   SelectedWorkShowcase,
+  FinishExplorer,
+  VisualiserBanner,
   ServiceAreasBand,
+  InsightsArticles,
+  SearchableFAQ,
   QuoteConversionSection,
 } from '@/components/home';
 import { ClientExperiencesCarousel } from '@/components/home/ClientExperiencesCarousel';
 import { HomeClientExperiencesSection } from '@/components/home/HomeClientExperiencesSection';
+import { HomeProjectsSection } from '@/components/home/HomeProjectsSection';
+import { HomeInsightsSection } from '@/components/home/HomeInsightsSection';
 
 export const metadata: Metadata = {
   title: {
@@ -31,10 +37,10 @@ const tickerItems = [
 export default function HomePage() {
   return (
     <main className="w-full min-h-screen bg-[#0A0A0A] text-[#F5F3EF] flex flex-col selection:bg-[#CC0000] selection:text-white">
-      {/* 1. HERO */}
+      {/* 1. HERO & STROVYN BRANDING */}
       <Hero />
 
-      {/* 2. MARQUEE STRIP */}
+      {/* MARQUEE STRIP */}
       <div
         aria-hidden="true"
         className="w-full overflow-hidden border-b border-white/10 bg-[#0A0A0A] py-4 select-none"
@@ -51,24 +57,40 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* 3. PAINTING SERVICES */}
+      {/* 2. PAINTING SERVICES */}
       <ServicesGrid />
 
-      {/* 4. CRAFTSMANSHIP & PREPARATION */}
+      {/* 3. CRAFTSMANSHIP & PREPARATION */}
       <CraftManifesto />
 
-      {/* 5. SELECTED GENUINE WORK (Image-led, video removed) */}
-      <SelectedWorkShowcase />
+      {/* 4. SELECTED CMS-BACKED PROJECTS */}
+      <Suspense fallback={<SelectedWorkShowcase />}>
+        <HomeProjectsSection />
+      </Suspense>
 
-      {/* 6. SERVICE AREAS BAND */}
+      {/* 5. INTERACTIVE FINISH EXPLORER */}
+      <FinishExplorer />
+
+      {/* 6. WALL COLOUR VISUALISER CTA */}
+      <VisualiserBanner />
+
+      {/* SERVICE AREAS BAND */}
       <ServiceAreasBand />
 
-      {/* 7. VERIFIED CLIENT EXPERIENCES (Supabase CMS-backed) */}
+      {/* 7. GENUINE CLIENT TESTIMONIALS (CMS-backed) */}
       <Suspense fallback={<ClientExperiencesCarousel isLoading />}>
         <HomeClientExperiencesSection />
       </Suspense>
 
-      {/* 8. QUOTE & CONTACT CONVERSION */}
+      {/* 8. INSIGHTS HIGHLIGHTS (CMS-backed) */}
+      <Suspense fallback={<InsightsArticles isLoading />}>
+        <HomeInsightsSection />
+      </Suspense>
+
+      {/* 9. SEARCHABLE FAQS */}
+      <SearchableFAQ />
+
+      {/* 10. QUOTE REQUEST */}
       <QuoteConversionSection />
     </main>
   );
