@@ -15,8 +15,20 @@ export { default as OurExpertise } from './OurExpertise';
 export * from './FeaturedProjects';
 export { default as FeaturedProjects } from './FeaturedProjects';
 
-export * from './AdelaideTransformation';
-export { default as AdelaideTransformation } from './AdelaideTransformation';
+export * from './ServicesGrid';
+export { default as ServicesGrid } from './ServicesGrid';
+
+export * from './CraftManifesto';
+export { default as CraftManifesto } from './CraftManifesto';
+
+export * from './SelectedWorkShowcase';
+export { default as SelectedWorkShowcase } from './SelectedWorkShowcase';
+
+export * from './ServiceAreasBand';
+export { default as ServiceAreasBand } from './ServiceAreasBand';
+
+export * from './QuoteConversionSection';
+export { default as QuoteConversionSection } from './QuoteConversionSection';
 
 export * from './BeforeAfterSlider';
 export { default as BeforeAfterSlider } from './BeforeAfterSlider';

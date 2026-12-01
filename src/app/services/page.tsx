@@ -20,10 +20,10 @@ export default function ServicesPage() {
           Architectural Capabilities
         </span>
         <h1 className="type-page-title text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-charcoal max-w-4xl mb-8">
-          Architectural Finishing Disciplines
+          Adelaide Painting Services
         </h1>
         <p className="font-sans text-lg sm:text-xl text-charcoal/80 max-w-2xl leading-relaxed">
-          From micro-calibrated Level 5 spray applications to hand-burnished Venetian plasters, our six specialized disciplines are engineered to satisfy the most demanding architectural tolerances.
+          Interior house painting, exterior facade coatings, cabinetry and trim enamels, feature plasters, heritage home restoration, and commercial painting across greater Adelaide.
         </p>
       </section>
 
@@ -46,7 +46,7 @@ export default function ServicesPage() {
                   className="object-cover transition-transform duration-700 hover:scale-105"
                   sizes="(max-width: 1024px) 100vw, 40vw"
                 />
-                <span className="absolute top-4 left-4 font-mono text-xs bg-charcoal text-white px-3 py-1 tracking-widest">
+                <span className="absolute top-4 left-4 font-mono text-xs bg-[#0A0A0A]/90 border border-white/15 text-white px-3 py-1 tracking-widest">
                   DISCIPLINE {service.number}
                 </span>
               </div>

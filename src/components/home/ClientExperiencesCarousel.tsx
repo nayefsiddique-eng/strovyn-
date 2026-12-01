@@ -209,7 +209,7 @@ export const ClientExperiencesCarousel: React.FC<ClientExperiencesCarouselProps>
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Link
                   href="/projects"
-                  className="inline-flex items-center justify-center gap-2 bg-charcoal hover:bg-black text-white px-5 py-3 font-mono text-xs uppercase tracking-[0.16em] transition-colors"
+                  className="inline-flex items-center justify-center gap-2 bg-[#CC0000] hover:bg-[#0A0A0A] text-white px-5 py-3 font-mono text-xs uppercase tracking-[0.16em] transition-colors"
                 >
                   <span>Explore Completed Projects</span>
                   <span aria-hidden="true">&rarr;</span>

@@ -18,10 +18,10 @@ export default function AboutPage() {
           Philosophy &amp; Craftsmanship
         </span>
         <h1 className="type-page-title text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-charcoal max-w-4xl mb-8">
-          Quiet luxury achieved through unrelenting surface discipline.
+          Patient preparation and crisp painting finishes across Adelaide.
         </h1>
         <p className="font-sans text-lg sm:text-xl text-charcoal/80 max-w-2xl leading-relaxed">
-          At Strovyn Painting Co., we reject the concept of paint as merely cosmetic. Coatings are the definitive tactile skin that defines architectural light, edge sharpness, and spatial perception.
+          At Strovyn Painting Co., we treat every wall, ceiling, and timber frame with care — combining clean surface preparation, reliable scheduling, and durable paints suited to South Australian homes.
         </p>
       </section>
 

@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     template: '%s | Strovyn Painting Co. Adelaide',
   },
   description:
-    'Strovyn Painting Co. provides residential and commercial painting across Adelaide, South Australia — careful preparation, crisp finishes, interior, exterior, and heritage home painting.',
+    'Interior, exterior, commercial, and heritage painting across Adelaide, South Australia — delivered with thorough surface preparation, quality paints, and clean finishes.',
   keywords: [
     'Adelaide painters',
     'residential painters Adelaide',
@@ -33,8 +33,8 @@ export const metadata: Metadata = {
     siteName: 'Strovyn Painting Co.',
     title: 'Strovyn Painting Co. | Adelaide Residential & Commercial Painters',
     description:
-      'Careful preparation, crisp finishes, and reliable residential, exterior, and heritage painting across Adelaide, South Australia.',
-    images: ['/images/strovyn-logo.png'],
+      'Interior, exterior, commercial, and heritage painting across Adelaide, South Australia.',
+    images: ['/images/painting/hero-painting-craft.jpg'],
   },
 };
 
@@ -46,27 +46,9 @@ export default function RootLayout({
   return (
     <html
       lang="en-AU"
-      suppressHydrationWarning
-      className={`${plusJakartaSans.variable} ${anton.variable} ${spaceMono.variable} h-full`}
+      className={`${plusJakartaSans.variable} ${anton.variable} ${spaceMono.variable} dark h-full`}
     >
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){
-              try {
-                var key = 'strovyn-theme';
-                var saved = localStorage.getItem(key);
-                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-                var isDark = saved === 'dark' || (!saved && prefersDark);
-                if (isDark) {
-                  document.documentElement.classList.add('dark');
-                } else {
-                  document.documentElement.classList.remove('dark');
-                }
-              } catch(e) {}
-            })();`,
-          }}
-        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -94,10 +76,8 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-full bg-ivory text-charcoal font-sans antialiased flex flex-col">
-        <React.Suspense fallback={null}>
-          <Header />
-        </React.Suspense>
+      <body className="min-h-full bg-[#0A0A0A] text-[#F5F3EF] font-sans antialiased flex flex-col">
+        <Header />
         <div className="flex-1">
           <IntroWrapper>{children}</IntroWrapper>
         </div>
