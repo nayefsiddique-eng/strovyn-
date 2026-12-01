@@ -20,7 +20,6 @@ const servicesLinks = [
 
 const companyLinks = [
   { label: "About", href: "/about" },
-  { label: "Public Liability", href: "/about#public-liability-insurance" },
   { label: "Projects", href: "/projects" },
   { label: "Insights", href: "/insights" },
   { label: "Careers", href: "/careers" },

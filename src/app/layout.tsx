@@ -45,7 +45,7 @@ export default function RootLayout({
 }) {
   return (
     <html
-      lang="en"
+      lang="en-AU"
       suppressHydrationWarning
       className={`${plusJakartaSans.variable} ${anton.variable} ${spaceMono.variable} h-full`}
     >
@@ -63,17 +63,34 @@ export default function RootLayout({
                 } else {
                   document.documentElement.classList.remove('dark');
                 }
-                if (window.location.pathname === '/') {
-                  var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                  if (!rm) {
-                    document.documentElement.setAttribute('data-intro-pending', 'true');
-                    setTimeout(function(){
-                      document.documentElement.removeAttribute('data-intro-pending');
-                    }, 1500);
-                  }
-                }
               } catch(e) {}
             })();`,
+          }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'PaintingContractor',
+              name: 'Strovyn Painting Co.',
+              url: (process.env.NEXT_PUBLIC_SITE_URL || 'https://strovynpaints.com').replace(/\/+$/, ''),
+              telephone: '+61406646061',
+              areaServed: {
+                '@type': 'City',
+                name: 'Adelaide',
+                containedInPlace: {
+                  '@type': 'State',
+                  name: 'South Australia',
+                },
+              },
+              address: {
+                '@type': 'PostalAddress',
+                addressLocality: 'Adelaide',
+                addressRegion: 'SA',
+                addressCountry: 'AU',
+              },
+            }),
           }}
         />
       </head>

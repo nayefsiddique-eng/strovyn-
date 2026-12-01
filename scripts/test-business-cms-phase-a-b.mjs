@@ -301,8 +301,34 @@ async function run() {
       'careers',
       'ai-content-studio',
     ]);
+    const publisherNav = navMod.getAdminNavigationForRole('publisher').map((i) => i.id);
+    assert.deepEqual(publisherNav, [
+      'overview',
+      'articles',
+      'projects',
+      'testimonials',
+      'careers',
+      'quote-requests',
+      'job-applications',
+      'customer-feedback',
+      'media-library',
+      'ai-content-studio',
+    ]);
     const adminNav = navMod.getAdminNavigationForRole('admin').map((i) => i.id);
-    assert.equal(adminNav.length, 10);
+    assert.deepEqual(adminNav, [
+      'overview',
+      'articles',
+      'projects',
+      'testimonials',
+      'careers',
+      'quote-requests',
+      'job-applications',
+      'customer-feedback',
+      'media-library',
+      'ai-content-studio',
+      'insurance',
+      'staff',
+    ]);
     assert.equal(rbacMod.hasEditorialPermission('editor', 'project:read'), true);
     assert.equal(rbacMod.hasEditorialPermission('editor', 'project:write'), false);
     assert.equal(rbacMod.hasEditorialPermission('publisher', 'project:write'), true);

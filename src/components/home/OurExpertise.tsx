@@ -66,7 +66,7 @@ export const expertiseServices: ExpertiseItem[] = [
     shortDescription:
       'High-scuff ceramic and zero-VOC coatings for flagship retail, boutique hotels, and cultural galleries with accelerated project milestones.',
     spec: 'High-Scuff Ceramic Epoxy & Zero-VOC Formulations',
-    image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80',
+    image: '/images/architectural-pavilion.jpg',
   },
 ];
 

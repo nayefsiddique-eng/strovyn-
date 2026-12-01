@@ -29,13 +29,12 @@ export const IntroWrapper = ({ children }: { children: React.ReactNode }) => {
 
   useIsomorphicLayoutEffect(() => {
     document.documentElement.removeAttribute('data-intro-pending');
-
-    if (!isHomepage || prefersReducedMotion() || hasCompletedIntroInDocument) {
-      setShowIntro(false);
-      return;
-    }
-
-    setShowIntro(true);
+    // Immediate first-screen rendering without a blocking intro overlay
+    // (improves LCP and honours reduced-friction navigation).
+    void isHomepage;
+    void prefersReducedMotion;
+    void hasCompletedIntroInDocument;
+    setShowIntro(false);
   }, [isHomepage]);
 
   const handleEnter = useCallback(() => {

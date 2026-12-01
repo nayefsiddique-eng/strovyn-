@@ -139,7 +139,7 @@ export const servicesData: ServiceItem[] = [
     ],
     substrates: 'Commercial drywall, structural steel, exposed concrete, soffits',
     image:
-      'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80',
+      '/images/architectural-pavilion.jpg',
     tag: 'Hospitality & Retail',
   },
 ];

@@ -146,7 +146,7 @@ export const SERVICES_DATA: ServiceDetail[] = [
     category: 'High-Traffic Luxury Spaces',
     shortDescription: 'High-impact durability for boutique retail, luxury hotels, and flagship galleries.',
     fullDescription: 'High-throughput surface finishing designed for luxury commercial environments requiring relentless durability, acoustic damping, and swift, after-hours or phased delivery with zero commercial disruption.',
-    heroImage: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1800&q=80',
+    heroImage: '/images/architectural-pavilion.jpg',
     tolerances: 'High scuff resistance rating ASTM D2486; washable up to 5,000 scrub cycles.',
     chemistry: 'Epoxy floor coatings, scuff-resistant cross-linked acrylics, and antimicrobial hygiene coatings.',
     features: [

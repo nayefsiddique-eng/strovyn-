@@ -11,15 +11,28 @@ import {
 
 export interface HeroProps {
   quoteHref?: string;
+  heroVideoSrc?: string;
   className?: string;
 }
 
 export const Hero: React.FC<HeroProps> = ({
   quoteHref = '/contact',
+  heroVideoSrc,
   className = '',
 }) => {
   const sectionRef = useRef<HTMLElement | null>(null);
   const showcaseRef = useRef<HTMLDivElement | null>(null);
+  const [allowMotionVideo, setAllowMotionVideo] = React.useState(false);
+
+  useEffect(() => {
+    if (!heroVideoSrc) return;
+    if (prefersReducedMotion()) return;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (conn?.saveData || conn?.effectiveType === 'slow-2g' || conn?.effectiveType === '2g') {
+      return;
+    }
+    setAllowMotionVideo(true);
+  }, [heroVideoSrc]);
 
   useEffect(() => {
     ensureGsapRegistered();
@@ -102,34 +115,25 @@ export const Hero: React.FC<HeroProps> = ({
               Strovyn Painting Co. &mdash; Adelaide, South Australia
             </span>
 
-            <h1 className="hero-reveal type-hero uppercase text-[3.5rem] sm:text-[5rem] md:text-[5.75rem] xl:text-[6.75rem] leading-[0.92] tracking-[-0.025em] text-[#161413] dark:text-[#F5F3EF] mb-6 select-none">
-              <span className="block">A NEW</span>
-              <span className="block text-outline">STANDARD</span>
-              <span className="block">IN EVERY</span>
-              <span className="block text-[#A70401] dark:text-[#F43125]">STROKE.</span>
+            <h1 className="hero-reveal type-hero uppercase text-[3.5rem] sm:text-[5rem] md:text-[5.75rem] xl:text-[6.5rem] leading-[0.94] tracking-[-0.025em] text-[#161413] dark:text-[#F5F3EF] mb-6 select-none">
+              <span className="block">PAINTING</span>
+              <span className="block text-outline">SPACES.</span>
+              <span className="block">ELEVATING</span>
+              <span className="block text-[#A70401] dark:text-[#F43125]">HOMES.</span>
             </h1>
 
             <p className="hero-reveal font-sans text-base sm:text-lg text-[#65625D] dark:text-[#A19E97] max-w-xl leading-relaxed mb-8">
-              Premium residential and commercial painting across Greater Adelaide.
-              Precision substrate preparation, flawless architectural finishes, and
-              colour treated as craft &mdash; not commodity.
+              Interior and exterior painting services in Adelaide, South Australia.
+              Precision preparation and refined architectural finishes.
             </p>
 
-            <div className="hero-reveal flex flex-wrap items-center gap-4 sm:gap-6">
+            <div className="hero-reveal flex items-center">
               <Link
                 href={quoteHref}
                 className="inline-flex items-center gap-3 bg-[#A70401] hover:bg-[#161413] text-white dark:hover:bg-[#F5F3EF] dark:hover:text-[#131211] px-8 py-4 font-mono text-xs uppercase tracking-[0.2em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A70401]"
               >
-                <span>Start a Project</span>
+                <span>Request a Quote</span>
                 <span aria-hidden="true">&#8599;</span>
-              </Link>
-
-              <Link
-                href="/visualiser"
-                className="inline-flex items-center gap-2 border border-[#E2DFDA] dark:border-[#2F2D27] hover:border-[#A70401] dark:hover:border-[#F43125] px-6 py-4 font-mono text-xs uppercase tracking-[0.2em] text-[#161413] dark:text-[#F5F3EF] hover:text-[#A70401] dark:hover:text-[#F43125] transition-colors"
-              >
-                <span>Wall Colour Visualiser</span>
-                <span aria-hidden="true">&rarr;</span>
               </Link>
             </div>
           </div>
@@ -148,6 +152,18 @@ export const Hero: React.FC<HeroProps> = ({
                 sizes="(max-width: 1024px) 100vw, 42vw"
                 className="object-cover object-center transition-transform duration-1000 ease-out group-hover:scale-[1.03]"
               />
+              {allowMotionVideo && heroVideoSrc && (
+                <video
+                  src={heroVideoSrc}
+                  poster="/images/projects/adelaide-luxury-residence/living-dining-2.jpg"
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  aria-hidden="true"
+                  className="absolute inset-0 w-full h-full object-cover object-center"
+                />
+              )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent pointer-events-none" />
 
               <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-4 z-10 text-white">
