@@ -5,6 +5,7 @@ import {
   EditorialStatement,
   OurExpertise,
   FeaturedProjects,
+  AdelaideTransformation,
   StrovynApproach,
   InsightsArticles,
   FinalContact,
@@ -40,6 +41,9 @@ export default function HomePage() {
       <Suspense fallback={<FeaturedProjects />}>
         <HomeProjectsSection />
       </Suspense>
+
+      {/* CINEMATIC BEFORE & AFTER TRANSFORMATION */}
+      <AdelaideTransformation />
 
       {/* UNIFIED CLIENT EXPERIENCES (Single Deduplicated Testimonial Section) */}
       <Suspense fallback={<ClientExperiencesCarousel isLoading />}>

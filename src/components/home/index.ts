@@ -15,6 +15,9 @@ export { default as OurExpertise } from './OurExpertise';
 export * from './FeaturedProjects';
 export { default as FeaturedProjects } from './FeaturedProjects';
 
+export * from './AdelaideTransformation';
+export { default as AdelaideTransformation } from './AdelaideTransformation';
+
 export * from './BeforeAfterSlider';
 export { default as BeforeAfterSlider } from './BeforeAfterSlider';
 
