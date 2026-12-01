@@ -520,7 +520,7 @@ export const WallColourVisualiser: React.FC = () => {
               <button
                 type="button"
                 onClick={() => uploadInputRef.current?.click()}
-                className="inline-flex items-center gap-2 px-3.5 py-2 bg-charcoal dark:bg-[#F4F1EA] text-white dark:text-charcoal hover:bg-black dark:hover:bg-white text-xs font-mono uppercase tracking-wider cursor-pointer transition-colors"
+                className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#CC0000] hover:bg-white text-white hover:text-[#0A0A0A] border border-[#CC0000] text-xs font-mono uppercase tracking-wider cursor-pointer transition-colors"
               >
                 <Upload size={14} aria-hidden="true" />
                 <span>Upload Photo</span>
@@ -794,8 +794,8 @@ export const WallColourVisualiser: React.FC = () => {
                     onClick={() => setSelectedFinish(fin)}
                     className={`px-2 py-1.5 border text-[11px] font-mono uppercase tracking-wider cursor-pointer transition-colors ${
                       active
-                        ? 'bg-charcoal dark:bg-[#F4F1EA] text-white dark:text-charcoal border-charcoal dark:border-[#F4F1EA] font-semibold'
-                        : 'bg-ivory-light dark:bg-[#1A1B19] text-charcoal dark:text-[#F4F1EA] border-warm-grey/40 dark:border-white/15 hover:border-bronze'
+                        ? 'bg-[#CC0000] text-white border-[#CC0000] font-semibold'
+                        : 'bg-[#141414] text-zinc-200 border-white/15 hover:border-white/40'
                     }`}
                   >
                     {fin.label}
@@ -896,8 +896,8 @@ export const WallColourVisualiser: React.FC = () => {
                     onClick={() => selectSwatch(swatch)}
                     className={`flex items-center gap-2 p-2 border text-left text-xs transition-colors cursor-pointer ${
                       isSelected
-                        ? 'bg-charcoal dark:bg-[#F4F1EA] text-white dark:text-charcoal border-charcoal dark:border-[#F4F1EA]'
-                        : 'bg-ivory-light dark:bg-[#1A1B19] text-charcoal dark:text-[#F4F1EA] border-warm-grey/40 dark:border-white/15 hover:border-bronze'
+                        ? 'bg-[#CC0000] text-white border-[#CC0000]'
+                        : 'bg-[#141414] text-zinc-200 border-white/15 hover:border-white/40'
                     }`}
                   >
                     <span className="w-4 h-4 shrink-0 border border-black/20 dark:border-white/20" style={{ backgroundColor: swatch.hex }} aria-hidden="true" />
