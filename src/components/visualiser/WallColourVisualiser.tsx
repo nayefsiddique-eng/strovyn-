@@ -19,6 +19,7 @@ import {
   FileText,
   AlertTriangle,
   ShieldCheck,
+  Heart,
 } from 'lucide-react';
 import { WHATSAPP_DETAILS } from '@/lib/constants';
 import {
@@ -33,29 +34,35 @@ import {
   ILLUSTRATIVE_PALETTE,
   PALETTE_FAMILIES,
   PAINT_FINISHES,
+  resolvePaletteSwatch,
+  resolvePaintFinish,
   type IllustrativePaletteSwatch,
   type PaletteFamily,
   type PaintFinishSpec,
 } from './palette';
 
 type ToolMode = 'smart-fill' | 'brush' | 'eraser';
+type ToneFilter = 'all' | 'light' | 'mid' | 'dark';
 
 const SAMPLE_IMAGE_URL = '/images/projects/adelaide-luxury-residence/living-dining-2.jpg';
 const MAX_HISTORY = 12;
+const RECENTS_STORAGE_KEY = 'strovyn_visualiser_recents_v1';
+const FAVS_STORAGE_KEY = 'strovyn_visualiser_favs_v1';
 
 export const WallColourVisualiser: React.FC = () => {
   const searchParams = useSearchParams();
-  const requestedFinish = searchParams.get('finish')?.trim().toLowerCase();
-  const initialSwatch =
-    (requestedFinish
-      ? ILLUSTRATIVE_PALETTE.find((s) => s.name.toLowerCase() === requestedFinish)
-      : undefined) || ILLUSTRATIVE_PALETTE[4];
+  const requestedColor = searchParams.get('color');
+  const requestedFinish = searchParams.get('finish');
+  const initialSwatch = resolvePaletteSwatch(requestedColor, requestedFinish);
+  const initialFinish = resolvePaintFinish(requestedFinish);
 
   const [selectedSwatch, setSelectedSwatch] = useState<IllustrativePaletteSwatch>(initialSwatch);
-  const [selectedFinish, setSelectedFinish] = useState<PaintFinishSpec>(PAINT_FINISHES[1]);
-  const [activeFamily, setActiveFamily] = useState<'All' | PaletteFamily>('All');
+  const [selectedFinish, setSelectedFinish] = useState<PaintFinishSpec>(initialFinish);
+  const [activeFamily, setActiveFamily] = useState<'All' | 'Favourites' | PaletteFamily>('All');
+  const [toneFilter, setToneFilter] = useState<ToneFilter>('all');
   const [colourSearch, setColourSearch] = useState<string>('');
   const [recentSwatches, setRecentSwatches] = useState<IllustrativePaletteSwatch[]>([initialSwatch]);
+  const [favouriteIds, setFavouriteIds] = useState<string[]>([]);
   const [activeTool, setActiveTool] = useState<ToolMode>('smart-fill');
   const [brushRadius, setBrushRadius] = useState<number>(22);
   const [fillTolerance, setFillTolerance] = useState<number>(26);
@@ -162,12 +169,63 @@ export const WallColourVisualiser: React.FC = () => {
     []
   );
 
+  // Load persisted recent colours & favourites safely on client
+  useEffect(() => {
+    try {
+      const rawFavs = window.localStorage.getItem(FAVS_STORAGE_KEY);
+      if (rawFavs) {
+        const parsed = JSON.parse(rawFavs);
+        if (Array.isArray(parsed)) {
+          setFavouriteIds(parsed.filter((id): id is string => typeof id === 'string'));
+        }
+      }
+      const rawRecents = window.localStorage.getItem(RECENTS_STORAGE_KEY);
+      if (rawRecents) {
+        const parsed = JSON.parse(rawRecents);
+        if (Array.isArray(parsed)) {
+          const restored = parsed
+            .map((id) => ILLUSTRATIVE_PALETTE.find((s) => s.id === id))
+            .filter((s): s is IllustrativePaletteSwatch => Boolean(s));
+          if (restored.length > 0) {
+            setRecentSwatches([
+              initialSwatch,
+              ...restored.filter((s) => s.id !== initialSwatch.id),
+            ].slice(0, 8));
+          }
+        }
+      }
+    } catch {
+      // Safe fallback when storage is unavailable
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const selectSwatch = useCallback((swatch: IllustrativePaletteSwatch) => {
     setSelectedSwatch(swatch);
-    setRecentSwatches((prev) => [
-      swatch,
-      ...prev.filter((s) => s.id !== swatch.id),
-    ].slice(0, 6));
+    setRecentSwatches((prev) => {
+      const next = [swatch, ...prev.filter((s) => s.id !== swatch.id)].slice(0, 8);
+      try {
+        window.localStorage.setItem(
+          RECENTS_STORAGE_KEY,
+          JSON.stringify(next.map((s) => s.id))
+        );
+      } catch {
+        // Ignore storage quota / privacy mode errors
+      }
+      return next;
+    });
+  }, []);
+
+  const toggleFavourite = useCallback((id: string) => {
+    setFavouriteIds((prev) => {
+      const next = prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id];
+      try {
+        window.localStorage.setItem(FAVS_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
   }, []);
 
   const pushHistorySnapshot = useCallback((mask: Uint8Array) => {
@@ -770,11 +828,34 @@ export const WallColourVisualiser: React.FC = () => {
                 {selectedSwatch.family} &middot; {selectedSwatch.hex} &middot; LRV {selectedSwatch.lrv}%
               </p>
             </div>
-            <span
-              className="w-10 h-10 shrink-0 border border-warm-grey/60 dark:border-white/25"
-              style={{ backgroundColor: selectedSwatch.hex }}
-              aria-hidden="true"
-            />
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => toggleFavourite(selectedSwatch.id)}
+                aria-label={
+                  favouriteIds.includes(selectedSwatch.id)
+                    ? `Remove ${selectedSwatch.name} from favourites`
+                    : `Save ${selectedSwatch.name} to favourites`
+                }
+                aria-pressed={favouriteIds.includes(selectedSwatch.id)}
+                className={`p-2 border transition-colors cursor-pointer ${
+                  favouriteIds.includes(selectedSwatch.id)
+                    ? 'border-[#CC0000] bg-[#CC0000]/15 text-[#CC0000]'
+                    : 'border-white/20 text-zinc-400 hover:text-white hover:border-white/40'
+                }`}
+              >
+                <Heart
+                  size={15}
+                  fill={favouriteIds.includes(selectedSwatch.id) ? 'currentColor' : 'none'}
+                  aria-hidden="true"
+                />
+              </button>
+              <span
+                className="w-10 h-10 shrink-0 border border-warm-grey/60 dark:border-white/25"
+                style={{ backgroundColor: selectedSwatch.hex }}
+                aria-hidden="true"
+              />
+            </div>
           </div>
 
           {/* Finish Sheen Selector */}
@@ -808,8 +889,8 @@ export const WallColourVisualiser: React.FC = () => {
             </p>
           </div>
 
-          {/* Search & Family Filter */}
-          <div className="space-y-2.5 pt-2 border-t border-warm-grey/30 dark:border-white/10">
+          {/* Search, Category Dropdown & Tone Filters */}
+          <div className="space-y-3 pt-2 border-t border-warm-grey/30 dark:border-white/10">
             <label htmlFor="visualiser-colour-search" className="sr-only">
               Search illustrative paint colours by name or hex
             </label>
@@ -818,13 +899,67 @@ export const WallColourVisualiser: React.FC = () => {
               type="search"
               value={colourSearch}
               onChange={(e) => setColourSearch(e.target.value)}
-              placeholder="Search 72 colours by name or HEX..."
+              placeholder={`Search ${ILLUSTRATIVE_PALETTE.length} colours by name or HEX...`}
               className="w-full bg-ivory-light dark:bg-[#1A1B19] border border-warm-grey/60 dark:border-white/20 px-3 py-2 text-xs font-sans text-charcoal dark:text-[#F4F1EA] placeholder:text-charcoal/50 dark:placeholder:text-[#A8A59E]"
             />
 
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Colour family filter">
-              {(['All', ...PALETTE_FAMILIES] as const).map((fam) => {
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label htmlFor="visualiser-category-select" className="sr-only">
+                  Filter by colour category
+                </label>
+                <select
+                  id="visualiser-category-select"
+                  value={activeFamily}
+                  onChange={(e) =>
+                    setActiveFamily(e.target.value as 'All' | 'Favourites' | PaletteFamily)
+                  }
+                  className="w-full bg-[#1A1B19] border border-white/20 px-2.5 py-2 text-[11px] font-mono uppercase tracking-wider text-white"
+                >
+                  <option value="All">All Categories ({ILLUSTRATIVE_PALETTE.length})</option>
+                  <option value="Favourites">Favourites ({favouriteIds.length})</option>
+                  {PALETTE_FAMILIES.map((fam) => {
+                    const count = ILLUSTRATIVE_PALETTE.filter((s) => s.family === fam).length;
+                    return (
+                      <option key={fam} value={fam}>
+                        {fam} ({count})
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
+
+              <div className="flex items-center gap-1" role="group" aria-label="Tone filter">
+                {(['all', 'light', 'mid', 'dark'] as const).map((t) => {
+                  const active = toneFilter === t;
+                  return (
+                    <button
+                      key={t}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setToneFilter(t)}
+                      className={`flex-1 py-2 border text-[10px] font-mono uppercase tracking-wider cursor-pointer transition-colors ${
+                        active
+                          ? 'bg-[#CC0000] text-white border-[#CC0000]'
+                          : 'bg-[#1A1B19] text-zinc-300 border-white/15 hover:border-white/40'
+                      }`}
+                    >
+                      {t}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Colour family quick filter">
+              {(['All', 'Favourites', ...PALETTE_FAMILIES] as const).map((fam) => {
                 const active = activeFamily === fam;
+                const count =
+                  fam === 'All'
+                    ? ILLUSTRATIVE_PALETTE.length
+                    : fam === 'Favourites'
+                      ? favouriteIds.length
+                      : ILLUSTRATIVE_PALETTE.filter((s) => s.family === fam).length;
                 return (
                   <button
                     key={fam}
@@ -834,11 +969,11 @@ export const WallColourVisualiser: React.FC = () => {
                     onClick={() => setActiveFamily(fam)}
                     className={`px-2.5 py-1 border text-[10px] font-mono uppercase tracking-wider whitespace-nowrap cursor-pointer transition-colors ${
                       active
-                        ? 'bg-bronze text-white border-bronze'
-                        : 'bg-ivory-light dark:bg-[#1A1B19] text-charcoal dark:text-[#F4F1EA] border-warm-grey/40 dark:border-white/15 hover:border-bronze'
+                        ? 'bg-[#CC0000] text-white border-[#CC0000]'
+                        : 'bg-[#1A1B19] text-zinc-200 border-white/15 hover:border-white/40'
                     }`}
                   >
-                    {fam}
+                    {fam} ({count})
                   </button>
                 );
               })}
@@ -878,14 +1013,20 @@ export const WallColourVisualiser: React.FC = () => {
             </span>
             <div className="grid grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-1">
               {ILLUSTRATIVE_PALETTE.filter((s) => {
-                const matchesFam = activeFamily === 'All' || s.family === activeFamily;
+                const matchesFam =
+                  activeFamily === 'All'
+                    ? true
+                    : activeFamily === 'Favourites'
+                      ? favouriteIds.includes(s.id)
+                      : s.family === activeFamily;
+                const matchesTone = toneFilter === 'all' || s.tone === toneFilter;
                 const q = colourSearch.trim().toLowerCase();
                 const matchesQuery =
                   !q ||
                   s.name.toLowerCase().includes(q) ||
                   s.hex.toLowerCase().includes(q) ||
                   s.family.toLowerCase().includes(q);
-                return matchesFam && matchesQuery;
+                return matchesFam && matchesTone && matchesQuery;
               }).map((swatch) => {
                 const isSelected = swatch.id === selectedSwatch.id;
                 return (

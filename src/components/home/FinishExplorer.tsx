@@ -116,7 +116,7 @@ export const FinishExplorer: React.FC = () => {
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
-                href={`/visualiser?color=${encodeURIComponent(activeColour.hex)}&finish=${encodeURIComponent(activeColour.name)}`}
+                href={`/visualiser?color=${encodeURIComponent(activeColour.hex)}&finish=${encodeURIComponent(activeFinish.id === 'satin' ? 'satin' : 'matte')}`}
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-[#CC0000] hover:bg-white text-white hover:text-[#0A0A0A] px-6 py-3 font-mono text-xs uppercase tracking-[0.18em] transition-colors"
               >
                 <span>Open In Visualiser</span>

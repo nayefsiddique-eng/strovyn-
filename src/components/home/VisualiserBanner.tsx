@@ -9,7 +9,7 @@ export const VisualiserBanner: React.FC = () => {
     <section
       id="visualiser-cta"
       aria-label="Wall Colour Visualiser"
-      className="w-full bg-[#141414] text-white py-16 sm:py-24 border-b border-white/10"
+      className="w-full bg-[#141414] text-white py-20 sm:py-28 border-b border-white/10"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="rounded-xl border border-white/10 bg-[#0A0A0A] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center">

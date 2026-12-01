@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -85,8 +86,15 @@ export const Header: React.FC<HeaderProps> = ({ className }) => {
                 className="group inline-flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CC0000]"
                 aria-label="Strovyn Painting Co. - Return to homepage"
               >
-                <span className="bg-[#CC0000] text-white font-display font-normal tracking-tight text-2xl sm:text-[1.9rem] px-3.5 py-1 uppercase leading-none select-none transition-colors group-hover:bg-white group-hover:text-[#0A0A0A]">
-                  STROVYN
+                <span className="relative block h-9 sm:h-10 aspect-[2.05/1] bg-[#CC0000] overflow-hidden border border-white/15 transition-transform duration-200 group-hover:scale-[1.03]">
+                  <Image
+                    src="/images/strovyn-logo.png"
+                    alt="STROVYN"
+                    fill
+                    priority
+                    sizes="100px"
+                    className="object-cover object-center scale-[1.06]"
+                  />
                 </span>
               </Link>
             </div>

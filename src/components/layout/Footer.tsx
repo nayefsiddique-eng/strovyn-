@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { WHATSAPP_DETAILS } from "@/lib/constants";
 
 export interface FooterProps {
@@ -58,9 +59,19 @@ export const Footer: React.FC<FooterProps> = ({ className }) => {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
           {/* Brand Column */}
           <div className="md:col-span-5 space-y-5">
-            <div className="inline-block bg-[#CC0000] text-white font-display text-3xl px-4 py-1.5 uppercase leading-none">
-              STROVYN
-            </div>
+            <Link
+              href="/"
+              aria-label="Strovyn Painting Co."
+              className="relative inline-block h-12 sm:h-14 aspect-[2.05/1] bg-[#CC0000] overflow-hidden border border-white/15"
+            >
+              <Image
+                src="/images/strovyn-logo.png"
+                alt="STROVYN"
+                fill
+                sizes="140px"
+                className="object-cover object-center scale-[1.06]"
+              />
+            </Link>
             <p className="text-sm text-zinc-400 max-w-md leading-relaxed">
               A South Australian painting company delivering interior, exterior,
               commercial, and heritage finishes across Adelaide and greater SA.

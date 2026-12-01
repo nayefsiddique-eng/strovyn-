@@ -133,7 +133,7 @@ export const ClientExperiencesCarousel: React.FC<ClientExperiencesCarouselProps>
       aria-roledescription="carousel"
       aria-label="Client Experiences and Verified Testimonials"
       className={cn(
-        'relative w-full bg-ivory text-charcoal border-b border-warm-grey/30 py-20 md:py-28 lg:py-36 overflow-hidden',
+        'relative w-full bg-ivory text-charcoal border-b border-warm-grey/30 py-20 md:py-28 overflow-hidden',
         className
       )}
     >
