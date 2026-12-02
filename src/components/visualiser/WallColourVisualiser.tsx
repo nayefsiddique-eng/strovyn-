@@ -27,7 +27,8 @@ import {
   decodeImageSource,
   floodFillMask,
   paintBrushStroke,
-  renderTintedComposite,
+  clearRegionFromMask,
+  renderMultiRegionComposite,
   validateRoomImageFile,
 } from '@/lib/visualiser/imageProcessing';
 import {
@@ -43,7 +44,14 @@ import {
 
 type ToolMode = 'smart-fill' | 'brush' | 'eraser';
 type ToneFilter = 'all' | 'light' | 'mid' | 'dark';
+type WallRegionId = 1 | 2 | 3 | 4;
 
+interface RegionAssignment {
+  swatch: IllustrativePaletteSwatch;
+  finish: PaintFinishSpec;
+}
+
+const WALL_REGION_IDS: WallRegionId[] = [1, 2, 3, 4];
 const SAMPLE_IMAGE_URL = '/images/projects/adelaide-luxury-residence/living-dining-2.jpg';
 const MAX_HISTORY = 12;
 const RECENTS_STORAGE_KEY = 'strovyn_visualiser_recents_v1';
@@ -56,8 +64,18 @@ export const WallColourVisualiser: React.FC = () => {
   const initialSwatch = resolvePaletteSwatch(requestedColor, requestedFinish);
   const initialFinish = resolvePaintFinish(requestedFinish);
 
-  const [selectedSwatch, setSelectedSwatch] = useState<IllustrativePaletteSwatch>(initialSwatch);
-  const [selectedFinish, setSelectedFinish] = useState<PaintFinishSpec>(initialFinish);
+  const [activeRegionId, setActiveRegionId] = useState<WallRegionId>(1);
+  const [regionAssignments, setRegionAssignments] = useState<Record<WallRegionId, RegionAssignment>>({
+    1: { swatch: initialSwatch, finish: initialFinish },
+    2: { swatch: ILLUSTRATIVE_PALETTE[0], finish: PAINT_FINISHES[0] },
+    3: { swatch: ILLUSTRATIVE_PALETTE[5], finish: PAINT_FINISHES[0] },
+    4: { swatch: ILLUSTRATIVE_PALETTE[7], finish: PAINT_FINISHES[0] },
+  });
+  const selectedSwatch = regionAssignments[activeRegionId].swatch;
+  const selectedFinish = regionAssignments[activeRegionId].finish;
+
+  const [smartFillMode, setSmartFillMode] = useState<'add' | 'subtract'>('add');
+  const [mobilePaletteOpen, setMobilePaletteOpen] = useState<boolean>(true);
   const [activeFamily, setActiveFamily] = useState<'All' | 'Favourites' | PaletteFamily>('All');
   const [toneFilter, setToneFilter] = useState<ToneFilter>('all');
   const [colourSearch, setColourSearch] = useState<string>('');
@@ -125,7 +143,10 @@ export const WallColourVisualiser: React.FC = () => {
   };
 
   const redrawCanvases = useCallback(
-    (swatchHex: string, specBoost = 0, maskOverlay = false) => {
+    (
+      assignmentsOverride?: Record<WallRegionId, RegionAssignment>,
+      maskOverlay = false
+    ) => {
       const room = roomRef.current;
       const mask = maskRef.current;
       const origCanvas = originalCanvasRef.current;
@@ -152,14 +173,21 @@ export const WallColourVisualiser: React.FC = () => {
         tintedPixelsRef.current = new Uint8ClampedArray(originalPixels.length);
       }
 
-      renderTintedComposite(
+      const activeMap = assignmentsOverride || regionAssignments;
+      const renderMap: Record<number, { hex: string; specBoost: number }> = {
+        1: { hex: activeMap[1].swatch.hex, specBoost: activeMap[1].finish.specBoost },
+        2: { hex: activeMap[2].swatch.hex, specBoost: activeMap[2].finish.specBoost },
+        3: { hex: activeMap[3].swatch.hex, specBoost: activeMap[3].finish.specBoost },
+        4: { hex: activeMap[4].swatch.hex, specBoost: activeMap[4].finish.specBoost },
+      };
+
+      renderMultiRegionComposite(
         originalPixels,
         mask,
         width,
         height,
-        swatchHex,
+        renderMap,
         tintedPixelsRef.current,
-        specBoost,
         maskOverlay
       );
 
@@ -168,7 +196,7 @@ export const WallColourVisualiser: React.FC = () => {
         tCtx.putImageData(new ImageData(new Uint8ClampedArray(tintedPixelsRef.current), width, height), 0, 0);
       }
     },
-    []
+    [regionAssignments]
   );
 
   // Load persisted recent colours & favourites safely on client
@@ -202,21 +230,37 @@ export const WallColourVisualiser: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const selectSwatch = useCallback((swatch: IllustrativePaletteSwatch) => {
-    setSelectedSwatch(swatch);
-    setRecentSwatches((prev) => {
-      const next = [swatch, ...prev.filter((s) => s.id !== swatch.id)].slice(0, 8);
-      try {
-        window.localStorage.setItem(
-          RECENTS_STORAGE_KEY,
-          JSON.stringify(next.map((s) => s.id))
-        );
-      } catch {
-        // Ignore storage quota / privacy mode errors
-      }
-      return next;
-    });
-  }, []);
+  const selectSwatch = useCallback(
+    (swatch: IllustrativePaletteSwatch) => {
+      setRegionAssignments((prev) => ({
+        ...prev,
+        [activeRegionId]: { ...prev[activeRegionId], swatch },
+      }));
+      setRecentSwatches((prev) => {
+        const next = [swatch, ...prev.filter((s) => s.id !== swatch.id)].slice(0, 8);
+        try {
+          window.localStorage.setItem(
+            RECENTS_STORAGE_KEY,
+            JSON.stringify(next.map((s) => s.id))
+          );
+        } catch {
+          // Ignore storage quota / privacy mode errors
+        }
+        return next;
+      });
+    },
+    [activeRegionId]
+  );
+
+  const selectFinishForActiveRegion = useCallback(
+    (finish: PaintFinishSpec) => {
+      setRegionAssignments((prev) => ({
+        ...prev,
+        [activeRegionId]: { ...prev[activeRegionId], finish },
+      }));
+    },
+    [activeRegionId]
+  );
 
   const toggleFavourite = useCallback((id: string) => {
     setFavouriteIds((prev) => {
@@ -281,7 +325,7 @@ export const WallColourVisualiser: React.FC = () => {
         if (originalCanvasRef.current) {
           originalCanvasRef.current.width = 0;
         }
-        redrawCanvases(selectedSwatch.hex, selectedFinish.specBoost);
+        redrawCanvases(regionAssignments, showMaskOverlay);
       } catch (err: unknown) {
         setErrorMsg(
           err instanceof Error ? err.message : 'Unable to decode this photograph. Please try a JPEG, PNG, or WebP image.'
@@ -290,7 +334,7 @@ export const WallColourVisualiser: React.FC = () => {
         setIsLoadingImage(false);
       }
     },
-    [redrawCanvases, selectedFinish.specBoost, selectedSwatch.hex]
+    [redrawCanvases, regionAssignments, showMaskOverlay]
   );
 
   // Initial mount: load sample room
@@ -299,12 +343,12 @@ export const WallColourVisualiser: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Re-render tinted layer whenever selected swatch, finish, or mask overlay changes
+  // Re-render tinted layer whenever region colours, finishes, or mask overlay changes
   useEffect(() => {
     if (roomRef.current && maskRef.current) {
-      redrawCanvases(selectedSwatch.hex, selectedFinish.specBoost, showMaskOverlay);
+      redrawCanvases(regionAssignments, showMaskOverlay);
     }
-  }, [selectedSwatch, selectedFinish, showMaskOverlay, redrawCanvases]);
+  }, [regionAssignments, showMaskOverlay, redrawCanvases]);
 
   const handleFileChosen = (file: File | undefined) => {
     if (!file) return;
@@ -346,7 +390,17 @@ export const WallColourVisualiser: React.FC = () => {
     const empty = new Uint8Array(room.width * room.height);
     maskRef.current = empty;
     pushHistorySnapshot(empty);
-      redrawCanvases(selectedSwatch.hex, selectedFinish.specBoost);
+    redrawCanvases(regionAssignments, showMaskOverlay);
+  };
+
+  const handleClearActiveRegion = () => {
+    const mask = maskRef.current;
+    if (!mask) return;
+    const changed = clearRegionFromMask(mask, activeRegionId);
+    if (changed) {
+      pushHistorySnapshot(mask);
+      redrawCanvases(regionAssignments, showMaskOverlay);
+    }
   };
 
   const handleUndo = () => {
@@ -356,7 +410,7 @@ export const WallColourVisualiser: React.FC = () => {
     maskRef.current = snapshot;
     setHistoryMeta({ index: historyIndexRef.current, total: historyRef.current.length });
     setHasMaskEdits(checkMaskHasEdits(snapshot));
-    redrawCanvases(selectedSwatch.hex, selectedFinish.specBoost);
+    redrawCanvases(regionAssignments, showMaskOverlay);
   };
 
   const handleRedo = () => {
@@ -366,7 +420,7 @@ export const WallColourVisualiser: React.FC = () => {
     maskRef.current = snapshot;
     setHistoryMeta({ index: historyIndexRef.current, total: historyRef.current.length });
     setHasMaskEdits(checkMaskHasEdits(snapshot));
-    redrawCanvases(selectedSwatch.hex, selectedFinish.specBoost);
+    redrawCanvases(regionAssignments, showMaskOverlay);
   };
 
   const getCanvasCoords = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -387,6 +441,7 @@ export const WallColourVisualiser: React.FC = () => {
     if (!room || !mask || !coords) return;
 
     if (activeTool === 'smart-fill') {
+      const targetRegion = smartFillMode === 'subtract' ? 0 : activeRegionId;
       const changed = floodFillMask(
         room.originalPixels,
         room.sobelEdges,
@@ -395,11 +450,12 @@ export const WallColourVisualiser: React.FC = () => {
         room.height,
         coords.x,
         coords.y,
-        fillTolerance
+        fillTolerance,
+        targetRegion
       );
       if (changed) {
         pushHistorySnapshot(mask);
-        redrawCanvases(selectedSwatch.hex, selectedFinish.specBoost);
+        redrawCanvases(regionAssignments, showMaskOverlay);
       }
       return;
     }
@@ -408,7 +464,7 @@ export const WallColourVisualiser: React.FC = () => {
     isDrawingRef.current = true;
     lastPointRef.current = coords;
 
-    const val: 0 | 255 = activeTool === 'brush' ? 255 : 0;
+    const val = activeTool === 'brush' ? activeRegionId : 0;
     paintBrushStroke(
       mask,
       room.width,
@@ -420,7 +476,7 @@ export const WallColourVisualiser: React.FC = () => {
       brushRadius,
       val
     );
-    redrawCanvases(selectedSwatch.hex, selectedFinish.specBoost);
+    redrawCanvases(regionAssignments, showMaskOverlay);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -431,7 +487,7 @@ export const WallColourVisualiser: React.FC = () => {
     const prev = lastPointRef.current;
     if (!room || !mask || !coords || !prev) return;
 
-    const val: 0 | 255 = activeTool === 'brush' ? 255 : 0;
+    const val = activeTool === 'brush' ? activeRegionId : 0;
     paintBrushStroke(
       mask,
       room.width,
@@ -444,7 +500,7 @@ export const WallColourVisualiser: React.FC = () => {
       val
     );
     lastPointRef.current = coords;
-    redrawCanvases(selectedSwatch.hex, selectedFinish.specBoost);
+    redrawCanvases(regionAssignments, showMaskOverlay);
   };
 
   const handlePointerUp = () => {
@@ -668,19 +724,43 @@ export const WallColourVisualiser: React.FC = () => {
             </div>
 
             {activeTool === 'smart-fill' ? (
-              <label className="flex items-center gap-3 text-xs font-mono text-charcoal dark:text-[#F4F1EA]">
-                <span className="uppercase tracking-wider text-warm-grey-dark dark:text-[#B5B2AA]">
-                  Sensitivity: {fillTolerance}
-                </span>
-                <input
-                  type="range"
-                  min={10}
-                  max={55}
-                  value={fillTolerance}
-                  onChange={(e) => setFillTolerance(Number(e.target.value))}
-                  className="w-28 accent-bronze cursor-pointer"
-                />
-              </label>
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="flex items-center border border-white/15" role="group" aria-label="Smart fill mode">
+                  <button
+                    type="button"
+                    aria-pressed={smartFillMode === 'add'}
+                    onClick={() => setSmartFillMode('add')}
+                    className={`px-2.5 py-1.5 text-[10px] font-mono uppercase tracking-wider cursor-pointer ${
+                      smartFillMode === 'add' ? 'bg-[#CC0000] text-white' : 'bg-[#242523] text-zinc-300'
+                    }`}
+                  >
+                    + Add
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={smartFillMode === 'subtract'}
+                    onClick={() => setSmartFillMode('subtract')}
+                    className={`px-2.5 py-1.5 text-[10px] font-mono uppercase tracking-wider cursor-pointer ${
+                      smartFillMode === 'subtract' ? 'bg-[#CC0000] text-white' : 'bg-[#242523] text-zinc-300'
+                    }`}
+                  >
+                    &minus; Subtract
+                  </button>
+                </div>
+                <label className="flex items-center gap-2.5 text-xs font-mono text-charcoal dark:text-[#F4F1EA]">
+                  <span className="uppercase tracking-wider text-warm-grey-dark dark:text-[#B5B2AA]">
+                    Sensitivity: {fillTolerance}
+                  </span>
+                  <input
+                    type="range"
+                    min={10}
+                    max={55}
+                    value={fillTolerance}
+                    onChange={(e) => setFillTolerance(Number(e.target.value))}
+                    className="w-24 sm:w-28 accent-bronze cursor-pointer"
+                  />
+                </label>
+              </div>
             ) : (
               <label className="flex items-center gap-3 text-xs font-mono text-charcoal dark:text-[#F4F1EA]">
                 <span className="uppercase tracking-wider text-warm-grey-dark dark:text-[#B5B2AA]">
@@ -696,6 +776,45 @@ export const WallColourVisualiser: React.FC = () => {
                 />
               </label>
             )}
+          </div>
+
+          {/* Multi-Wall Region Selector */}
+          <div className="bg-[#181917] border border-white/15 p-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Wall regions">
+              {WALL_REGION_IDS.map((rid) => {
+                const active = activeRegionId === rid;
+                const assigned = regionAssignments[rid];
+                return (
+                  <button
+                    key={rid}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setActiveRegionId(rid)}
+                    className={`inline-flex items-center gap-2 px-3 py-1.5 border text-[11px] font-mono uppercase tracking-wider cursor-pointer transition-colors ${
+                      active
+                        ? 'bg-[#CC0000] text-white border-[#CC0000]'
+                        : 'bg-[#242523] text-zinc-200 border-white/15 hover:border-white/40'
+                    }`}
+                  >
+                    <span
+                      className="w-3 h-3 border border-white/40 shrink-0"
+                      style={{ backgroundColor: assigned.swatch.hex }}
+                      aria-hidden="true"
+                    />
+                    <span>Wall {rid}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              onClick={handleClearActiveRegion}
+              disabled={!hasMaskEdits}
+              className="px-2.5 py-1.5 border border-white/15 text-[10px] font-mono uppercase tracking-wider text-zinc-300 hover:border-[#CC0000] hover:text-white disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+            >
+              Clear Wall {activeRegionId}
+            </button>
           </div>
 
           {/* Concise Homeowner Guidance */}
@@ -831,10 +950,24 @@ export const WallColourVisualiser: React.FC = () => {
 
         {/* Right 4 Cols: Illustrative Palette, Specs & Enquiry Handoff */}
         <div className="lg:col-span-4 space-y-5 bg-white dark:bg-[#242523] border border-warm-grey/40 dark:border-white/15 p-5 sm:p-6">
+          <div className="flex items-center justify-between lg:hidden pb-2 border-b border-white/10">
+            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-300">
+              Wall {activeRegionId} Colour &amp; Palette
+            </span>
+            <button
+              type="button"
+              onClick={() => setMobilePaletteOpen((v) => !v)}
+              className="px-3 py-1 border border-white/20 font-mono text-[10px] uppercase tracking-wider text-white"
+            >
+              {mobilePaletteOpen ? 'Collapse Palette' : 'Choose Colour'}
+            </button>
+          </div>
+
+          <div className={mobilePaletteOpen ? 'space-y-5' : 'hidden lg:block space-y-5'}>
           <div className="flex items-start justify-between gap-3">
             <div>
               <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-bronze dark:text-[#C9B28F] font-semibold block mb-1">
-                ILLUSTRATIVE PALETTE ({ILLUSTRATIVE_PALETTE.length} COLOURS)
+                WALL {activeRegionId} &middot; ILLUSTRATIVE PALETTE ({ILLUSTRATIVE_PALETTE.length} COLOURS)
               </span>
               <h2 className="type-card-title text-2xl sm:text-3xl text-charcoal dark:text-white">
                 {selectedSwatch.name}
@@ -887,7 +1020,7 @@ export const WallColourVisualiser: React.FC = () => {
                     type="button"
                     role="radio"
                     aria-checked={active}
-                    onClick={() => setSelectedFinish(fin)}
+                    onClick={() => selectFinishForActiveRegion(fin)}
                     className={`px-2 py-1.5 border text-[11px] font-mono uppercase tracking-wider cursor-pointer transition-colors ${
                       active
                         ? 'bg-[#CC0000] text-white border-[#CC0000] font-semibold'
@@ -1111,6 +1244,7 @@ export const WallColourVisualiser: React.FC = () => {
           <p className="text-[11px] text-warm-grey-dark dark:text-[#B5B2AA] leading-relaxed italic pt-1">
             Digital colour previews are illustrative. Final colour and sheen should be confirmed using physical samples under your property&apos;s lighting.
           </p>
+          </div>
         </div>
       </div>
     </section>

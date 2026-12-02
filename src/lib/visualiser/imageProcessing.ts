@@ -1,5 +1,5 @@
 /**
- * Client-side Canvas 2D wall selection & luminance-preserving colour rendering engine.
+ * Client-side Canvas 2D multi-region wall selection & luminance-preserving colour rendering engine.
  * Runs 100% in browser memory; zero image data leaves the client device.
  */
 
@@ -8,6 +8,11 @@ export interface DecodedRoomImage {
   height: number;
   originalPixels: Uint8ClampedArray;
   sobelEdges: Uint8Array;
+}
+
+export interface RegionRenderConfig {
+  hex: string;
+  specBoost: number;
 }
 
 const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -31,7 +36,7 @@ export function validateRoomImageFile(file: File): { valid: boolean; error?: str
 
 /**
  * Computes normalized Sobel edge magnitude (0..255) on luminance to stop flood-fill
- * cleanly at window frames, skirting boards, and furniture boundaries.
+ * cleanly at window frames, cabinetry, skirting boards, artwork, and furniture boundaries.
  */
 export function computeSobelEdges(
   pixels: Uint8ClampedArray,
@@ -61,8 +66,7 @@ export function computeSobelEdges(
 
       const gx = -tl + tr - 2 * ml + 2 * mr - bl + br;
       const gy = -tl - 2 * tc - tr + bl + 2 * bc + br;
-      const mag = Math.min(255, Math.abs(gx) + Math.abs(gy));
-      edges[idx] = mag;
+      edges[idx] = Math.min(255, Math.abs(gx) + Math.abs(gy));
     }
   }
   return edges;
@@ -109,7 +113,35 @@ export async function decodeImageSource(
 }
 
 /**
- * Additive perceptual flood-fill with Sobel edge stopping.
+ * Perceptual YCbCr distance weighted toward chroma separation so shadows/highlights
+ * on the same wall stay connected while differently coloured furniture/trim/artwork stop cleanly.
+ */
+function perceptualYCbCrDist(
+  r0: number,
+  g0: number,
+  b0: number,
+  r1: number,
+  g1: number,
+  b1: number
+): number {
+  const y0 = 0.299 * r0 + 0.587 * g0 + 0.114 * b0;
+  const cb0 = -0.1687 * r0 - 0.3313 * g0 + 0.5 * b0;
+  const cr0 = 0.5 * r0 - 0.4187 * g0 - 0.0813 * b0;
+
+  const y1 = 0.299 * r1 + 0.587 * g1 + 0.114 * b1;
+  const cb1 = -0.1687 * r1 - 0.3313 * g1 + 0.5 * b1;
+  const cr1 = 0.5 * r1 - 0.4187 * g1 - 0.0813 * b1;
+
+  const dy = y1 - y0;
+  const dcb = cb1 - cb0;
+  const dcr = cr1 - cr0;
+  // Weight chroma shifts higher than pure luminance gradients to protect non-wall objects
+  return Math.sqrt(0.42 * dy * dy + 1.65 * dcb * dcb + 1.65 * dcr * dcr);
+}
+
+/**
+ * Edge-aware perceptual flood-fill supporting both adding (regionValue 1..4 or 255)
+ * and subtracting (regionValue = 0) from wall regions.
  */
 export function floodFillMask(
   originalPixels: Uint8ClampedArray,
@@ -119,7 +151,8 @@ export function floodFillMask(
   height: number,
   seedX: number,
   seedY: number,
-  tolerance: number
+  tolerance: number,
+  regionValue = 1
 ): boolean {
   const sx = Math.max(0, Math.min(width - 1, Math.round(seedX)));
   const sy = Math.max(0, Math.min(height - 1, Math.round(seedY)));
@@ -136,10 +169,10 @@ export function floodFillMask(
   let head = 0;
   let tail = 0;
 
-  // Threshold scaling: perceptual distance + tighter Sobel edge & local step guard
   const maxColorDist = tolerance * 1.45;
-  const edgeStop = Math.min(210, 56 + tolerance * 1.65);
-  const maxStepJump = 20 + tolerance * 0.55;
+  const edgeStop = Math.min(205, 54 + tolerance * 1.6);
+  const maxStepJump = 18 + tolerance * 0.5;
+  const isSubtract = regionValue === 0;
 
   queue[tail++] = seedIdx;
   visited[seedIdx] = 1;
@@ -147,8 +180,13 @@ export function floodFillMask(
 
   while (head < tail) {
     const idx = queue[head++];
-    if (mask[idx] !== 255) {
-      mask[idx] = 255;
+    if (isSubtract) {
+      if (mask[idx] !== 0) {
+        mask[idx] = 0;
+        changed = true;
+      }
+    } else if (mask[idx] !== regionValue) {
+      mask[idx] = regionValue;
       changed = true;
     }
 
@@ -178,16 +216,10 @@ export function floodFillMask(
       const ng = originalPixels[np + 1];
       const nb = originalPixels[np + 2];
 
-      // Local neighbor step guard prevents bleeding across crisp trim/furniture borders
-      const stepDist =
-        Math.abs(nr - cr) * 0.3 + Math.abs(ng - cg) * 0.59 + Math.abs(nb - cb) * 0.11;
+      const stepDist = perceptualYCbCrDist(cr, cg, cb, nr, ng, nb);
       if (stepDist > maxStepJump) continue;
 
-      const dr = nr - sr;
-      const dg = ng - sg;
-      const db = nb - sb;
-      const dist = Math.sqrt(0.3 * dr * dr + 0.59 * dg * dg + 0.11 * db * db);
-
+      const dist = perceptualYCbCrDist(sr, sg, sb, nr, ng, nb);
       if (dist <= maxColorDist) {
         queue[tail++] = nIdx;
       }
@@ -199,6 +231,7 @@ export function floodFillMask(
 
 /**
  * Interpolated circular brush or eraser stroke on maskBuffer.
+ * value = 0 erases; 1..4 (or 255) paints the target wall region.
  */
 export function paintBrushStroke(
   mask: Uint8Array,
@@ -209,7 +242,7 @@ export function paintBrushStroke(
   x1: number,
   y1: number,
   radius: number,
-  value: 0 | 255
+  value: number
 ): void {
   const dx = x1 - x0;
   const dy = y1 - y0;
@@ -239,6 +272,17 @@ export function paintBrushStroke(
       }
     }
   }
+}
+
+export function clearRegionFromMask(mask: Uint8Array, regionId: number): boolean {
+  let changed = false;
+  for (let i = 0; i < mask.length; i++) {
+    if (mask[i] === regionId) {
+      mask[i] = 0;
+      changed = true;
+    }
+  }
+  return changed;
 }
 
 function hexToHsl(hex: string): [number, number, number] {
@@ -287,10 +331,139 @@ function hslToRgb(h: number, s: number, l: number): [number, number, number] {
   ];
 }
 
+const REGION_OVERLAY_COLORS: Record<number, [number, number, number]> = {
+  1: [204, 0, 0], // Crimson
+  2: [37, 99, 235], // Cobalt
+  3: [16, 185, 129], // Emerald
+  4: [217, 119, 6], // Amber
+};
+
 /**
- * Renders original vs. luminance-preserving tinted wall composite onto target ImageData.
- * Preserves surface texture, raking daylight, and shadow gradients while accurately
- * representing light whites through deep charcoals and finish sheen highlights.
+ * Multi-region luminance-aware compositing preserving wall texture, shadows,
+ * highlights, and gradients across both light-to-dark and dark-to-light recolouring.
+ */
+export function renderMultiRegionComposite(
+  originalPixels: Uint8ClampedArray,
+  mask: Uint8Array,
+  width: number,
+  height: number,
+  regionConfigs: Record<number, RegionRenderConfig>,
+  outPixels: Uint8ClampedArray,
+  showMaskOverlay = false
+): void {
+  const total = width * height;
+  const lumSum = new Float64Array(5);
+  const lumCount = new Int32Array(5);
+
+  for (let i = 0; i < total; i += 3) {
+    const rawId = mask[i];
+    if (rawId === 0) continue;
+    const rid = rawId === 255 ? 1 : Math.min(4, rawId);
+    const p = i * 4;
+    const r0 = originalPixels[p] / 255;
+    const g0 = originalPixels[p + 1] / 255;
+    const b0 = originalPixels[p + 2] / 255;
+    lumSum[rid] += (Math.max(r0, g0, b0) + Math.min(r0, g0, b0)) * 0.5;
+    lumCount[rid]++;
+  }
+
+  const parsedTargets: Record<number, { h: number; s: number; l: number; specBoost: number; meanLum: number }> = {};
+  for (const key of Object.keys(regionConfigs)) {
+    const rid = Number(key);
+    const cfg = regionConfigs[rid];
+    if (!cfg) continue;
+    const [h, s, l] = hexToHsl(cfg.hex);
+    parsedTargets[rid] = {
+      h,
+      s,
+      l,
+      specBoost: cfg.specBoost,
+      meanLum: lumCount[rid] > 0 ? lumSum[rid] / lumCount[rid] : 0.55,
+    };
+  }
+
+  for (let y = 0; y < height; y++) {
+    const row = y * width;
+    for (let x = 0; x < width; x++) {
+      const idx = row + x;
+      const p = idx * 4;
+      const rawId = mask[idx];
+
+      // Check 3x3 neighborhood for soft boundary feathering
+      let alpha = rawId > 0 ? 1 : 0;
+      let activeRid = rawId === 255 ? 1 : rawId;
+
+      if (x > 0 && x < width - 1 && y > 0 && y < height - 1) {
+        let nonZero = 0;
+        let fallbackRid = activeRid;
+        for (let dy = -1; dy <= 1; dy++) {
+          const nRow = (y + dy) * width;
+          for (let dx = -1; dx <= 1; dx++) {
+            const v = mask[nRow + x + dx];
+            if (v > 0) {
+              nonZero++;
+              if (fallbackRid === 0) fallbackRid = v === 255 ? 1 : v;
+            }
+          }
+        }
+        if (nonZero > 0 && nonZero < 9) {
+          alpha = nonZero / 9;
+          if (activeRid === 0) activeRid = fallbackRid;
+        }
+      }
+
+      if (alpha === 0 || !parsedTargets[activeRid]) {
+        outPixels[p] = originalPixels[p];
+        outPixels[p + 1] = originalPixels[p + 1];
+        outPixels[p + 2] = originalPixels[p + 2];
+        outPixels[p + 3] = 255;
+        continue;
+      }
+
+      const target = parsedTargets[activeRid];
+      const r0 = originalPixels[p] / 255;
+      const g0 = originalPixels[p + 1] / 255;
+      const b0 = originalPixels[p + 2] / 255;
+      const l0 = (Math.max(r0, g0, b0) + Math.min(r0, g0, b0)) * 0.5;
+
+      const shadingDelta = l0 - target.meanLum;
+      // Scale contrast gently so dark walls painted light stay realistic and light walls painted dark retain shadows
+      const shadowScale = target.l < 0.35 ? 0.52 : 0.78;
+      const highlightScale = target.l > 0.7 ? 0.55 : 0.68;
+      const deltaScaled =
+        shadingDelta < 0 ? shadingDelta * shadowScale : shadingDelta * highlightScale;
+
+      const sheenLift =
+        target.specBoost > 0 && shadingDelta > 0.035
+          ? Math.min(0.2, (shadingDelta - 0.035) * target.specBoost * 4.2)
+          : 0;
+
+      const lOut = Math.max(0.03, Math.min(0.97, target.l + deltaScaled + sheenLift));
+      const [tr, tg, tb] = hslToRgb(target.h, target.s, lOut);
+
+      // Blend with 94% paint opacity so fine plaster grain remains naturally visible
+      const paintAlpha = alpha * 0.94;
+      let outR = originalPixels[p] * (1 - paintAlpha) + tr * paintAlpha;
+      let outG = originalPixels[p + 1] * (1 - paintAlpha) + tg * paintAlpha;
+      let outB = originalPixels[p + 2] * (1 - paintAlpha) + tb * paintAlpha;
+
+      if (showMaskOverlay) {
+        const oc = REGION_OVERLAY_COLORS[activeRid] || REGION_OVERLAY_COLORS[1];
+        outR = outR * 0.68 + oc[0] * 0.32;
+        outG = outG * 0.68 + oc[1] * 0.32;
+        outB = outB * 0.68 + oc[2] * 0.32;
+      }
+
+      outPixels[p] = Math.round(outR);
+      outPixels[p + 1] = Math.round(outG);
+      outPixels[p + 2] = Math.round(outB);
+      outPixels[p + 3] = 255;
+    }
+  }
+}
+
+/**
+ * Legacy single-region wrapper preserved for compatibility.
  */
 export function renderTintedComposite(
   originalPixels: Uint8ClampedArray,
@@ -302,92 +475,13 @@ export function renderTintedComposite(
   specBoost = 0,
   showMaskOverlay = false
 ): void {
-  const [th, ts, tl] = hexToHsl(targetHex);
-
-  // Measure average luminance of the selected wall region so relative shadows/highlights
-  // stay anchored to the target paint's true lightness (even for dark charcoals or bright whites).
-  let lumSum = 0;
-  let lumCount = 0;
-  const total = width * height;
-  for (let i = 0; i < total; i += 4) {
-    if (mask[i] > 127) {
-      const p = i * 4;
-      const r0 = originalPixels[p] / 255;
-      const g0 = originalPixels[p + 1] / 255;
-      const b0 = originalPixels[p + 2] / 255;
-      lumSum += (Math.max(r0, g0, b0) + Math.min(r0, g0, b0)) * 0.5;
-      lumCount++;
-    }
-  }
-  const maskMeanLum = lumCount > 0 ? lumSum / lumCount : 0.65;
-
-  for (let y = 0; y < height; y++) {
-    const row = y * width;
-    for (let x = 0; x < width; x++) {
-      const idx = row + x;
-      const p = idx * 4;
-
-      const centerMask = mask[idx];
-      // Fast 3x3 edge feathering only near mask boundaries
-      let alpha = centerMask / 255;
-      if (x > 0 && x < width - 1 && y > 0 && y < height - 1) {
-        const sum =
-          mask[idx - width - 1] +
-          mask[idx - width] +
-          mask[idx - width + 1] +
-          mask[idx - 1] +
-          centerMask +
-          mask[idx + 1] +
-          mask[idx + width - 1] +
-          mask[idx + width] +
-          mask[idx + width + 1];
-        if (sum > 0 && sum < 2295) {
-          alpha = sum / 2295;
-        }
-      }
-
-      if (alpha === 0) {
-        outPixels[p] = originalPixels[p];
-        outPixels[p + 1] = originalPixels[p + 1];
-        outPixels[p + 2] = originalPixels[p + 2];
-        outPixels[p + 3] = 255;
-        continue;
-      }
-
-      const r0 = originalPixels[p] / 255;
-      const g0 = originalPixels[p + 1] / 255;
-      const b0 = originalPixels[p + 2] / 255;
-
-      const max = Math.max(r0, g0, b0);
-      const min = Math.min(r0, g0, b0);
-      const l0 = (max + min) / 2;
-
-      const shadingDelta = l0 - maskMeanLum;
-      const sheenLift =
-        specBoost > 0 && shadingDelta > 0.035
-          ? Math.min(0.22, (shadingDelta - 0.035) * specBoost * 4.5)
-          : 0;
-      const shadowPreserve = shadingDelta < 0 ? shadingDelta * 0.76 : shadingDelta * 0.66;
-      const lOut = Math.max(
-        0.025,
-        Math.min(0.975, tl + shadowPreserve + sheenLift)
-      );
-      const [tr, tg, tb] = hslToRgb(th, ts, lOut);
-
-      let outR = originalPixels[p] * (1 - alpha) + tr * alpha;
-      let outG = originalPixels[p + 1] * (1 - alpha) + tg * alpha;
-      let outB = originalPixels[p + 2] * (1 - alpha) + tb * alpha;
-
-      if (showMaskOverlay) {
-        outR = outR * 0.72 + 204 * 0.28;
-        outG = outG * 0.72;
-        outB = outB * 0.72;
-      }
-
-      outPixels[p] = Math.round(outR);
-      outPixels[p + 1] = Math.round(outG);
-      outPixels[p + 2] = Math.round(outB);
-      outPixels[p + 3] = 255;
-    }
-  }
+  renderMultiRegionComposite(
+    originalPixels,
+    mask,
+    width,
+    height,
+    { 1: { hex: targetHex, specBoost } },
+    outPixels,
+    showMaskOverlay
+  );
 }
