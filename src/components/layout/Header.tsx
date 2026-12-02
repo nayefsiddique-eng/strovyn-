@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { StrovynWordmark } from "@/components/brand/StrovynWordmark";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 export interface NavItem {
   label: string;
@@ -64,19 +65,21 @@ export const Header: React.FC<HeaderProps> = ({ forceSolid = false, className })
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [mobileMenuOpen]);
 
+  const isSolid = scrolled || forceSolid || pathname !== "/";
+
   return (
     <>
       <header
         className={cn(
-          "fixed top-0 left-0 right-0 z-50 w-full border-b transition-colors duration-300",
-          scrolled || forceSolid || pathname !== "/"
-            ? "border-white/12 bg-[#0A0A0A]/95 backdrop-blur-md"
-            : "border-white/10 bg-[#0A0A0A]/45 backdrop-blur-sm",
+          "fixed top-0 left-0 right-0 z-50 w-full border-b transition-all duration-200",
+          isSolid
+            ? "border-black/10 dark:border-white/12 bg-[#F5F3EF]/95 dark:bg-[#0A0A0A]/95 backdrop-blur-md shadow-sm dark:shadow-none"
+            : "border-black/10 dark:border-white/10 bg-[#F5F3EF]/75 dark:bg-[#0A0A0A]/45 backdrop-blur-sm",
           className
         )}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 sm:h-[4.5rem] gap-4">
+          <div className="flex items-center justify-between h-16 sm:h-[4.5rem] gap-3 sm:gap-4">
             <div className="flex items-center gap-3 shrink-0">
               <button
                 ref={menuTriggerRef}
@@ -85,11 +88,11 @@ export const Header: React.FC<HeaderProps> = ({ forceSolid = false, className })
                 aria-label="Open navigation menu"
                 aria-expanded={mobileMenuOpen}
                 aria-controls="site-navigation-drawer"
-                className="lg:hidden flex flex-col justify-center items-center w-9 h-9 gap-[5px] border border-white/15 hover:border-[#CC0000] transition-colors cursor-pointer"
+                className="lg:hidden flex flex-col justify-center items-center w-9 h-9 gap-[5px] border border-black/15 dark:border-white/15 hover:border-[#CC0000] transition-colors cursor-pointer"
               >
-                <span className="block w-4 h-[1.5px] bg-white" />
-                <span className="block w-4 h-[1.5px] bg-white" />
-                <span className="block w-4 h-[1.5px] bg-white" />
+                <span className="block w-4 h-[1.5px] bg-[#20211F] dark:bg-white" />
+                <span className="block w-4 h-[1.5px] bg-[#20211F] dark:bg-white" />
+                <span className="block w-4 h-[1.5px] bg-[#20211F] dark:bg-white" />
               </button>
 
               <Link
@@ -115,10 +118,11 @@ export const Header: React.FC<HeaderProps> = ({ forceSolid = false, className })
                     key={item.href}
                     href={item.href}
                     className={cn(
-                      "font-mono text-[11px] uppercase tracking-[0.2em] transition-colors whitespace-nowrap",
+                      "relative font-mono text-[11px] uppercase tracking-[0.2em] transition-colors duration-200 whitespace-nowrap py-1",
+                      "after:absolute after:bottom-0 after:left-0 after:h-[1.5px] after:bg-[#CC0000] after:transition-all after:duration-200",
                       isActive
-                        ? "text-[#F43125]"
-                        : "text-zinc-300 hover:text-white"
+                        ? "text-[#CC0000] dark:text-[#F43125] after:w-full"
+                        : "text-[#67645F] dark:text-zinc-300 hover:text-[#20211F] dark:hover:text-white after:w-0 hover:after:w-full"
                     )}
                   >
                     {item.label}
@@ -127,10 +131,11 @@ export const Header: React.FC<HeaderProps> = ({ forceSolid = false, className })
               })}
             </nav>
 
-            <div className="flex items-center gap-3 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+              <ThemeToggle />
               <Link
                 href="/#quote"
-                className="inline-flex items-center gap-2 rounded-full bg-[#CC0000] hover:bg-white text-white hover:text-[#0A0A0A] px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.18em] transition-colors"
+                className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full bg-[#CC0000] hover:bg-[#20211F] dark:hover:bg-white text-white dark:hover:text-[#0A0A0A] px-3 sm:px-5 py-2 sm:py-2.5 font-mono text-[9px] sm:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.18em] whitespace-nowrap transition-all duration-200 active:scale-[0.98]"
               >
                 <span>Free Quote</span>
                 <span aria-hidden="true">&#8599;</span>
@@ -150,25 +155,26 @@ export const Header: React.FC<HeaderProps> = ({ forceSolid = false, className })
             initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.22 }}
-            className="fixed inset-0 z-[60] bg-[#0A0A0A] text-white flex flex-col justify-between p-6 overflow-y-auto"
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-[60] bg-[#F5F3EF] dark:bg-[#0A0A0A] text-[#20211F] dark:text-white flex flex-col justify-between p-6 overflow-y-auto"
           >
-            <div className="flex items-center justify-between border-b border-white/10 pb-4">
-              <span className="bg-[#CC0000] text-white font-display text-2xl px-3.5 py-1 uppercase leading-none">
-                STROVYN
-              </span>
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen(false)}
-                aria-label="Close navigation menu"
-                className="w-10 h-10 flex items-center justify-center border border-white/20 text-white hover:border-[#CC0000] text-lg cursor-pointer"
-              >
-                &#10005;
-              </button>
+            <div className="flex items-center justify-between border-b border-black/10 dark:border-white/10 pb-4">
+              <StrovynWordmark variant="header" />
+              <div className="flex items-center gap-2.5">
+                <ThemeToggle />
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen(false)}
+                  aria-label="Close navigation menu"
+                  className="w-10 h-10 flex items-center justify-center border border-black/15 dark:border-white/20 text-[#20211F] dark:text-white hover:border-[#CC0000] text-lg cursor-pointer"
+                >
+                  &#10005;
+                </button>
+              </div>
             </div>
 
-            <nav aria-label="Mobile menu" className="my-8 flex flex-col divide-y divide-white/10">
-              {[{ label: "Home", href: "/" }, ...navItems].map((item, idx) => (
+            <nav aria-label="Mobile menu" className="my-8 flex flex-col divide-y divide-black/10 dark:divide-white/10">
+              {navItems.map((item, idx) => (
                 <Link
                   key={item.href}
                   href={item.href}
@@ -179,22 +185,22 @@ export const Header: React.FC<HeaderProps> = ({ forceSolid = false, className })
                     <span className="font-mono text-xs text-[#CC0000]">
                       0{idx + 1}
                     </span>
-                    <span className="font-display text-3xl uppercase tracking-tight text-white group-hover:text-[#CC0000] transition-colors">
+                    <span className="font-display text-3xl uppercase tracking-tight text-[#20211F] dark:text-white group-hover:text-[#CC0000] transition-colors">
                       {item.label}
                     </span>
                   </div>
-                  <span className="font-mono text-zinc-400 group-hover:text-white">
+                  <span className="font-mono text-[#67645F] dark:text-zinc-400 group-hover:text-[#20211F] dark:group-hover:text-white">
                     &rarr;
                   </span>
                 </Link>
               ))}
             </nav>
 
-            <div className="space-y-4 border-t border-white/10 pt-5">
+            <div className="space-y-4 border-t border-black/10 dark:border-white/10 pt-5">
               <Link
                 href="/admin"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block w-full text-center border border-white/20 py-3 font-mono text-xs uppercase tracking-[0.2em] text-zinc-300 hover:border-white hover:text-white transition-colors"
+                className="block w-full text-center border border-black/20 dark:border-white/20 py-3 font-mono text-xs uppercase tracking-[0.2em] text-[#67645F] dark:text-zinc-300 hover:border-[#20211F] dark:hover:border-white hover:text-[#20211F] dark:hover:text-white transition-colors"
               >
                 Staff Sign In
               </Link>
@@ -205,7 +211,7 @@ export const Header: React.FC<HeaderProps> = ({ forceSolid = false, className })
               >
                 Get a Free Quote &rarr;
               </Link>
-              <p className="text-center font-mono text-[10px] uppercase tracking-[0.24em] text-zinc-500">
+              <p className="text-center font-mono text-[10px] uppercase tracking-[0.24em] text-[#67645F] dark:text-zinc-500">
                 Adelaide, South Australia
               </p>
             </div>

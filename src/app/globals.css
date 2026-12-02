@@ -15,18 +15,18 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-border: var(--border);
 
-  /* Unified Semantic & Brand Tokens (Obsidian + Crimson Design System) */
-  --color-ivory: #0A0A0A;
-  --color-ivory-light: #141414;
-  --color-charcoal: #F5F3EF;
-  --color-charcoal-light: #1C1C1F;
-  --color-charcoal-muted: #A1A1AA;
+  /* Unified Semantic & Brand Tokens (Two-Theme System) */
+  --color-ivory: var(--background);
+  --color-ivory-light: var(--surface);
+  --color-charcoal: var(--foreground);
+  --color-charcoal-light: var(--surface-elevated);
+  --color-charcoal-muted: var(--muted-foreground);
   --color-bronze: #CC0000;
   --color-bronze-hover: #E11D48;
   --color-bronze-light: #F43125;
-  --color-warm-grey: #27272A;
-  --color-warm-grey-light: #18181B;
-  --color-warm-grey-dark: #A1A1AA;
+  --color-warm-grey: var(--border);
+  --color-warm-grey-light: var(--background-secondary);
+  --color-warm-grey-dark: var(--muted-foreground);
   --color-white: #FFFFFF;
 
   /* Official Strovyn Crimson */
@@ -78,37 +78,38 @@
   }
 }
 
-/* Official Strovyn Obsidian & Crimson Defaults */
+/* Architectural Light Mode Defaults (:root) */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   --brand-primary: #CC0000;
-  --brand-secondary: #0A0A0A;
-  --background-primary: #0A0A0A;
-  --background-secondary: #141414;
-  --surface: #141414;
-  --text-primary: #FFFFFF;
-  --text-secondary: #A1A1AA;
-  --interactive-hover: #E11D48;
+  --brand-secondary: #F5F3EF;
+  --background-primary: #F5F3EF;
+  --background-secondary: #ECE8E1;
+  --surface: #FFFFFF;
+  --surface-elevated: #FAF8F4;
+  --text-primary: #20211F;
+  --text-secondary: #67645F;
+  --interactive-hover: #A70401;
 
-  --background: #0A0A0A;
-  --foreground: #F5F3EF;
-  --card: #141414;
-  --card-foreground: #F5F3EF;
-  --secondary: #18181B;
-  --muted: #18181B;
-  --muted-foreground: #A1A1AA;
+  --background: #F5F3EF;
+  --foreground: #20211F;
+  --card: #FFFFFF;
+  --card-foreground: #20211F;
+  --secondary: #ECE8E1;
+  --muted: #ECE8E1;
+  --muted-foreground: #67645F;
   --accent: #CC0000;
   --accent-foreground: #FFFFFF;
-  --border: rgba(255, 255, 255, 0.12);
+  --border: rgba(32, 33, 31, 0.14);
   --ring: #CC0000;
 
-  --strovyn-bg: #0A0A0A;
-  --strovyn-surface: #141414;
-  --strovyn-elevated: #18181B;
-  --strovyn-input: #141414;
-  --strovyn-fg: #F5F3EF;
-  --strovyn-fg-muted: #A1A1AA;
-  --strovyn-border: rgba(255, 255, 255, 0.12);
+  --strovyn-bg: #F5F3EF;
+  --strovyn-surface: #FFFFFF;
+  --strovyn-elevated: #FAF8F4;
+  --strovyn-input: #FFFFFF;
+  --strovyn-fg: #20211F;
+  --strovyn-fg-muted: #67645F;
+  --strovyn-border: rgba(32, 33, 31, 0.14);
   --strovyn-accent: #CC0000;
 }
 
@@ -321,18 +322,27 @@
   clip-path: polygon(0 0, 100% 0, 100% 88%, 88% 100%, 0 100%);
 }
 
-/* Official Strovyn Outline Text Utilities (normalized single source of truth) */
+/* Official Strovyn Outline Text Utilities (theme-aware single source of truth) */
 .text-outline,
 .text-stroke-charcoal {
-  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.82);
+  -webkit-text-stroke: 1.5px rgba(32, 33, 31, 0.72);
   color: transparent;
   paint-order: stroke fill;
 }
 
 .text-outline-hero {
-  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.92);
+  -webkit-text-stroke: 1.5px rgba(32, 33, 31, 0.85);
   color: transparent;
   paint-order: stroke fill;
+}
+
+html.dark .text-outline,
+html.dark .text-stroke-charcoal {
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.82);
+}
+
+html.dark .text-outline-hero {
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.92);
 }
 
 .text-outline-white,
@@ -345,9 +355,16 @@
 @media (min-width: 768px) {
   .text-outline,
   .text-stroke-charcoal {
-    -webkit-text-stroke: 2px rgba(255, 255, 255, 0.84);
+    -webkit-text-stroke: 2px rgba(32, 33, 31, 0.78);
   }
   .text-outline-hero {
+    -webkit-text-stroke: 2.25px rgba(32, 33, 31, 0.88);
+  }
+  html.dark .text-outline,
+  html.dark .text-stroke-charcoal {
+    -webkit-text-stroke: 2px rgba(255, 255, 255, 0.84);
+  }
+  html.dark .text-outline-hero {
     -webkit-text-stroke: 2.25px rgba(255, 255, 255, 0.92);
   }
   .text-outline-white,

@@ -37,19 +37,19 @@ const tickerItems = [
 
 export default function HomePage() {
   return (
-    <main className="w-full min-h-screen bg-[#0A0A0A] text-[#F5F3EF] flex flex-col selection:bg-[#CC0000] selection:text-white">
+    <main className="w-full min-h-screen bg-[#F5F3EF] dark:bg-[#0A0A0A] text-[#20211F] dark:text-[#F5F3EF] flex flex-col selection:bg-[#CC0000] selection:text-white transition-colors duration-200">
       {/* 1. HERO & STROVYN BRANDING */}
       <Hero />
 
       {/* MARQUEE STRIP */}
       <div
         aria-hidden="true"
-        className="w-full overflow-hidden border-b border-white/10 bg-[#0A0A0A] py-4 select-none"
+        className="w-full overflow-hidden border-b border-black/10 dark:border-white/10 bg-[#ECE8E1] dark:bg-[#0A0A0A] py-4 select-none transition-colors duration-200"
       >
         <div className="animate-marquee items-center gap-8 font-display text-3xl sm:text-4xl uppercase tracking-tight">
           {[...tickerItems, ...tickerItems].map((item, idx) => (
             <span key={idx} className="inline-flex items-center gap-8">
-              <span className={idx % 2 === 1 ? 'text-outline' : 'text-white'}>
+              <span className={idx % 2 === 1 ? 'text-outline' : 'text-[#20211F] dark:text-white'}>
                 {item}
               </span>
               <span className="text-[#CC0000] text-xl">&bull;</span>

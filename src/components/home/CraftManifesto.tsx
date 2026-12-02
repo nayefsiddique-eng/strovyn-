@@ -35,7 +35,7 @@ export const CraftManifesto: React.FC = () => {
     <section
       id="about"
       aria-label="The Strovyn Standard"
-      className="w-full bg-[#0A0A0A] text-white py-20 sm:py-28 border-b border-white/10"
+      className="w-full bg-[#ECE8E1] dark:bg-[#0A0A0A] text-[#20211F] dark:text-white py-20 sm:py-28 border-b border-black/10 dark:border-white/10 transition-colors duration-200"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
@@ -44,21 +44,21 @@ export const CraftManifesto: React.FC = () => {
             <div>
               <div className="flex items-center gap-3 mb-4">
                 <span className="w-5 h-[2px] bg-[#CC0000]" aria-hidden="true" />
-                <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-zinc-400">
+                <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#67645F] dark:text-zinc-400">
                   Who We Are
                 </span>
               </div>
-              <h2 className="font-display uppercase text-4xl sm:text-5xl lg:text-6xl leading-[0.92] tracking-[-0.02em] mb-4">
-                <span className="block text-white">The Strovyn</span>
+              <h2 className="font-display uppercase text-4xl sm:text-5xl leading-[0.94] tracking-[-0.02em] mb-4">
+                <span className="block text-[#20211F] dark:text-white">The Strovyn</span>
                 <span className="block text-[#CC0000]">Approach</span>
               </h2>
-              <p className="font-sans text-sm sm:text-base text-zinc-400 leading-relaxed">
+              <p className="font-sans text-sm sm:text-base text-[#67645F] dark:text-zinc-400 leading-relaxed">
                 How we quote, how we prepare every surface, and how we leave your
                 home at the end of each day.
               </p>
             </div>
 
-            <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden border border-white/10 bg-[#141414]">
+            <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden border border-black/10 dark:border-white/10 bg-[#141414]">
               <Image
                 src="/images/painting/brushwork-trim-craftsmanship.jpg"
                 alt="Painter cutting a crisp white satin enamel edge along a timber window frame"
@@ -74,16 +74,16 @@ export const CraftManifesto: React.FC = () => {
           </div>
 
           {/* Right 4-Chapter Craft Column */}
-          <div className="lg:col-span-7 divide-y divide-white/10 border-t border-b border-white/10">
+          <div className="lg:col-span-7 divide-y divide-black/10 dark:divide-white/10 border-t border-b border-black/10 dark:border-white/10">
             {chapters.map((chapter) => (
               <div key={chapter.number} className="py-8 sm:py-10">
-                <span className="font-mono text-xs text-[#F43125] block mb-2">
+                <span className="font-mono text-xs text-[#CC0000] dark:text-[#F43125] block mb-2">
                   {chapter.number}
                 </span>
-                <h3 className="font-display uppercase text-2xl sm:text-3xl text-white tracking-tight mb-3">
+                <h3 className="font-sans font-semibold text-2xl sm:text-3xl text-[#20211F] dark:text-white tracking-tight mb-3">
                   {chapter.title}
                 </h3>
-                <p className="font-sans text-sm sm:text-base text-zinc-400 leading-relaxed">
+                <p className="font-sans text-sm sm:text-base text-[#67645F] dark:text-zinc-400 leading-relaxed">
                   {chapter.description}
                 </p>
               </div>

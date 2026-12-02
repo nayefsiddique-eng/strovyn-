@@ -636,7 +636,7 @@ export const WallColourVisualiser: React.FC = () => {
               <button
                 type="button"
                 onClick={() => uploadInputRef.current?.click()}
-                className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#CC0000] hover:bg-white text-white hover:text-[#0A0A0A] border border-[#CC0000] text-xs font-mono uppercase tracking-wider cursor-pointer transition-colors"
+                className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#CC0000] hover:bg-[#20211F] dark:hover:bg-white text-white dark:hover:text-[#0A0A0A] border border-[#CC0000] text-xs font-mono uppercase tracking-wider cursor-pointer transition-colors"
               >
                 <Upload size={14} aria-hidden="true" />
                 <span>Upload Photo</span>
@@ -725,13 +725,13 @@ export const WallColourVisualiser: React.FC = () => {
 
             {activeTool === 'smart-fill' ? (
               <div className="flex flex-wrap items-center gap-3">
-                <div className="flex items-center border border-white/15" role="group" aria-label="Smart fill mode">
+                <div className="flex items-center border border-black/15 dark:border-white/15" role="group" aria-label="Smart fill mode">
                   <button
                     type="button"
                     aria-pressed={smartFillMode === 'add'}
                     onClick={() => setSmartFillMode('add')}
                     className={`px-2.5 py-1.5 text-[10px] font-mono uppercase tracking-wider cursor-pointer ${
-                      smartFillMode === 'add' ? 'bg-[#CC0000] text-white' : 'bg-[#242523] text-zinc-300'
+                      smartFillMode === 'add' ? 'bg-[#CC0000] text-white' : 'bg-white dark:bg-[#242523] text-[#20211F] dark:text-zinc-300'
                     }`}
                   >
                     + Add
@@ -741,7 +741,7 @@ export const WallColourVisualiser: React.FC = () => {
                     aria-pressed={smartFillMode === 'subtract'}
                     onClick={() => setSmartFillMode('subtract')}
                     className={`px-2.5 py-1.5 text-[10px] font-mono uppercase tracking-wider cursor-pointer ${
-                      smartFillMode === 'subtract' ? 'bg-[#CC0000] text-white' : 'bg-[#242523] text-zinc-300'
+                      smartFillMode === 'subtract' ? 'bg-[#CC0000] text-white' : 'bg-white dark:bg-[#242523] text-[#20211F] dark:text-zinc-300'
                     }`}
                   >
                     &minus; Subtract
@@ -779,7 +779,7 @@ export const WallColourVisualiser: React.FC = () => {
           </div>
 
           {/* Multi-Wall Region Selector */}
-          <div className="bg-[#181917] border border-white/15 p-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="bg-[#FAF8F4] dark:bg-[#181917] border border-black/15 dark:border-white/15 p-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Wall regions">
               {WALL_REGION_IDS.map((rid) => {
                 const active = activeRegionId === rid;
@@ -794,11 +794,11 @@ export const WallColourVisualiser: React.FC = () => {
                     className={`inline-flex items-center gap-2 px-3 py-1.5 border text-[11px] font-mono uppercase tracking-wider cursor-pointer transition-colors ${
                       active
                         ? 'bg-[#CC0000] text-white border-[#CC0000]'
-                        : 'bg-[#242523] text-zinc-200 border-white/15 hover:border-white/40'
+                        : 'bg-white dark:bg-[#242523] text-[#20211F] dark:text-zinc-200 border-black/15 dark:border-white/15 hover:border-black/40 dark:hover:border-white/40'
                     }`}
                   >
                     <span
-                      className="w-3 h-3 border border-white/40 shrink-0"
+                      className="w-3 h-3 border border-black/25 dark:border-white/40 shrink-0"
                       style={{ backgroundColor: assigned.swatch.hex }}
                       aria-hidden="true"
                     />
@@ -811,7 +811,7 @@ export const WallColourVisualiser: React.FC = () => {
               type="button"
               onClick={handleClearActiveRegion}
               disabled={!hasMaskEdits}
-              className="px-2.5 py-1.5 border border-white/15 text-[10px] font-mono uppercase tracking-wider text-zinc-300 hover:border-[#CC0000] hover:text-white disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+              className="px-2.5 py-1.5 border border-black/15 dark:border-white/15 text-[10px] font-mono uppercase tracking-wider text-[#67645F] dark:text-zinc-300 hover:border-[#CC0000] hover:text-[#20211F] dark:hover:text-white disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
             >
               Clear Wall {activeRegionId}
             </button>
@@ -868,7 +868,7 @@ export const WallColourVisualiser: React.FC = () => {
                     className="absolute top-0 bottom-0 w-0.5 bg-white shadow-[0_0_8px_rgba(0,0,0,0.7)] pointer-events-none z-10"
                     style={{ left: `${effectiveSplit}%` }}
                   >
-                    <span className="absolute top-3 right-2 bg-charcoal/90 text-white font-mono text-[10px] uppercase tracking-widest px-2 py-0.5 whitespace-nowrap">
+                    <span className="absolute top-3 right-2 bg-[#141414]/90 text-white font-mono text-[10px] uppercase tracking-widest px-2 py-0.5 whitespace-nowrap">
                       Before (Original)
                     </span>
                     <span className="absolute top-3 left-2 bg-bronze/95 text-white font-mono text-[10px] uppercase tracking-widest px-2 py-0.5 whitespace-nowrap">
@@ -950,14 +950,14 @@ export const WallColourVisualiser: React.FC = () => {
 
         {/* Right 4 Cols: Illustrative Palette, Specs & Enquiry Handoff */}
         <div className="lg:col-span-4 space-y-5 bg-white dark:bg-[#242523] border border-warm-grey/40 dark:border-white/15 p-5 sm:p-6">
-          <div className="flex items-center justify-between lg:hidden pb-2 border-b border-white/10">
-            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-300">
+          <div className="flex items-center justify-between lg:hidden pb-2 border-b border-black/10 dark:border-white/10">
+            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#67645F] dark:text-zinc-300">
               Wall {activeRegionId} Colour &amp; Palette
             </span>
             <button
               type="button"
               onClick={() => setMobilePaletteOpen((v) => !v)}
-              className="px-3 py-1 border border-white/20 font-mono text-[10px] uppercase tracking-wider text-white"
+              className="px-3 py-1 border border-black/20 dark:border-white/20 font-mono text-[10px] uppercase tracking-wider text-[#20211F] dark:text-white"
             >
               {mobilePaletteOpen ? 'Collapse Palette' : 'Choose Colour'}
             </button>
@@ -989,7 +989,7 @@ export const WallColourVisualiser: React.FC = () => {
                 className={`p-2 border transition-colors cursor-pointer ${
                   favouriteIds.includes(selectedSwatch.id)
                     ? 'border-[#CC0000] bg-[#CC0000]/15 text-[#CC0000]'
-                    : 'border-white/20 text-zinc-400 hover:text-white hover:border-white/40'
+                    : 'border-black/20 dark:border-white/20 text-[#67645F] dark:text-zinc-400 hover:text-[#20211F] dark:hover:text-white hover:border-black/40 dark:hover:border-white/40'
                 }`}
               >
                 <Heart
@@ -1024,7 +1024,7 @@ export const WallColourVisualiser: React.FC = () => {
                     className={`px-2 py-1.5 border text-[11px] font-mono uppercase tracking-wider cursor-pointer transition-colors ${
                       active
                         ? 'bg-[#CC0000] text-white border-[#CC0000] font-semibold'
-                        : 'bg-[#141414] text-zinc-200 border-white/15 hover:border-white/40'
+                        : 'bg-[#FAF8F4] dark:bg-[#141414] text-[#20211F] dark:text-zinc-200 border-black/15 dark:border-white/15 hover:border-black/40 dark:hover:border-white/40'
                     }`}
                   >
                     {fin.label}
@@ -1062,7 +1062,7 @@ export const WallColourVisualiser: React.FC = () => {
                   onChange={(e) =>
                     setActiveFamily(e.target.value as 'All' | 'Favourites' | PaletteFamily)
                   }
-                  className="w-full bg-[#1A1B19] border border-white/20 px-2.5 py-2 text-[11px] font-mono uppercase tracking-wider text-white"
+                  className="w-full bg-[#FAF8F4] dark:bg-[#1A1B19] border border-black/20 dark:border-white/20 px-2.5 py-2 text-[11px] font-mono uppercase tracking-wider text-[#20211F] dark:text-white"
                 >
                   <option value="All">All Categories ({ILLUSTRATIVE_PALETTE.length})</option>
                   <option value="Favourites">Favourites ({favouriteIds.length})</option>
@@ -1089,7 +1089,7 @@ export const WallColourVisualiser: React.FC = () => {
                       className={`flex-1 py-2 border text-[10px] font-mono uppercase tracking-wider cursor-pointer transition-colors ${
                         active
                           ? 'bg-[#CC0000] text-white border-[#CC0000]'
-                          : 'bg-[#1A1B19] text-zinc-300 border-white/15 hover:border-white/40'
+                          : 'bg-[#FAF8F4] dark:bg-[#1A1B19] text-[#20211F] dark:text-zinc-300 border-black/15 dark:border-white/15 hover:border-black/40 dark:hover:border-white/40'
                       }`}
                     >
                       {t}
@@ -1118,7 +1118,7 @@ export const WallColourVisualiser: React.FC = () => {
                     className={`px-2.5 py-1 border text-[10px] font-mono uppercase tracking-wider whitespace-nowrap cursor-pointer transition-colors ${
                       active
                         ? 'bg-[#CC0000] text-white border-[#CC0000]'
-                        : 'bg-[#1A1B19] text-zinc-200 border-white/15 hover:border-white/40'
+                        : 'bg-[#FAF8F4] dark:bg-[#1A1B19] text-[#20211F] dark:text-zinc-200 border-black/15 dark:border-white/15 hover:border-black/40 dark:hover:border-white/40'
                     }`}
                   >
                     {fam} ({count})
@@ -1186,7 +1186,7 @@ export const WallColourVisualiser: React.FC = () => {
                     className={`flex items-center gap-2 p-2 border text-left text-xs transition-colors cursor-pointer ${
                       isSelected
                         ? 'bg-[#CC0000] text-white border-[#CC0000]'
-                        : 'bg-[#141414] text-zinc-200 border-white/15 hover:border-white/40'
+                        : 'bg-[#FAF8F4] dark:bg-[#141414] text-[#20211F] dark:text-zinc-200 border-black/15 dark:border-white/15 hover:border-black/40 dark:hover:border-white/40'
                     }`}
                   >
                     <span className="w-4 h-4 shrink-0 border border-black/20 dark:border-white/20" style={{ backgroundColor: swatch.hex }} aria-hidden="true" />

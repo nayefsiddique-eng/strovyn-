@@ -88,7 +88,7 @@ export const FinishExplorer: React.FC = () => {
     <section
       id="finish-studio"
       aria-labelledby="finish-studio-heading"
-      className="relative bg-[#0A0A0A] text-white border-b border-white/10 py-20 md:py-28 overflow-hidden"
+      className="relative bg-[#F5F3EF] dark:bg-[#0A0A0A] text-[#20211F] dark:text-white border-b border-black/10 dark:border-white/10 py-20 md:py-28 overflow-hidden transition-colors duration-200"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
@@ -97,19 +97,19 @@ export const FinishExplorer: React.FC = () => {
             <div className="space-y-3">
               <div className="flex items-center gap-3">
                 <span className="w-5 h-[2px] bg-[#CC0000]" aria-hidden="true" />
-                <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-zinc-400">
+                <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#67645F] dark:text-zinc-400">
                   The Finish Studio
                 </p>
               </div>
               <h2
                 id="finish-studio-heading"
-                className="font-display font-normal text-4xl sm:text-5xl lg:text-[3.4rem] leading-[0.92] tracking-tight uppercase text-white"
+                className="font-display font-normal text-4xl sm:text-5xl leading-[0.94] tracking-tight uppercase text-[#20211F] dark:text-white"
               >
                 Explore Colours &amp; <span className="text-[#CC0000]">Finishes</span>
               </h2>
             </div>
 
-            <p className="font-sans text-sm sm:text-base leading-relaxed text-zinc-400 max-w-md">
+            <p className="font-sans text-sm sm:text-base leading-relaxed text-[#67645F] dark:text-zinc-400 max-w-md">
               A curated palette of architectural colours and painting finishes. Select a
               tone on the wheel to inspect its sheen and daylight response in real time.
             </p>
@@ -117,14 +117,14 @@ export const FinishExplorer: React.FC = () => {
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
                 href={`/visualiser?color=${encodeURIComponent(activeColour.hex)}&finish=${encodeURIComponent(activeFinish.id === 'satin' ? 'satin' : 'matte')}`}
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#CC0000] hover:bg-white text-white hover:text-[#0A0A0A] px-6 py-3 font-mono text-xs uppercase tracking-[0.18em] transition-colors"
+                className="group inline-flex items-center justify-center gap-2 rounded-full bg-[#CC0000] hover:bg-[#20211F] dark:hover:bg-white text-white dark:hover:text-[#0A0A0A] px-6 py-3 font-mono text-xs uppercase tracking-[0.18em] transition-all duration-200 active:scale-[0.98]"
               >
                 <span>Open In Visualiser</span>
-                <span aria-hidden="true">&#8599;</span>
+                <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">&#8599;</span>
               </Link>
               <Link
                 href={`/contact?finish=${encodeURIComponent(activeColour.name)}&hex=${encodeURIComponent(activeColour.hex)}`}
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 hover:border-white px-5 py-3 font-mono text-xs uppercase tracking-[0.18em] text-white transition-colors"
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-black/20 dark:border-white/25 hover:border-[#20211F] dark:hover:border-white px-5 py-3 font-mono text-xs uppercase tracking-[0.18em] text-[#20211F] dark:text-white transition-all duration-200 active:scale-[0.98]"
               >
                 <span>Request Sample</span>
               </Link>

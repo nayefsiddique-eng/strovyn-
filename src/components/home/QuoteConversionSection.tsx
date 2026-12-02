@@ -94,7 +94,7 @@ export const QuoteConversionSection: React.FC = () => {
     <section
       id="quote"
       aria-label="Request a Free Quote"
-      className="w-full bg-[#0A0A0A] text-white py-20 sm:py-28"
+      className="w-full bg-[#F5F3EF] dark:bg-[#0A0A0A] text-[#20211F] dark:text-white py-20 sm:py-28 transition-colors duration-200"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
@@ -103,24 +103,24 @@ export const QuoteConversionSection: React.FC = () => {
             <div>
               <div className="flex items-center gap-3 mb-4">
                 <span className="w-5 h-[2px] bg-[#CC0000]" aria-hidden="true" />
-                <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-zinc-400">
+                <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#67645F] dark:text-zinc-400">
                   Get a Quote
                 </span>
               </div>
-              <h2 className="font-display uppercase text-4xl sm:text-5xl lg:text-6xl leading-[0.92] tracking-[-0.02em] mb-4">
-                <span className="block text-white">Let&apos;s Paint</span>
+              <h2 className="font-display uppercase text-3xl sm:text-4xl lg:text-5xl leading-[0.94] tracking-[-0.02em] mb-4">
+                <span className="block text-[#20211F] dark:text-white">Let&apos;s Paint</span>
                 <span className="block text-outline">Something Great</span>
               </h2>
-              <p className="font-sans text-sm sm:text-base text-zinc-400 leading-relaxed">
+              <p className="font-sans text-sm sm:text-base text-[#67645F] dark:text-zinc-400 leading-relaxed">
                 Tell us about your project and we will come back within one
                 business day with a free, no-pressure measure and written quote.
               </p>
             </div>
 
-            <div className="space-y-3 pt-4 border-t border-white/10 font-mono text-xs text-zinc-300">
+            <div className="space-y-3 pt-4 border-t border-black/10 dark:border-white/10 font-mono text-xs text-[#20211F]/85 dark:text-zinc-300">
               <a
                 href={`tel:${WHATSAPP_DETAILS.internationalRaw}`}
-                className="block hover:text-white transition-colors"
+                className="block hover:text-[#CC0000] dark:hover:text-white transition-colors"
               >
                 Phone: {WHATSAPP_DETAILS.displayNumber}
               </a>
@@ -128,16 +128,16 @@ export const QuoteConversionSection: React.FC = () => {
                 href={WHATSAPP_DETAILS.chatUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block hover:text-white transition-colors"
+                className="block hover:text-[#CC0000] dark:hover:text-white transition-colors"
               >
                 WhatsApp: {WHATSAPP_DETAILS.internationalDisplay}
               </a>
-              <p className="text-zinc-500">
+              <p className="text-[#67645F] dark:text-zinc-500">
                 Serving Greater Adelaide &amp; South Australia
               </p>
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-1.5 text-[#F43125] hover:text-white pt-2 transition-colors"
+                className="inline-flex items-center gap-1.5 text-[#CC0000] dark:text-[#F43125] hover:text-[#20211F] dark:hover:text-white pt-2 transition-colors"
               >
                 <span>Need to attach plans or site photos? Full Quote Form &#8599;</span>
               </Link>
@@ -148,11 +148,11 @@ export const QuoteConversionSection: React.FC = () => {
           <div className="lg:col-span-7">
             <form
               onSubmit={handleSubmit}
-              className="rounded-xl border border-white/10 bg-[#141414] p-6 sm:p-8 space-y-5"
+              className="rounded-xl border border-black/10 dark:border-white/10 bg-[#FFFFFF] dark:bg-[#141414] p-6 sm:p-8 space-y-5 shadow-sm dark:shadow-none"
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-400 mb-2">
+                  <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#67645F] dark:text-zinc-400 mb-2">
                     Name *
                   </label>
                   <input
@@ -161,11 +161,11 @@ export const QuoteConversionSection: React.FC = () => {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Your name"
-                    className="w-full bg-[#0A0A0A] border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#CC0000]"
+                    className="w-full bg-[#FAF8F4] dark:bg-[#0A0A0A] border border-black/15 dark:border-white/15 px-3.5 py-2.5 text-sm text-[#20211F] dark:text-white placeholder:text-[#67645F] dark:placeholder:text-zinc-600 focus:outline-none focus:border-[#CC0000]"
                   />
                 </div>
                 <div>
-                  <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-400 mb-2">
+                  <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#67645F] dark:text-zinc-400 mb-2">
                     Phone *
                   </label>
                   <input
@@ -174,14 +174,14 @@ export const QuoteConversionSection: React.FC = () => {
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="0400 000 000"
-                    className="w-full bg-[#0A0A0A] border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#CC0000]"
+                    className="w-full bg-[#FAF8F4] dark:bg-[#0A0A0A] border border-black/15 dark:border-white/15 px-3.5 py-2.5 text-sm text-[#20211F] dark:text-white placeholder:text-[#67645F] dark:placeholder:text-zinc-600 focus:outline-none focus:border-[#CC0000]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-400 mb-2">
+                  <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#67645F] dark:text-zinc-400 mb-2">
                     Email *
                   </label>
                   <input
@@ -190,11 +190,11 @@ export const QuoteConversionSection: React.FC = () => {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com.au"
-                    className="w-full bg-[#0A0A0A] border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#CC0000]"
+                    className="w-full bg-[#FAF8F4] dark:bg-[#0A0A0A] border border-black/15 dark:border-white/15 px-3.5 py-2.5 text-sm text-[#20211F] dark:text-white placeholder:text-[#67645F] dark:placeholder:text-zinc-600 focus:outline-none focus:border-[#CC0000]"
                   />
                 </div>
                 <div>
-                  <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-400 mb-2">
+                  <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#67645F] dark:text-zinc-400 mb-2">
                     Suburb *
                   </label>
                   <input
@@ -203,19 +203,19 @@ export const QuoteConversionSection: React.FC = () => {
                     value={projectLocation}
                     onChange={(e) => setProjectLocation(e.target.value)}
                     placeholder="e.g. Norwood, Unley, Glenelg"
-                    className="w-full bg-[#0A0A0A] border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#CC0000]"
+                    className="w-full bg-[#FAF8F4] dark:bg-[#0A0A0A] border border-black/15 dark:border-white/15 px-3.5 py-2.5 text-sm text-[#20211F] dark:text-white placeholder:text-[#67645F] dark:placeholder:text-zinc-600 focus:outline-none focus:border-[#CC0000]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-400 mb-2">
+                <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#67645F] dark:text-zinc-400 mb-2">
                   Service *
                 </label>
                 <select
                   value={serviceRequired}
                   onChange={(e) => setServiceRequired(e.target.value)}
-                  className="w-full bg-[#0A0A0A] border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#CC0000]"
+                  className="w-full bg-[#FAF8F4] dark:bg-[#0A0A0A] border border-black/15 dark:border-white/15 px-3.5 py-2.5 text-sm text-[#20211F] dark:text-white focus:outline-none focus:border-[#CC0000]"
                 >
                   <option value="Interior Precision Painting">Interior Painting</option>
                   <option value="Exterior Cladding & Facade Protection">Exterior Painting</option>
@@ -245,7 +245,7 @@ export const QuoteConversionSection: React.FC = () => {
                       <select
                         value={propertyType}
                         onChange={(e) => setPropertyType(e.target.value)}
-                        className="w-full bg-[#0A0A0A] border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#CC0000]"
+                        className="w-full bg-[#FAF8F4] dark:bg-[#0A0A0A] border border-black/15 dark:border-white/15 px-3.5 py-2.5 text-sm text-[#20211F] dark:text-white focus:outline-none focus:border-[#CC0000] transition-colors"
                       >
                         <option value="Residential Villa / Home">Residential Villa / Home</option>
                         <option value="Heritage / Character Property">Heritage / Character Property</option>
@@ -254,7 +254,7 @@ export const QuoteConversionSection: React.FC = () => {
                       </select>
                     </div>
                     <div>
-                      <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-400 mb-2">
+                      <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#67645F] dark:text-zinc-400 mb-2">
                         Preferred Contact
                       </label>
                       <select
@@ -262,7 +262,7 @@ export const QuoteConversionSection: React.FC = () => {
                         onChange={(e) =>
                           setPreferredContact(e.target.value as 'phone' | 'email' | 'whatsapp')
                         }
-                        className="w-full bg-[#0A0A0A] border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#CC0000]"
+                        className="w-full bg-[#FAF8F4] dark:bg-[#0A0A0A] border border-black/15 dark:border-white/15 px-3.5 py-2.5 text-sm text-[#20211F] dark:text-white focus:outline-none focus:border-[#CC0000] transition-colors"
                       >
                         <option value="phone">Phone Call</option>
                         <option value="whatsapp">WhatsApp</option>
@@ -274,7 +274,7 @@ export const QuoteConversionSection: React.FC = () => {
               </div>
 
               <div>
-                <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-400 mb-2">
+                <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#67645F] dark:text-zinc-400 mb-2">
                   Project Details
                 </label>
                 <textarea
@@ -282,14 +282,14 @@ export const QuoteConversionSection: React.FC = () => {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Tell us about the rooms, exterior surfaces, or timeframe..."
-                  className="w-full bg-[#0A0A0A] border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#CC0000]"
+                  className="w-full bg-[#FAF8F4] dark:bg-[#0A0A0A] border border-black/15 dark:border-white/15 px-3.5 py-2.5 text-sm text-[#20211F] dark:text-white placeholder:text-[#9A968E] dark:placeholder:text-zinc-600 focus:outline-none focus:border-[#CC0000] transition-colors"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={status === 'submitting'}
-                className="w-full rounded-full bg-[#CC0000] hover:bg-white text-white hover:text-[#0A0A0A] py-3.5 font-mono text-xs uppercase tracking-[0.2em] transition-colors cursor-pointer disabled:opacity-60"
+                className="w-full rounded-full bg-[#CC0000] hover:bg-[#20211F] dark:hover:bg-white text-white dark:hover:text-[#0A0A0A] py-3.5 font-mono text-xs uppercase tracking-[0.2em] transition-all duration-200 cursor-pointer disabled:opacity-60 active:scale-[0.99]"
               >
                 {status === 'submitting' ? 'Sending Request...' : 'Request My Free Quote \u2197'}
               </button>
@@ -297,7 +297,9 @@ export const QuoteConversionSection: React.FC = () => {
               {message && (
                 <p
                   className={`text-xs font-mono ${
-                    status === 'error' ? 'text-red-400' : 'text-zinc-300'
+                    status === 'error'
+                      ? 'text-red-600 dark:text-red-400'
+                      : 'text-[#20211F] dark:text-zinc-300'
                   }`}
                 >
                   {message}

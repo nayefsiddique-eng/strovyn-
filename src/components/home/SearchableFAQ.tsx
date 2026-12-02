@@ -83,20 +83,20 @@ export const SearchableFAQ: React.FC = () => {
     <section
       id="faq"
       aria-label="Frequently Asked Questions"
-      className="w-full bg-[#0A0A0A] text-white py-20 sm:py-28 border-b border-white/10"
+      className="w-full bg-[#ECE8E1] dark:bg-[#0A0A0A] text-[#20211F] dark:text-white py-20 sm:py-28 border-b border-black/10 dark:border-white/10 transition-colors duration-200"
     >
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mb-10">
           <div className="flex items-center gap-3 mb-4">
             <span className="w-5 h-[2px] bg-[#CC0000]" aria-hidden="true" />
-            <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-zinc-400">
+            <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#67645F] dark:text-zinc-400">
               Common Questions
             </span>
           </div>
-          <h2 className="font-display uppercase text-4xl sm:text-5xl lg:text-6xl leading-[0.92] tracking-[-0.02em] text-white mb-4">
+          <h2 className="font-display uppercase text-3xl sm:text-4xl lg:text-5xl leading-[0.94] tracking-[-0.02em] text-[#20211F] dark:text-white mb-4">
             Frequently Asked <span className="text-[#CC0000]">Questions</span>
           </h2>
-          <p className="font-sans text-sm sm:text-base text-zinc-400 max-w-xl leading-relaxed">
+          <p className="font-sans text-sm sm:text-base text-[#67645F] dark:text-zinc-400 max-w-xl leading-relaxed">
             Clear answers on surface preparation, free Adelaide quotes, low-VOC
             paints, and our handover walkthrough.
           </p>
@@ -107,7 +107,7 @@ export const SearchableFAQ: React.FC = () => {
           <div className="relative">
             <Search
               size={16}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500"
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-[#67645F] dark:text-zinc-500"
               aria-hidden="true"
             />
             <input
@@ -116,7 +116,7 @@ export const SearchableFAQ: React.FC = () => {
               placeholder="Search painting questions, prep, quotes, suburbs..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-[#141414] border border-white/15 pl-11 pr-4 py-3 text-xs sm:text-sm font-sans text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#CC0000]"
+              className="w-full bg-[#FFFFFF] dark:bg-[#141414] border border-black/15 dark:border-white/15 pl-11 pr-4 py-3 text-xs sm:text-sm font-sans text-[#20211F] dark:text-white placeholder:text-[#67645F] dark:placeholder:text-zinc-500 focus:outline-none focus:border-[#CC0000]"
             />
           </div>
 
@@ -129,7 +129,7 @@ export const SearchableFAQ: React.FC = () => {
                 className={`font-mono text-[10px] uppercase tracking-[0.16em] px-3.5 py-2 border transition-colors cursor-pointer ${
                   activeCategory === cat
                     ? 'bg-[#CC0000] text-white border-[#CC0000]'
-                    : 'bg-[#141414] text-zinc-300 border-white/15 hover:border-white'
+                    : 'bg-[#FFFFFF] dark:bg-[#141414] text-[#20211F] dark:text-zinc-300 border-black/15 dark:border-white/15 hover:border-[#20211F] dark:hover:border-white'
                 }`}
               >
                 {cat}
@@ -145,17 +145,17 @@ export const SearchableFAQ: React.FC = () => {
             return (
               <div
                 key={item.question}
-                className="rounded-lg bg-[#141414] border border-white/10 overflow-hidden"
+                className="rounded-lg bg-[#FFFFFF] dark:bg-[#141414] border border-black/10 dark:border-white/10 overflow-hidden"
               >
                 <button
                   type="button"
                   aria-expanded={isExpanded}
                   onClick={() => setExpandedIndex(isExpanded ? null : index)}
-                  className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-white/[0.03] transition-colors"
+                  className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition-colors"
                 >
                   <div className="flex items-center gap-3">
                     <span className="w-1.5 h-1.5 bg-[#CC0000] shrink-0" aria-hidden="true" />
-                    <span className="font-sans text-sm sm:text-base text-white font-semibold leading-snug">
+                    <span className="font-sans text-sm sm:text-base text-[#20211F] dark:text-white font-semibold leading-snug">
                       {item.question}
                     </span>
                   </div>
@@ -167,7 +167,7 @@ export const SearchableFAQ: React.FC = () => {
                 </button>
 
                 {isExpanded && (
-                  <div className="px-5 pb-5 pt-2 sm:px-6 sm:pb-6 text-sm font-sans text-zinc-400 leading-relaxed border-t border-white/10">
+                  <div className="px-5 pb-5 pt-2 sm:px-6 sm:pb-6 text-sm font-sans text-[#67645F] dark:text-zinc-400 leading-relaxed border-t border-black/10 dark:border-white/10">
                     {item.answer}
                   </div>
                 )}
@@ -176,7 +176,7 @@ export const SearchableFAQ: React.FC = () => {
           })}
 
           {filtered.length === 0 && (
-            <div className="p-8 text-center rounded-lg bg-[#141414] border border-white/10 text-sm text-zinc-400">
+            <div className="p-8 text-center rounded-lg bg-[#FFFFFF] dark:bg-[#141414] border border-black/10 dark:border-white/10 text-sm text-[#67645F] dark:text-zinc-400">
               No FAQ matched your search. Ask STRO or request a free Adelaide quote below.
             </div>
           )}

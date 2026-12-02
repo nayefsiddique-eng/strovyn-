@@ -17,15 +17,15 @@ export const Hero: React.FC<HeroProps> = ({
   return (
     <section
       aria-label="Strovyn Painting Co. Hero"
-      className={`relative w-full min-h-[92vh] sm:min-h-screen bg-[#0A0A0A] text-white flex flex-col justify-between pt-24 sm:pt-28 pb-8 sm:pb-10 border-b border-white/10 overflow-hidden ${className}`}
+      className={`relative w-full min-h-[92vh] sm:min-h-screen bg-[#F5F3EF] dark:bg-[#0A0A0A] text-[#20211F] dark:text-white flex flex-col justify-between pt-24 sm:pt-28 pb-8 sm:pb-10 border-b border-black/10 dark:border-white/10 overflow-hidden transition-colors duration-200 ${className}`}
     >
       {/* Delicate Architectural Grid */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.055]"
+        className="pointer-events-none absolute inset-0 opacity-[0.06] dark:opacity-[0.055]"
         style={{
           backgroundImage:
-            'linear-gradient(to right, rgba(255,255,255,0.45) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.45) 1px, transparent 1px)',
+            'linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)',
           backgroundSize: '72px 72px',
         }}
       />
@@ -38,40 +38,40 @@ export const Hero: React.FC<HeroProps> = ({
           fill
           priority
           sizes="100vw"
-          className="object-cover object-[72%_center] opacity-45 sm:opacity-55 lg:opacity-65"
+          className="object-cover object-[72%_center] opacity-25 sm:opacity-35 lg:opacity-45 dark:opacity-45 dark:sm:opacity-55 dark:lg:opacity-65 transition-opacity duration-300"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0A0A0A] via-[#0A0A0A]/82 to-[#0A0A0A]/30" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-transparent to-[#0A0A0A]/65" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#F5F3EF] via-[#F5F3EF]/85 to-[#F5F3EF]/25 dark:from-[#0A0A0A] dark:via-[#0A0A0A]/82 dark:to-[#0A0A0A]/30" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#F5F3EF] via-transparent to-[#F5F3EF]/65 dark:from-[#0A0A0A] dark:via-transparent dark:to-[#0A0A0A]/65" />
       </div>
 
       {/* Main Art-Directed Composition: Brand -> Headline -> Description -> Action */}
       <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 my-auto py-10 sm:py-14">
         <div className="max-w-3xl motion-safe:animate-[fadeIn_0.75s_cubic-bezier(0.25,1,0.5,1)_both]">
-          {/* 1. Brand Moment (~18% refined STROVYN wordmark + crimson rule + subtitle) */}
+          {/* 1. Brand Moment */}
           <div data-testid="hero-brand-moment" className="mb-8 sm:mb-10">
             <StrovynWordmark variant="hero" showSublabel />
           </div>
 
           {/* 2. Art-Directed 3-Line Editorial Headline */}
-          <div className="border-l-2 border-[#CC0000]/75 pl-4 sm:pl-6 mb-6 sm:mb-7">
+          <div className="border-l-2 border-[#CC0000]/80 pl-4 sm:pl-6 mb-6 sm:mb-7">
             <h1
               data-testid="hero-headline"
               className="font-display uppercase flex flex-col items-start gap-y-1.5 sm:gap-y-2 select-none"
             >
-              <span className="block text-[clamp(1.65rem,4.2vw,2.85rem)] leading-[1.0] tracking-[0.04em] text-[#F5F3EF]">
+              <span className="block text-[clamp(1.65rem,4.2vw,2.85rem)] leading-[1.0] tracking-[0.04em] text-[#20211F] dark:text-[#F5F3EF]">
                 A NEW
               </span>
               <span className="block text-[clamp(2.15rem,5.8vw,4rem)] leading-[0.96] tracking-[0.02em] text-outline-hero">
                 STANDARD
               </span>
-              <span className="block text-[clamp(1.75rem,4.6vw,3.15rem)] leading-[1.0] tracking-[0.02em] text-[#F5F3EF]">
+              <span className="block text-[clamp(1.75rem,4.6vw,3.15rem)] leading-[1.0] tracking-[0.02em] text-[#20211F] dark:text-[#F5F3EF]">
                 IN EVERY <span className="text-[#CC0000]">STROKE.</span>
               </span>
             </h1>
           </div>
 
           {/* 3. Refined Supporting Copy */}
-          <p className="font-sans text-[15px] sm:text-base text-zinc-300/95 max-w-lg leading-[1.7] mb-8 sm:mb-9">
+          <p className="font-sans text-[15px] sm:text-base text-[#67645F] dark:text-zinc-300/95 max-w-lg leading-[1.7] mb-8 sm:mb-9">
             Interior, exterior, heritage and cabinetry finishes across Adelaide &mdash;
             delivered with patient preparation, trade-grade coatings and clean execution.
           </p>
@@ -80,14 +80,14 @@ export const Hero: React.FC<HeroProps> = ({
           <div className="flex flex-wrap items-center gap-4">
             <Link
               href={quoteHref}
-              className="inline-flex items-center gap-2.5 rounded-full bg-[#CC0000] hover:bg-white text-white hover:text-[#0A0A0A] px-7 py-3.5 font-mono text-xs uppercase tracking-[0.18em] transition-colors"
+              className="group inline-flex items-center gap-2.5 rounded-full bg-[#CC0000] hover:bg-[#20211F] dark:hover:bg-white text-white dark:hover:text-[#0A0A0A] px-7 py-3.5 font-mono text-xs uppercase tracking-[0.18em] transition-all duration-200 active:scale-[0.98]"
             >
               <span>Get a Free Quote</span>
-              <span aria-hidden="true">&#8599;</span>
+              <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">&#8599;</span>
             </Link>
             <Link
               href="/services"
-              className="inline-flex items-center gap-2 rounded-full border border-white/25 hover:border-white text-white px-7 py-3.5 font-mono text-xs uppercase tracking-[0.18em] transition-colors"
+              className="inline-flex items-center gap-2 rounded-full border border-black/20 dark:border-white/25 hover:border-[#20211F] dark:hover:border-white text-[#20211F] dark:text-white px-7 py-3.5 font-mono text-xs uppercase tracking-[0.18em] transition-all duration-200 active:scale-[0.98]"
             >
               <span>Our Services</span>
             </Link>
@@ -97,14 +97,14 @@ export const Hero: React.FC<HeroProps> = ({
 
       {/* Bottom Trust & Scroll Strip */}
       <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-5 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-zinc-400">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-black/10 dark:border-white/15 pt-5 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-[#67645F] dark:text-zinc-400">
           <div className="flex flex-wrap items-center gap-5 sm:gap-8">
             <span>SA Owned &amp; Operated</span>
             <span className="hidden sm:inline">Adelaide Metro &amp; Hills</span>
           </div>
           <a
             href="#services"
-            className="inline-flex items-center gap-2 text-zinc-300 hover:text-white transition-colors"
+            className="inline-flex items-center gap-2 text-[#20211F] dark:text-zinc-300 hover:text-[#CC0000] dark:hover:text-white transition-colors"
           >
             <span>Scroll</span>
             <span aria-hidden="true">&darr;</span>

@@ -136,15 +136,15 @@ export function CinematicIntro({ onEnter }: CinematicIntroProps) {
       aria-modal="true"
       aria-label="Strovyn Painting Co. introduction"
       data-testid="cinematic-intro"
-      className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#0A0A0A] text-white px-6 sm:px-10 select-none overflow-hidden"
+      className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#F5F3EF] dark:bg-[#0A0A0A] text-[#20211F] dark:text-white px-6 sm:px-10 select-none overflow-hidden"
     >
       {/* Subtle architectural grid */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.06]"
+        className="pointer-events-none absolute inset-0 opacity-[0.07] dark:opacity-[0.06]"
         style={{
           backgroundImage:
-            'linear-gradient(to right, rgba(255,255,255,0.45) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.45) 1px, transparent 1px)',
+            'linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)',
           backgroundSize: '72px 72px',
         }}
       />
@@ -152,7 +152,7 @@ export function CinematicIntro({ onEnter }: CinematicIntroProps) {
       {/* Restrained crimson radial depth */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(204,0,0,0.14)_0%,rgba(10,10,10,0)_60%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(204,0,0,0.08)_0%,rgba(245,243,239,0)_60%)] dark:bg-[radial-gradient(circle_at_center,rgba(204,0,0,0.14)_0%,rgba(10,10,10,0)_60%)]"
       />
 
       <div
@@ -166,7 +166,7 @@ export function CinematicIntro({ onEnter }: CinematicIntroProps) {
         />
 
         <div ref={wordmarkRef} className="w-full flex justify-center">
-          <span className="font-display uppercase text-[clamp(3.75rem,15.5vw,9.75rem)] leading-[0.88] tracking-[0.03em] text-white">
+          <span className="font-display uppercase text-[clamp(3.75rem,15.5vw,9.75rem)] leading-[0.88] tracking-[0.03em] text-[#20211F] dark:text-white">
             STROVYN
           </span>
         </div>
@@ -179,7 +179,7 @@ export function CinematicIntro({ onEnter }: CinematicIntroProps) {
 
         <p
           ref={subtitleRef}
-          className="font-mono text-[10px] sm:text-xs uppercase tracking-[0.32em] text-zinc-300"
+          className="font-mono text-[10px] sm:text-xs uppercase tracking-[0.32em] text-[#67645F] dark:text-zinc-300"
         >
           PAINTING CO. &middot; ADELAIDE
         </p>

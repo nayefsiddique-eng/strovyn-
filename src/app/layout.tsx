@@ -4,7 +4,10 @@ import { plusJakartaSans, anton, spaceMono } from '@/styles/fonts';
 import { Header, Footer } from '@/components/layout';
 import { PublicConversionWidgets } from '@/components/floating/PublicConversionWidgets';
 import { IntroWrapper } from '@/components/intro';
+import { ThemeProvider } from '@/components/theme/ThemeProvider';
 import './globals.css';
+
+const THEME_INIT_SCRIPT = `(function(){try{var k='strovyn-theme';var s=localStorage.getItem(k);var t=(s==='light'||s==='dark')?s:(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');var r=document.documentElement;r.classList.toggle('dark',t==='dark');r.dataset.theme=t;r.style.colorScheme=t;}catch(e){document.documentElement.classList.add('dark');}})();`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -46,9 +49,11 @@ export default function RootLayout({
   return (
     <html
       lang="en-AU"
-      className={`${plusJakartaSans.variable} ${anton.variable} ${spaceMono.variable} dark h-full`}
+      suppressHydrationWarning
+      className={`${plusJakartaSans.variable} ${anton.variable} ${spaceMono.variable} h-full`}
     >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -76,13 +81,15 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-full bg-[#0A0A0A] text-[#F5F3EF] font-sans antialiased flex flex-col">
-        <Header />
-        <div className="flex-1">
-          <IntroWrapper>{children}</IntroWrapper>
-        </div>
-        <Footer />
-        <PublicConversionWidgets />
+      <body className="min-h-full bg-[var(--background)] text-[var(--foreground)] font-sans antialiased flex flex-col transition-colors duration-200">
+        <ThemeProvider>
+          <Header />
+          <div className="flex-1">
+            <IntroWrapper>{children}</IntroWrapper>
+          </div>
+          <Footer />
+          <PublicConversionWidgets />
+        </ThemeProvider>
       </body>
     </html>
   );
