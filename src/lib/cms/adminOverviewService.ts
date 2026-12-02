@@ -14,6 +14,15 @@ export interface OperationalPendingAction {
   priority: 'high' | 'normal';
 }
 
+export interface RecentActivityItem {
+  id: string;
+  kind: 'editorial' | 'submission';
+  summary: string;
+  meta: string;
+  href: string;
+  createdAt: string;
+}
+
 export interface AdminOverviewSnapshot {
   articles: {
     draft: number;
@@ -43,6 +52,7 @@ export interface AdminOverviewSnapshot {
     totalFeedback: number;
   } | null;
   pendingActions: OperationalPendingAction[];
+  recentActivity: RecentActivityItem[];
   generatedAt: string;
 }
 
@@ -213,6 +223,59 @@ export async function getAdminOverviewSnapshot(
     });
   }
 
+  const recentActivity: RecentActivityItem[] = [];
+  try {
+    const { data: auditRows } = await client
+      .from('article_audit_log')
+      .select('id, article_id, action, actor_email, from_status, to_status, created_at')
+      .order('created_at', { ascending: false })
+      .limit(4);
+
+    for (const row of auditRows ?? []) {
+      const transition =
+        row.from_status && row.to_status
+          ? `${row.from_status} → ${row.to_status}`
+          : String(row.action || 'updated').replace(/_/g, ' ');
+      recentActivity.push({
+        id: `audit-${row.id}`,
+        kind: 'editorial',
+        summary: `Article ${transition}`,
+        meta: row.actor_email || 'Editorial workflow',
+        href: row.article_id ? `/admin/insights/articles/${row.article_id}` : '/admin/insights',
+        createdAt: row.created_at,
+      });
+    }
+  } catch {
+    // Non-fatal: overview remains resilient if audit log is unavailable
+  }
+
+  if (canViewOperations) {
+    try {
+      const { data: quoteRows } = await client
+        .from('quote_requests')
+        .select('id, service_required, project_location, status, created_at')
+        .order('created_at', { ascending: false })
+        .limit(3);
+
+      for (const q of quoteRows ?? []) {
+        recentActivity.push({
+          id: `quote-${q.id}`,
+          kind: 'submission',
+          summary: `Quote request: ${q.service_required || 'Painting enquiry'}`,
+          meta: `${q.project_location || 'Adelaide'} · ${q.status || 'pending'}`,
+          href: '/admin/quotes',
+          createdAt: q.created_at,
+        });
+      }
+    } catch {
+      // Non-fatal
+    }
+  }
+
+  recentActivity.sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+  );
+
   return {
     articles: {
       draft: draftCount,
@@ -231,6 +294,7 @@ export async function getAdminOverviewSnapshot(
     governance,
     submissions,
     pendingActions,
+    recentActivity: recentActivity.slice(0, 6),
     generatedAt: new Date().toISOString(),
   };
 }

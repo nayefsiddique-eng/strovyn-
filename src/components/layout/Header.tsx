@@ -16,11 +16,10 @@ export interface NavItem {
 export const navItems: NavItem[] = [
   { label: "Home", href: "/" },
   { label: "Services", href: "/services" },
-  { label: "Projects", href: "/projects" },
+  { label: "Our Work", href: "/projects" },
   { label: "About", href: "/about" },
   { label: "Insights", href: "/insights" },
-  { label: "Careers", href: "/careers" },
-  { label: "Visualiser", href: "/visualiser" },
+  { label: "Contact", href: "/contact" },
 ];
 
 export interface HeaderProps {
@@ -32,7 +31,15 @@ export const Header: React.FC<HeaderProps> = ({ forceSolid = false, className })
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
+
+  const closeMobileMenu = (restoreFocus = true) => {
+    setMobileMenuOpen(false);
+    if (restoreFocus) {
+      requestAnimationFrame(() => menuTriggerRef.current?.focus());
+    }
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -54,11 +61,11 @@ export const Header: React.FC<HeaderProps> = ({ forceSolid = false, className })
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
+    requestAnimationFrame(() => closeButtonRef.current?.focus());
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
-        setMobileMenuOpen(false);
-        requestAnimationFrame(() => menuTriggerRef.current?.focus());
+        closeMobileMenu(true);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -137,7 +144,7 @@ export const Header: React.FC<HeaderProps> = ({ forceSolid = false, className })
                 href="/#quote"
                 className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full bg-[#CC0000] hover:bg-[#20211F] dark:hover:bg-white text-white dark:hover:text-[#0A0A0A] px-3 sm:px-5 py-2 sm:py-2.5 font-mono text-[9px] sm:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.18em] whitespace-nowrap transition-all duration-200 active:scale-[0.98]"
               >
-                <span>Free Quote</span>
+                <span>Get a Quote</span>
                 <span aria-hidden="true">&#8599;</span>
               </Link>
             </div>
@@ -163,10 +170,11 @@ export const Header: React.FC<HeaderProps> = ({ forceSolid = false, className })
               <div className="flex items-center gap-2.5">
                 <ThemeToggle />
                 <button
+                  ref={closeButtonRef}
                   type="button"
-                  onClick={() => setMobileMenuOpen(false)}
+                  onClick={() => closeMobileMenu(true)}
                   aria-label="Close navigation menu"
-                  className="w-10 h-10 flex items-center justify-center border border-black/15 dark:border-white/20 text-[#20211F] dark:text-white hover:border-[#CC0000] text-lg cursor-pointer"
+                  className="w-10 h-10 flex items-center justify-center border border-black/15 dark:border-white/20 text-[#20211F] dark:text-white hover:border-[#CC0000] text-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CC0000]"
                 >
                   &#10005;
                 </button>
@@ -198,18 +206,11 @@ export const Header: React.FC<HeaderProps> = ({ forceSolid = false, className })
 
             <div className="space-y-4 border-t border-black/10 dark:border-white/10 pt-5">
               <Link
-                href="/admin"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block w-full text-center border border-black/20 dark:border-white/20 py-3 font-mono text-xs uppercase tracking-[0.2em] text-[#67645F] dark:text-zinc-300 hover:border-[#20211F] dark:hover:border-white hover:text-[#20211F] dark:hover:text-white transition-colors"
+                href="/#quote"
+                onClick={() => closeMobileMenu(false)}
+                className="block w-full text-center rounded-full bg-[#CC0000] hover:bg-[#20211F] dark:hover:bg-white text-white dark:hover:text-[#0A0A0A] py-3.5 font-mono text-xs uppercase tracking-[0.2em] transition-colors"
               >
-                Staff Sign In
-              </Link>
-              <Link
-                href="/contact"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block w-full text-center rounded-full bg-[#CC0000] py-3.5 font-mono text-xs uppercase tracking-[0.2em] text-white"
-              >
-                Get a Free Quote &rarr;
+                Get a Quote &rarr;
               </Link>
               <p className="text-center font-mono text-[10px] uppercase tracking-[0.24em] text-[#67645F] dark:text-zinc-500">
                 Adelaide, South Australia
