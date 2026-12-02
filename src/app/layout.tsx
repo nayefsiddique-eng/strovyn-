@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import { plusJakartaSans, anton, spaceMono } from '@/styles/fonts';
 import { Header, Footer } from '@/components/layout';
 import { PublicConversionWidgets } from '@/components/floating/PublicConversionWidgets';
@@ -52,8 +53,10 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${plusJakartaSans.variable} ${anton.variable} ${spaceMono.variable} h-full`}
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      <body className="min-h-full bg-[var(--background)] text-[var(--foreground)] font-sans antialiased flex flex-col transition-colors duration-200">
+        <Script id="strovyn-theme-init" strategy="beforeInteractive">
+          {THEME_INIT_SCRIPT}
+        </Script>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -80,8 +83,6 @@ export default function RootLayout({
             }),
           }}
         />
-      </head>
-      <body className="min-h-full bg-[var(--background)] text-[var(--foreground)] font-sans antialiased flex flex-col transition-colors duration-200">
         <ThemeProvider>
           <Header />
           <div className="flex-1">
