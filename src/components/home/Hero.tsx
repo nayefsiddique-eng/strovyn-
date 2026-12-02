@@ -52,10 +52,10 @@ export const Hero: React.FC<HeroProps> = ({
             <StrovynWordmark variant="hero" showSublabel />
           </div>
 
-          {/* Restrained Painting Headline (does not compete with oversized STROVYN mark) */}
+          {/* Restrained Architectural Painting Headline (Anton condensed, subordinate to STROVYN mark) */}
           <h1
             data-testid="hero-headline"
-            className="font-sans font-semibold text-2xl sm:text-3xl md:text-[2.25rem] leading-[1.2] tracking-[-0.015em] text-white max-w-2xl mb-4 sm:mb-5"
+            className="font-display uppercase text-[clamp(1.65rem,4.4vw,2.75rem)] leading-[1.08] tracking-[0.015em] text-white max-w-2xl mb-5 sm:mb-6"
           >
             A New Standard in Architectural, Residential &amp; Commercial Painting.
           </h1>
