@@ -2,10 +2,10 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { StrovynWordmark } from "@/components/brand/StrovynWordmark";
 
 export interface NavItem {
   label: string;
@@ -13,13 +13,13 @@ export interface NavItem {
 }
 
 export const navItems: NavItem[] = [
+  { label: "Home", href: "/" },
   { label: "Services", href: "/services" },
   { label: "Projects", href: "/projects" },
   { label: "About", href: "/about" },
-  { label: "Areas", href: "/#areas" },
   { label: "Insights", href: "/insights" },
   { label: "Careers", href: "/careers" },
-  { label: "Contact", href: "/contact" },
+  { label: "Visualiser", href: "/visualiser" },
 ];
 
 export interface HeaderProps {
@@ -27,10 +27,18 @@ export interface HeaderProps {
   className?: string;
 }
 
-export const Header: React.FC<HeaderProps> = ({ className }) => {
+export const Header: React.FC<HeaderProps> = ({ forceSolid = false, className }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     document.body.style.overflow = mobileMenuOpen ? "hidden" : "";
@@ -60,7 +68,10 @@ export const Header: React.FC<HeaderProps> = ({ className }) => {
     <>
       <header
         className={cn(
-          "fixed top-0 left-0 right-0 z-50 w-full border-b border-white/10 bg-[#0A0A0A]/80 backdrop-blur-md",
+          "fixed top-0 left-0 right-0 z-50 w-full border-b transition-colors duration-300",
+          scrolled || forceSolid || pathname !== "/"
+            ? "border-white/12 bg-[#0A0A0A]/95 backdrop-blur-md"
+            : "border-white/10 bg-[#0A0A0A]/45 backdrop-blur-sm",
           className
         )}
       >
@@ -86,34 +97,25 @@ export const Header: React.FC<HeaderProps> = ({ className }) => {
                 className="group inline-flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CC0000]"
                 aria-label="Strovyn Painting Co. - Return to homepage"
               >
-                <span className="relative block h-9 sm:h-10 aspect-[2.05/1] bg-[#CC0000] overflow-hidden border border-white/15 transition-transform duration-200 group-hover:scale-[1.03]">
-                  <Image
-                    src="/images/strovyn-logo.png"
-                    alt="STROVYN"
-                    fill
-                    priority
-                    sizes="100px"
-                    className="object-cover object-center scale-[1.06]"
-                  />
-                </span>
+                <StrovynWordmark variant="header" showSublabel />
               </Link>
             </div>
 
             <nav
               aria-label="Primary navigation"
-              className="hidden lg:flex items-center gap-7"
+              className="hidden lg:flex items-center gap-6"
             >
               {navItems.map((item) => {
                 const isActive =
-                  item.href !== "/#areas" &&
-                  (pathname === item.href ||
-                    (item.href !== "/" && pathname?.startsWith(item.href)));
+                  item.href === "/"
+                    ? pathname === "/"
+                    : pathname === item.href || pathname?.startsWith(item.href + "/");
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
                     className={cn(
-                      "font-mono text-[11px] uppercase tracking-[0.2em] transition-colors",
+                      "font-mono text-[11px] uppercase tracking-[0.2em] transition-colors whitespace-nowrap",
                       isActive
                         ? "text-[#F43125]"
                         : "text-zinc-300 hover:text-white"

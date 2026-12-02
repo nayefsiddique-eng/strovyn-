@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
 import { Select } from '@/components/ui/Select';
+import { PageHero } from '@/components/layout/PageHero';
 import {
   DESIGN_PREVIEW_FORM_NOTICE,
   IS_CLIENT_DESIGN_PREVIEW,
@@ -181,18 +182,12 @@ function ContactFormContent() {
 
   return (
     <main className="w-full min-h-screen bg-ivory text-charcoal">
-      {/* Header */}
-      <section className="relative pt-36 pb-16 md:pt-44 md:pb-24 border-b border-warm-grey/30 px-6 sm:px-8 lg:px-12 max-w-7xl mx-auto">
-        <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#A70401] dark:text-[#F43125] block mb-4">
-          Specification &amp; Consultation
-        </span>
-        <h1 className="type-page-title text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-charcoal max-w-4xl mb-8">
-          Request a Quotation &amp; Site Assessment
-        </h1>
-        <p className="font-sans text-lg sm:text-xl text-charcoal/80 max-w-2xl leading-relaxed">
-          Initiate a dialogue regarding your architectural plans, color schedule, or surface restoration requirements.
-        </p>
-      </section>
+      <PageHero
+        eyebrow="Specification & Consultation"
+        title="Request a Quotation & Site Assessment"
+        description="Initiate a dialogue regarding your architectural plans, colour schedule, or surface restoration requirements."
+        breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Contact' }]}
+      />
 
       {/* Main Grid: Info + Form */}
       <section className="py-20 px-6 sm:px-8 lg:px-12 max-w-7xl mx-auto">

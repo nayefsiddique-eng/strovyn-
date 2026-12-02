@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
-import Image from 'next/image';
 import {
   ensureGsapRegistered,
   gsap,
@@ -16,18 +15,16 @@ const useIsomorphicLayoutEffect =
   typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 /**
- * Original Marvel-inspired cinematic studio reveal for STROVYN Painting Co.
- * Duration ~1.75s, skips immediately on Escape, Skip button, or prefers-reduced-motion.
+ * Oversized typographic STROVYN studio reveal (~2.0s total).
+ * Plays on full homepage load/refresh, dismissible via Escape,
+ * bypassed automatically for prefers-reduced-motion.
  */
 export function CinematicIntro({ onEnter }: CinematicIntroProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const frameRef = useRef<HTMLDivElement>(null);
-  const streakTopRef = useRef<HTMLDivElement>(null);
-  const streakBottomRef = useRef<HTMLDivElement>(null);
-  const plateRef = useRef<HTMLDivElement>(null);
-  const sheenRef = useRef<HTMLDivElement>(null);
+  const cameraRef = useRef<HTMLDivElement>(null);
+  const streakRef = useRef<HTMLDivElement>(null);
+  const wordmarkRef = useRef<HTMLDivElement>(null);
   const ruleRef = useRef<HTMLDivElement>(null);
-  const titleRef = useRef<HTMLParagraphElement>(null);
   const subtitleRef = useRef<HTMLParagraphElement>(null);
   const isExitingRef = useRef(false);
   const onEnterRef = useRef(onEnter);
@@ -48,8 +45,7 @@ export function CinematicIntro({ onEnter }: CinematicIntroProps) {
 
     gsap.to(container, {
       opacity: 0,
-      scale: 1.02,
-      duration: 0.42,
+      duration: 0.45,
       ease: 'power3.inOut',
       onComplete: () => onEnterRef.current(),
     });
@@ -83,60 +79,49 @@ export function CinematicIntro({ onEnter }: CinematicIntroProps) {
         onComplete: () => dismiss(false),
       });
 
-      // 1. Opening architectural light streaks
+      // 1. Fine crimson light streak crosses the black architectural canvas
       tl.fromTo(
-        [streakTopRef.current, streakBottomRef.current],
+        streakRef.current,
         { scaleX: 0, opacity: 0 },
-        {
-          scaleX: 1,
-          opacity: 1,
-          duration: 0.45,
-          stagger: 0.08,
-          ease: 'power3.out',
-        }
+        { scaleX: 1, opacity: 1, duration: 0.45, ease: 'power3.out' }
       )
-        // 2. Masked crimson STROVYN logo plate reveal
+        // 2. Oversized STROVYN wordmark masked reveal
         .fromTo(
-          plateRef.current,
-          {
-            clipPath: 'inset(0% 50% 0% 50%)',
-            scale: 1.08,
-            opacity: 0.4,
-          },
+          wordmarkRef.current,
+          { clipPath: 'inset(0% 50% 0% 50%)', opacity: 0.3 },
           {
             clipPath: 'inset(0% 0% 0% 0%)',
-            scale: 1,
             opacity: 1,
-            duration: 0.52,
+            duration: 0.55,
             ease: 'power4.out',
           },
           '-=0.22'
         )
-        // 3. Crisp crimson-white light sweep across the logo plate
+        // 3. Subtle cinematic camera push-in (wordmark stays fully within viewport)
         .fromTo(
-          sheenRef.current,
-          { xPercent: -130, opacity: 0.9 },
-          { xPercent: 230, opacity: 0, duration: 0.55, ease: 'power2.inOut' },
-          '-=0.25'
+          cameraRef.current,
+          { scale: 0.94 },
+          { scale: 1.02, duration: 1.15, ease: 'power2.out' },
+          '-=0.55'
         )
-        // 4. Rule + brand moment lockup
+        // 4. Crimson rule + subtle tagline settle
         .fromTo(
           ruleRef.current,
           { scaleX: 0 },
           { scaleX: 1, duration: 0.35, ease: 'power2.out' },
-          '-=0.35'
+          '-=0.65'
         )
         .fromTo(
-          [titleRef.current, subtitleRef.current],
-          { y: 10, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.35, stagger: 0.08, ease: 'power2.out' },
-          '-=0.28'
+          subtitleRef.current,
+          { y: 8, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.35, ease: 'power2.out' },
+          '-=0.55'
         )
-        // 5. Brief hold before clean resolve into hero
-        .to({}, { duration: 0.32 });
+        // 5. Hold briefly so logo sharpens & settles (~2.0s total with exit fade)
+        .to({}, { duration: 0.3 });
     }, container);
 
-    const safetyTimer = window.setTimeout(() => dismiss(true), 2600);
+    const safetyTimer = window.setTimeout(() => dismiss(true), 2800);
 
     return () => {
       window.clearTimeout(safetyTimer);
@@ -149,91 +134,55 @@ export function CinematicIntro({ onEnter }: CinematicIntroProps) {
       ref={containerRef}
       role="dialog"
       aria-modal="true"
-      aria-label="Strovyn Painting Co. brand introduction"
+      aria-label="Strovyn Painting Co. introduction"
       data-testid="cinematic-intro"
-      className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#0A0A0A] text-white px-6 select-none overflow-hidden"
+      className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#0A0A0A] text-white px-6 sm:px-10 select-none overflow-hidden"
     >
-      {/* Subtle architectural grid lines */}
+      {/* Subtle architectural grid */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.07]"
+        className="pointer-events-none absolute inset-0 opacity-[0.06]"
         style={{
           backgroundImage:
-            'linear-gradient(to right, rgba(255,255,255,0.4) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.4) 1px, transparent 1px)',
+            'linear-gradient(to right, rgba(255,255,255,0.45) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.45) 1px, transparent 1px)',
           backgroundSize: '72px 72px',
         }}
       />
 
-      {/* Crimson radial atmospheric glow */}
+      {/* Restrained crimson radial depth */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(204,0,0,0.18)_0%,rgba(10,10,10,0)_60%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(204,0,0,0.14)_0%,rgba(10,10,10,0)_60%)]"
       />
 
-      <button
-        type="button"
-        data-testid="skip-intro-btn"
-        aria-label="Skip brand introduction"
-        onClick={() => dismiss(true)}
-        className="absolute top-5 right-5 sm:top-7 sm:right-7 z-20 font-mono text-[11px] uppercase tracking-[0.22em] text-zinc-300 hover:text-white border border-white/20 hover:border-[#CC0000] bg-[#0A0A0A]/80 px-4 py-2 transition-colors cursor-pointer"
+      <div
+        ref={cameraRef}
+        className="relative z-10 flex flex-col items-center text-center max-w-4xl w-full origin-center px-4"
       >
-        Skip Intro
-      </button>
-
-      <div ref={frameRef} className="relative z-10 flex flex-col items-center text-center max-w-xl w-full">
-        {/* Top architectural light streak */}
         <div
-          ref={streakTopRef}
+          ref={streakRef}
           aria-hidden="true"
-          className="w-48 sm:w-72 h-[1px] bg-gradient-to-r from-transparent via-[#CC0000] to-transparent origin-center mb-6"
+          className="w-full max-w-md h-[1px] bg-gradient-to-r from-transparent via-[#CC0000] to-transparent origin-center mb-6 sm:mb-8"
         />
 
-        {/* STROVYN Crimson Plate Reveal */}
-        <div
-          ref={plateRef}
-          className="relative w-56 sm:w-72 aspect-[2.05/1] bg-[#CC0000] border border-white/20 shadow-[0_0_50px_rgba(204,0,0,0.35)] overflow-hidden mb-6"
-        >
-          <Image
-            src="/images/strovyn-logo.png"
-            alt="STROVYN"
-            fill
-            priority
-            sizes="288px"
-            className="object-cover object-center scale-[1.06]"
-          />
-          <div
-            ref={sheenRef}
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/45 to-transparent -skew-x-12"
-          />
+        <div ref={wordmarkRef} className="w-full flex justify-center">
+          <span className="font-display uppercase text-[clamp(3.75rem,15.5vw,9.75rem)] leading-[0.88] tracking-[0.03em] text-white">
+            STROVYN
+          </span>
         </div>
 
         <div
           ref={ruleRef}
           aria-hidden="true"
-          className="w-24 h-[2px] bg-[#CC0000] origin-center mb-4"
+          className="w-20 sm:w-28 h-[2px] bg-[#CC0000] origin-center mt-5 sm:mt-6 mb-4"
         />
-
-        <p
-          ref={titleRef}
-          className="font-mono text-xs sm:text-sm uppercase tracking-[0.32em] text-white mb-1.5"
-        >
-          STROVYN PAINTING CO.
-        </p>
 
         <p
           ref={subtitleRef}
-          className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.24em] text-zinc-400"
+          className="font-mono text-[10px] sm:text-xs uppercase tracking-[0.32em] text-zinc-300"
         >
-          Adelaide &middot; South Australia
+          PAINTING CO. &middot; ADELAIDE
         </p>
-
-        {/* Bottom architectural light streak */}
-        <div
-          ref={streakBottomRef}
-          aria-hidden="true"
-          className="w-48 sm:w-72 h-[1px] bg-gradient-to-r from-transparent via-white/45 to-transparent origin-center mt-6"
-        />
       </div>
     </div>
   );

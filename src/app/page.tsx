@@ -5,6 +5,7 @@ import {
   ServicesGrid,
   CraftManifesto,
   SelectedWorkShowcase,
+  ConfidenceInEveryCoat,
   FinishExplorer,
   VisualiserBanner,
   ServiceAreasBand,
@@ -67,6 +68,9 @@ export default function HomePage() {
       <Suspense fallback={<SelectedWorkShowcase />}>
         <HomeProjectsSection />
       </Suspense>
+
+      {/* 4B. TRUST & STANDARDS */}
+      <ConfidenceInEveryCoat />
 
       {/* 5. INTERACTIVE FINISH EXPLORER */}
       <FinishExplorer />

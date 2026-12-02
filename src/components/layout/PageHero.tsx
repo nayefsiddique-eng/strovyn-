@@ -1,0 +1,103 @@
+import React from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+
+export interface PageHeroBreadcrumb {
+  label: string;
+  href?: string;
+}
+
+export interface PageHeroProps {
+  eyebrow: string;
+  title: React.ReactNode;
+  description: string;
+  breadcrumbs?: PageHeroBreadcrumb[];
+  backgroundImage?: string;
+  backgroundAlt?: string;
+  actions?: React.ReactNode;
+  className?: string;
+}
+
+export const PageHero: React.FC<PageHeroProps> = ({
+  eyebrow,
+  title,
+  description,
+  breadcrumbs,
+  backgroundImage,
+  backgroundAlt = '',
+  actions,
+  className = '',
+}) => {
+  return (
+    <section
+      className={`relative w-full bg-[#0A0A0A] text-white pt-28 sm:pt-32 pb-12 sm:pb-16 border-b border-white/10 overflow-hidden ${className}`}
+    >
+      {/* Subtle Architectural Grid */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.04]"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, rgba(255,255,255,0.45) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.45) 1px, transparent 1px)',
+          backgroundSize: '72px 72px',
+        }}
+      />
+
+      {backgroundImage && (
+        <div className="absolute inset-0 pointer-events-none select-none">
+          <Image
+            src={backgroundImage}
+            alt={backgroundAlt}
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center opacity-20"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0A0A0A] via-[#0A0A0A]/90 to-[#0A0A0A]/75" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-transparent to-[#0A0A0A]/60" />
+        </div>
+      )}
+
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {breadcrumbs && breadcrumbs.length > 0 && (
+          <nav
+            aria-label="Breadcrumb"
+            className="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-400 mb-5"
+          >
+            {breadcrumbs.map((crumb, idx) => (
+              <React.Fragment key={crumb.label + idx}>
+                {idx > 0 && <span aria-hidden="true">/</span>}
+                {crumb.href ? (
+                  <Link href={crumb.href} className="hover:text-white transition-colors">
+                    {crumb.label}
+                  </Link>
+                ) : (
+                  <span className="text-zinc-200">{crumb.label}</span>
+                )}
+              </React.Fragment>
+            ))}
+          </nav>
+        )}
+
+        <div className="flex items-center gap-3 mb-4">
+          <span className="w-5 h-[2px] bg-[#CC0000]" aria-hidden="true" />
+          <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-zinc-400">
+            {eyebrow}
+          </span>
+        </div>
+
+        <h1 className="font-display uppercase text-4xl sm:text-5xl lg:text-6xl leading-[0.95] tracking-[-0.02em] text-white max-w-4xl mb-4">
+          {title}
+        </h1>
+
+        <p className="font-sans text-sm sm:text-base text-zinc-300 max-w-2xl leading-relaxed">
+          {description}
+        </p>
+
+        {actions && <div className="mt-6 flex flex-wrap items-center gap-3">{actions}</div>}
+      </div>
+    </section>
+  );
+};
+
+export default PageHero;

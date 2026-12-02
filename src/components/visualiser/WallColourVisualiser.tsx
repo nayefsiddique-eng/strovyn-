@@ -68,6 +68,7 @@ export const WallColourVisualiser: React.FC = () => {
   const [fillTolerance, setFillTolerance] = useState<number>(26);
   const [compareSplit, setCompareSplit] = useState<number>(50);
   const [holdingOriginal, setHoldingOriginal] = useState<boolean>(false);
+  const [showMaskOverlay, setShowMaskOverlay] = useState<boolean>(false);
 
   const [hasCustomPhoto, setHasCustomPhoto] = useState<boolean>(false);
   const [hasMaskEdits, setHasMaskEdits] = useState<boolean>(false);
@@ -124,7 +125,7 @@ export const WallColourVisualiser: React.FC = () => {
   };
 
   const redrawCanvases = useCallback(
-    (swatchHex: string, specBoost = 0) => {
+    (swatchHex: string, specBoost = 0, maskOverlay = false) => {
       const room = roomRef.current;
       const mask = maskRef.current;
       const origCanvas = originalCanvasRef.current;
@@ -158,7 +159,8 @@ export const WallColourVisualiser: React.FC = () => {
         height,
         swatchHex,
         tintedPixelsRef.current,
-        specBoost
+        specBoost,
+        maskOverlay
       );
 
       const tCtx = tintCanvas.getContext('2d');
@@ -297,12 +299,12 @@ export const WallColourVisualiser: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Re-render tinted layer whenever selected swatch or finish changes
+  // Re-render tinted layer whenever selected swatch, finish, or mask overlay changes
   useEffect(() => {
     if (roomRef.current && maskRef.current) {
-      redrawCanvases(selectedSwatch.hex, selectedFinish.specBoost);
+      redrawCanvases(selectedSwatch.hex, selectedFinish.specBoost, showMaskOverlay);
     }
-  }, [selectedSwatch, selectedFinish, redrawCanvases]);
+  }, [selectedSwatch, selectedFinish, showMaskOverlay, redrawCanvases]);
 
   const handleFileChosen = (file: File | undefined) => {
     if (!file) return;
@@ -788,6 +790,19 @@ export const WallColourVisualiser: React.FC = () => {
 
                 <button
                   type="button"
+                  aria-pressed={showMaskOverlay}
+                  onClick={() => setShowMaskOverlay((v) => !v)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 border text-[11px] font-mono uppercase tracking-wider cursor-pointer transition-colors ${
+                    showMaskOverlay
+                      ? 'bg-[#CC0000] text-white border-[#CC0000]'
+                      : 'border-warm-grey/60 dark:border-white/20 bg-ivory dark:bg-[#1A1B19] text-charcoal dark:text-[#F4F1EA]'
+                  }`}
+                >
+                  <span>{showMaskOverlay ? 'Hide Mask' : 'Show Mask'}</span>
+                </button>
+
+                <button
+                  type="button"
                   onPointerDown={() => setHoldingOriginal(true)}
                   onPointerUp={() => setHoldingOriginal(false)}
                   onPointerLeave={() => setHoldingOriginal(false)}
@@ -1094,7 +1109,7 @@ export const WallColourVisualiser: React.FC = () => {
 
           {/* Accuracy Disclaimer */}
           <p className="text-[11px] text-warm-grey-dark dark:text-[#B5B2AA] leading-relaxed italic pt-1">
-            * Illustrative Palette Only: Digital previews are approximate and depend on screen calibration, ambient room lighting, and substrate porosity. Actual paint products and drawdown samples are confirmed during your on-site Adelaide consultation.
+            Digital colour previews are illustrative. Final colour and sheen should be confirmed using physical samples under your property&apos;s lighting.
           </p>
         </div>
       </div>

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { SERVICES_DATA } from '@/data/servicesData';
 import { Button } from '@/components/ui/Button';
+import { PageHero } from '@/components/layout/PageHero';
 
 export const metadata: Metadata = {
   title: 'Painting Services Adelaide',
@@ -14,18 +15,12 @@ export const metadata: Metadata = {
 export default function ServicesPage() {
   return (
     <main className="w-full min-h-screen bg-ivory text-charcoal">
-      {/* Hero Header */}
-      <section className="relative pt-36 pb-20 md:pt-44 md:pb-28 border-b border-warm-grey/30 px-6 sm:px-8 lg:px-12 max-w-7xl mx-auto">
-        <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#A70401] dark:text-[#F43125] block mb-4">
-          Architectural Capabilities
-        </span>
-        <h1 className="type-page-title text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-charcoal max-w-4xl mb-8">
-          Adelaide Painting Services
-        </h1>
-        <p className="font-sans text-lg sm:text-xl text-charcoal/80 max-w-2xl leading-relaxed">
-          Interior house painting, exterior facade coatings, cabinetry and trim enamels, feature plasters, heritage home restoration, and commercial painting across greater Adelaide.
-        </p>
-      </section>
+      <PageHero
+        eyebrow="Architectural Capabilities"
+        title="Adelaide Painting Services"
+        description="Interior house painting, exterior facade coatings, cabinetry and trim enamels, feature plasters, heritage home restoration, and commercial painting across greater Adelaide."
+        breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Services' }]}
+      />
 
       {/* Services Grid */}
       <section className="py-20 md:py-28 px-6 sm:px-8 lg:px-12 max-w-7xl mx-auto">

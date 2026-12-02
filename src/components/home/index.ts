@@ -24,6 +24,9 @@ export { default as CraftManifesto } from './CraftManifesto';
 export * from './SelectedWorkShowcase';
 export { default as SelectedWorkShowcase } from './SelectedWorkShowcase';
 
+export * from './ConfidenceInEveryCoat';
+export { default as ConfidenceInEveryCoat } from './ConfidenceInEveryCoat';
+
 export * from './ServiceAreasBand';
 export { default as ServiceAreasBand } from './ServiceAreasBand';
 

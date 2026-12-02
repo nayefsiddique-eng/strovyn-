@@ -136,9 +136,10 @@ export function floodFillMask(
   let head = 0;
   let tail = 0;
 
-  // Threshold scaling: perceptual distance + edge guard
-  const maxColorDist = tolerance * 1.65;
-  const edgeStop = Math.min(240, 85 + tolerance * 2.1);
+  // Threshold scaling: perceptual distance + tighter Sobel edge & local step guard
+  const maxColorDist = tolerance * 1.45;
+  const edgeStop = Math.min(210, 56 + tolerance * 1.65);
+  const maxStepJump = 20 + tolerance * 0.55;
 
   queue[tail++] = seedIdx;
   visited[seedIdx] = 1;
@@ -150,6 +151,11 @@ export function floodFillMask(
       mask[idx] = 255;
       changed = true;
     }
+
+    const cp = idx * 4;
+    const cr = originalPixels[cp];
+    const cg = originalPixels[cp + 1];
+    const cb = originalPixels[cp + 2];
 
     const x = idx % width;
     const y = (idx - x) / width;
@@ -168,9 +174,18 @@ export function floodFillMask(
       if (sobelEdges[nIdx] > edgeStop) continue;
 
       const np = nIdx * 4;
-      const dr = originalPixels[np] - sr;
-      const dg = originalPixels[np + 1] - sg;
-      const db = originalPixels[np + 2] - sb;
+      const nr = originalPixels[np];
+      const ng = originalPixels[np + 1];
+      const nb = originalPixels[np + 2];
+
+      // Local neighbor step guard prevents bleeding across crisp trim/furniture borders
+      const stepDist =
+        Math.abs(nr - cr) * 0.3 + Math.abs(ng - cg) * 0.59 + Math.abs(nb - cb) * 0.11;
+      if (stepDist > maxStepJump) continue;
+
+      const dr = nr - sr;
+      const dg = ng - sg;
+      const db = nb - sb;
       const dist = Math.sqrt(0.3 * dr * dr + 0.59 * dg * dg + 0.11 * db * db);
 
       if (dist <= maxColorDist) {
@@ -284,7 +299,8 @@ export function renderTintedComposite(
   height: number,
   targetHex: string,
   outPixels: Uint8ClampedArray,
-  specBoost = 0
+  specBoost = 0,
+  showMaskOverlay = false
 ): void {
   const [th, ts, tl] = hexToHsl(targetHex);
 
@@ -348,18 +364,29 @@ export function renderTintedComposite(
 
       const shadingDelta = l0 - maskMeanLum;
       const sheenLift =
-        specBoost > 0 && shadingDelta > 0.04
-          ? Math.min(0.22, (shadingDelta - 0.04) * specBoost * 4.5)
+        specBoost > 0 && shadingDelta > 0.035
+          ? Math.min(0.22, (shadingDelta - 0.035) * specBoost * 4.5)
           : 0;
+      const shadowPreserve = shadingDelta < 0 ? shadingDelta * 0.76 : shadingDelta * 0.66;
       const lOut = Math.max(
-        0.03,
-        Math.min(0.97, tl + shadingDelta * 0.62 + sheenLift)
+        0.025,
+        Math.min(0.975, tl + shadowPreserve + sheenLift)
       );
       const [tr, tg, tb] = hslToRgb(th, ts, lOut);
 
-      outPixels[p] = Math.round(originalPixels[p] * (1 - alpha) + tr * alpha);
-      outPixels[p + 1] = Math.round(originalPixels[p + 1] * (1 - alpha) + tg * alpha);
-      outPixels[p + 2] = Math.round(originalPixels[p + 2] * (1 - alpha) + tb * alpha);
+      let outR = originalPixels[p] * (1 - alpha) + tr * alpha;
+      let outG = originalPixels[p + 1] * (1 - alpha) + tg * alpha;
+      let outB = originalPixels[p + 2] * (1 - alpha) + tb * alpha;
+
+      if (showMaskOverlay) {
+        outR = outR * 0.72 + 204 * 0.28;
+        outG = outG * 0.72;
+        outB = outB * 0.72;
+      }
+
+      outPixels[p] = Math.round(outR);
+      outPixels[p + 1] = Math.round(outG);
+      outPixels[p + 2] = Math.round(outB);
       outPixels[p + 3] = 255;
     }
   }

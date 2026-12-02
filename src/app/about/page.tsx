@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { Button } from '@/components/ui/Button';
+import { PageHero } from '@/components/layout/PageHero';
 
 export const metadata: Metadata = {
   title: 'About Strovyn Painting Co. | Adelaide Painters',
@@ -12,18 +13,12 @@ export default function AboutPage() {
 
   return (
     <main className="w-full min-h-screen bg-ivory text-charcoal">
-      {/* Editorial Hero Header */}
-      <section className="relative pt-36 pb-20 md:pt-44 md:pb-28 border-b border-warm-grey/30 px-6 sm:px-8 lg:px-12 max-w-7xl mx-auto">
-        <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#A70401] dark:text-[#F43125] block mb-4">
-          Philosophy &amp; Craftsmanship
-        </span>
-        <h1 className="type-page-title text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-charcoal max-w-4xl mb-8">
-          Patient preparation and crisp painting finishes across Adelaide.
-        </h1>
-        <p className="font-sans text-lg sm:text-xl text-charcoal/80 max-w-2xl leading-relaxed">
-          At Strovyn Painting Co., we treat every wall, ceiling, and timber frame with care — combining clean surface preparation, reliable scheduling, and durable paints suited to South Australian homes.
-        </p>
-      </section>
+      <PageHero
+        eyebrow="Philosophy & Craftsmanship"
+        title="Patient preparation and crisp painting finishes across Adelaide."
+        description="At Strovyn Painting Co., we treat every wall, ceiling, and timber frame with care — combining clean surface preparation, reliable scheduling, and durable paints suited to South Australian homes."
+        breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'About' }]}
+      />
 
       {/* Split Editorial Story */}
       <section className="py-20 md:py-28 px-6 sm:px-8 lg:px-12 max-w-7xl mx-auto border-b border-warm-grey/30">
