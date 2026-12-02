@@ -19,7 +19,7 @@ export const Hero: React.FC<HeroProps> = ({
       aria-label="Strovyn Painting Co. Hero"
       className={`relative w-full min-h-[92vh] sm:min-h-screen bg-[#0A0A0A] text-white flex flex-col justify-between pt-24 sm:pt-28 pb-8 sm:pb-10 border-b border-white/10 overflow-hidden ${className}`}
     >
-      {/* Subtle Light Architectural Grid */}
+      {/* Delicate Architectural Grid */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-[0.055]"
@@ -30,7 +30,7 @@ export const Hero: React.FC<HeroProps> = ({
         }}
       />
 
-      {/* Atmospheric Painting Background Visual (Right-weighted) */}
+      {/* Atmospheric Painting Background Visual (Balanced right-third focal point) */}
       <div className="absolute inset-0 pointer-events-none select-none">
         <Image
           src="/images/painting/hero-painting-craft.jpg"
@@ -38,37 +38,45 @@ export const Hero: React.FC<HeroProps> = ({
           fill
           priority
           sizes="100vw"
-          className="object-cover object-right opacity-40 sm:opacity-50 lg:opacity-60"
+          className="object-cover object-[72%_center] opacity-45 sm:opacity-55 lg:opacity-65"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0A0A0A] via-[#0A0A0A]/85 to-[#0A0A0A]/35" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0A0A0A] via-[#0A0A0A]/82 to-[#0A0A0A]/30" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-transparent to-[#0A0A0A]/65" />
       </div>
 
-      {/* Main Art-Directed Centrepiece */}
+      {/* Main Art-Directed Composition: Brand -> Headline -> Description -> Action */}
       <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 my-auto py-10 sm:py-14">
-        <div className="max-w-3xl">
-          {/* Oversized STROVYN Brand Centrepiece + Crimson Rule + Tagline */}
-          <div data-testid="hero-brand-moment" className="mb-7 sm:mb-9">
+        <div className="max-w-3xl motion-safe:animate-[fadeIn_0.75s_cubic-bezier(0.25,1,0.5,1)_both]">
+          {/* 1. Brand Moment (~18% refined STROVYN wordmark + crimson rule + subtitle) */}
+          <div data-testid="hero-brand-moment" className="mb-8 sm:mb-10">
             <StrovynWordmark variant="hero" showSublabel />
           </div>
 
-          {/* 3-Line Architectural Editorial Headline (Anton condensed, subordinate to STROVYN mark) */}
-          <h1
-            data-testid="hero-headline"
-            className="font-display uppercase text-[clamp(2rem,6.2vw,4.25rem)] leading-[0.96] tracking-[-0.015em] flex flex-col gap-y-1.5 sm:gap-y-2 text-white max-w-3xl mb-5 sm:mb-6 select-none"
-          >
-            <span className="block leading-[0.96] text-white">A NEW</span>
-            <span className="block leading-[0.96] text-outline-hero">STANDARD</span>
-            <span className="block leading-[0.96] text-white">
-              IN EVERY <span className="text-[#CC0000]">STROKE.</span>
-            </span>
-          </h1>
+          {/* 2. Art-Directed 3-Line Editorial Headline */}
+          <div className="border-l-2 border-[#CC0000]/75 pl-4 sm:pl-6 mb-6 sm:mb-7">
+            <h1
+              data-testid="hero-headline"
+              className="font-display uppercase flex flex-col items-start gap-y-1.5 sm:gap-y-2 select-none"
+            >
+              <span className="block text-[clamp(1.65rem,4.2vw,2.85rem)] leading-[1.0] tracking-[0.04em] text-[#F5F3EF]">
+                A NEW
+              </span>
+              <span className="block text-[clamp(2.15rem,5.8vw,4rem)] leading-[0.96] tracking-[0.02em] text-outline-hero">
+                STANDARD
+              </span>
+              <span className="block text-[clamp(1.75rem,4.6vw,3.15rem)] leading-[1.0] tracking-[0.02em] text-[#F5F3EF]">
+                IN EVERY <span className="text-[#CC0000]">STROKE.</span>
+              </span>
+            </h1>
+          </div>
 
-          <p className="font-sans text-sm sm:text-base text-zinc-300 max-w-xl leading-relaxed mb-8 sm:mb-9">
+          {/* 3. Refined Supporting Copy */}
+          <p className="font-sans text-[15px] sm:text-base text-zinc-300/95 max-w-lg leading-[1.7] mb-8 sm:mb-9">
             Interior, exterior, heritage and cabinetry finishes across Adelaide &mdash;
-            delivered with disciplined surface preparation, premium coatings and lasting precision.
+            delivered with patient preparation, trade-grade coatings and clean execution.
           </p>
 
+          {/* 4. Primary & Secondary Actions */}
           <div className="flex flex-wrap items-center gap-4">
             <Link
               href={quoteHref}

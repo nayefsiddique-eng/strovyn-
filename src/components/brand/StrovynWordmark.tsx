@@ -15,13 +15,13 @@ export const StrovynWordmark: React.FC<StrovynWordmarkProps> = ({
   if (variant === 'hero') {
     return (
       <div className={cn('inline-flex flex-col items-start select-none', className)}>
-        <span className="font-display uppercase text-[clamp(4rem,15vw,9.5rem)] leading-[0.88] tracking-[0.02em] text-white">
+        <span className="font-display uppercase text-[clamp(3.25rem,11.5vw,7.75rem)] leading-[0.9] tracking-[0.03em] text-white">
           STROVYN
         </span>
-        <div className="mt-4 sm:mt-5 flex items-center gap-3.5 w-full">
-          <span className="w-12 sm:w-16 h-[2px] bg-[#CC0000] shrink-0" aria-hidden="true" />
+        <div className="mt-3.5 sm:mt-4 flex items-center gap-3.5 w-full">
+          <span className="w-14 sm:w-20 h-[2px] bg-[#CC0000] shrink-0" aria-hidden="true" />
           {showSublabel && (
-            <span className="font-mono text-[10px] sm:text-xs uppercase tracking-[0.28em] text-zinc-300">
+            <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.28em] text-zinc-300">
               PAINTING CO. &middot; ADELAIDE &amp; SOUTH AUSTRALIA
             </span>
           )}
