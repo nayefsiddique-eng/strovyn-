@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
+import { Palette } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { StrovynWordmark } from "@/components/brand/StrovynWordmark";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
@@ -17,9 +18,21 @@ export const navItems: NavItem[] = [
   { label: "Home", href: "/" },
   { label: "Services", href: "/services" },
   { label: "Our Work", href: "/projects" },
+  { label: "Visualiser", href: "/visualiser" },
   { label: "About", href: "/about" },
   { label: "Insights", href: "/insights" },
   { label: "Contact", href: "/contact" },
+];
+
+export const mobileNavItems: NavItem[] = [
+  { label: "Home", href: "/" },
+  { label: "Services", href: "/services" },
+  { label: "Our Work", href: "/projects" },
+  { label: "Wall Colour Visualiser", href: "/visualiser" },
+  { label: "About", href: "/about" },
+  { label: "Insights", href: "/insights" },
+  { label: "Contact", href: "/contact" },
+  { label: "Careers", href: "/careers" },
 ];
 
 export interface HeaderProps {
@@ -113,7 +126,7 @@ export const Header: React.FC<HeaderProps> = ({ forceSolid = false, className })
 
             <nav
               aria-label="Primary navigation"
-              className="hidden lg:flex items-center gap-6"
+              className="hidden lg:flex items-center gap-4 xl:gap-6"
             >
               {navItems.map((item) => {
                 const isActive =
@@ -124,8 +137,9 @@ export const Header: React.FC<HeaderProps> = ({ forceSolid = false, className })
                   <Link
                     key={item.href}
                     href={item.href}
+                    aria-current={isActive ? "page" : undefined}
                     className={cn(
-                      "relative font-mono text-[11px] uppercase tracking-[0.2em] transition-colors duration-200 whitespace-nowrap py-1",
+                      "relative font-mono text-[11px] uppercase tracking-[0.16em] xl:tracking-[0.2em] transition-colors duration-200 whitespace-nowrap py-1",
                       "after:absolute after:bottom-0 after:left-0 after:h-[1.5px] after:bg-[#CC0000] after:transition-all after:duration-200",
                       isActive
                         ? "text-[#CC0000] dark:text-[#F43125] after:w-full"
@@ -142,9 +156,12 @@ export const Header: React.FC<HeaderProps> = ({ forceSolid = false, className })
               <ThemeToggle />
               <Link
                 href="/#quote"
-                className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full bg-[#CC0000] hover:bg-[#20211F] dark:hover:bg-white text-white dark:hover:text-[#0A0A0A] px-3 sm:px-5 py-2 sm:py-2.5 font-mono text-[9px] sm:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.18em] whitespace-nowrap transition-all duration-200 active:scale-[0.98]"
+                aria-label="Get a Quote"
+                className="inline-flex items-center gap-1 sm:gap-2 rounded-full bg-[#CC0000] hover:bg-[#20211F] dark:hover:bg-white text-white dark:hover:text-[#0A0A0A] px-2.5 min-[360px]:px-3 sm:px-5 py-2 sm:py-2.5 font-mono text-[9px] sm:text-[11px] uppercase tracking-[0.1em] sm:tracking-[0.18em] whitespace-nowrap transition-all duration-200 active:scale-[0.98]"
               >
-                <span>Get a Quote</span>
+                <span className="min-[360px]:hidden">Quote</span>
+                <span className="hidden min-[360px]:inline lg:hidden">Get Quote</span>
+                <span className="hidden lg:inline">Get a Quote</span>
                 <span aria-hidden="true">&#8599;</span>
               </Link>
             </div>
@@ -181,27 +198,45 @@ export const Header: React.FC<HeaderProps> = ({ forceSolid = false, className })
               </div>
             </div>
 
-            <nav aria-label="Mobile menu" className="my-8 flex flex-col divide-y divide-black/10 dark:divide-white/10">
-              {navItems.map((item, idx) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-between py-4 group"
-                >
-                  <div className="flex items-baseline gap-4">
-                    <span className="font-mono text-xs text-[#CC0000]">
-                      0{idx + 1}
+            <nav aria-label="Mobile menu" className="my-6 flex flex-col divide-y divide-black/10 dark:divide-white/10">
+              {mobileNavItems.map((item, idx) => {
+                const isActive =
+                  item.href === "/"
+                    ? pathname === "/"
+                    : pathname === item.href || pathname?.startsWith(item.href + "/");
+                const isVisualiser = item.href === "/visualiser";
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={isActive ? "page" : undefined}
+                    onClick={() => closeMobileMenu(false)}
+                    className="flex items-center justify-between py-3.5 group"
+                  >
+                    <div className="flex items-baseline gap-3.5">
+                      <span className="font-mono text-xs text-[#CC0000]">
+                        0{idx + 1}
+                      </span>
+                      <span
+                        className={cn(
+                          "font-display text-2xl sm:text-3xl uppercase tracking-tight transition-colors inline-flex items-center gap-2.5",
+                          isActive
+                            ? "text-[#CC0000] dark:text-[#F43125]"
+                            : "text-[#20211F] dark:text-white group-hover:text-[#CC0000]"
+                        )}
+                      >
+                        {isVisualiser && (
+                          <Palette size={20} className="text-[#CC0000] shrink-0 self-center" aria-hidden="true" />
+                        )}
+                        <span>{item.label}</span>
+                      </span>
+                    </div>
+                    <span className="font-mono text-[#67645F] dark:text-zinc-400 group-hover:text-[#20211F] dark:group-hover:text-white">
+                      &rarr;
                     </span>
-                    <span className="font-display text-3xl uppercase tracking-tight text-[#20211F] dark:text-white group-hover:text-[#CC0000] transition-colors">
-                      {item.label}
-                    </span>
-                  </div>
-                  <span className="font-mono text-[#67645F] dark:text-zinc-400 group-hover:text-[#20211F] dark:group-hover:text-white">
-                    &rarr;
-                  </span>
-                </Link>
-              ))}
+                  </Link>
+                );
+              })}
             </nav>
 
             <div className="space-y-4 border-t border-black/10 dark:border-white/10 pt-5">

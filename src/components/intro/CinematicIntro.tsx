@@ -121,7 +121,7 @@ export function CinematicIntro({ onEnter }: CinematicIntroProps) {
         .to({}, { duration: 0.3 });
     }, container);
 
-    const safetyTimer = window.setTimeout(() => dismiss(true), 2800);
+    const safetyTimer = window.setTimeout(() => dismiss(true), 2400);
 
     return () => {
       window.clearTimeout(safetyTimer);
@@ -136,7 +136,8 @@ export function CinematicIntro({ onEnter }: CinematicIntroProps) {
       aria-modal="true"
       aria-label="Strovyn Painting Co. introduction"
       data-testid="cinematic-intro"
-      className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#F5F3EF] dark:bg-[#0A0A0A] text-[#20211F] dark:text-white px-6 sm:px-10 select-none overflow-hidden"
+      onClick={() => dismiss(true)}
+      className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#F5F3EF] dark:bg-[#0A0A0A] text-[#20211F] dark:text-white px-6 sm:px-10 select-none overflow-hidden cursor-pointer"
     >
       {/* Subtle architectural grid */}
       <div

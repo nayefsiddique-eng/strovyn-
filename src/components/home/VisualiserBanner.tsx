@@ -22,7 +22,7 @@ export const VisualiserBanner: React.FC = () => {
             </div>
 
             <h2 className="font-display uppercase text-3xl sm:text-4xl lg:text-5xl leading-[0.94] tracking-[-0.02em] text-[#20211F] dark:text-white">
-              Visualise Your <span className="text-[#CC0000]">Space</span>
+              See Your Space in a <span className="text-[#CC0000]">New Colour</span>
             </h2>
 
             <p className="font-sans text-sm sm:text-base text-[#67645F] dark:text-zinc-400 max-w-xl leading-relaxed">
@@ -36,7 +36,7 @@ export const VisualiserBanner: React.FC = () => {
                 href="/visualiser"
                 className="group inline-flex items-center gap-2.5 rounded-full bg-[#CC0000] hover:bg-[#20211F] dark:hover:bg-white text-white dark:hover:text-[#0A0A0A] px-7 py-3.5 font-mono text-xs uppercase tracking-[0.18em] transition-all duration-200 active:scale-[0.98]"
               >
-                <span>Launch Wall Colour Visualiser</span>
+                <span>Try Wall Colour Visualiser</span>
                 <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">&#8599;</span>
               </Link>
               <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#67645F] dark:text-zinc-500">

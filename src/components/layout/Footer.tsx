@@ -161,7 +161,7 @@ export const Footer: React.FC<FooterProps> = ({ className }) => {
               Terms
             </button>
             <Link href="/admin" className="hover:text-[#20211F] dark:hover:text-white">
-              Staff
+              Staff Portal
             </Link>
           </div>
         </div>
