@@ -110,53 +110,81 @@ export default function HomePage() {
       </section>
 
       {/* 1B. CMS-MANAGED FEATURED CONNECTIONS ("People & Partners We Value") */}
-      <Suspense fallback={null}>
-        <FeaturedConnectionsSection />
-      </Suspense>
+      <div className="cv-section">
+        <Suspense fallback={null}>
+          <FeaturedConnectionsSection />
+        </Suspense>
+      </div>
 
       {/* 2. PAINTING SERVICES */}
-      <ServicesGrid />
+      <div className="cv-section">
+        <ServicesGrid />
+      </div>
 
       {/* 3. CRAFTSMANSHIP & PREPARATION */}
-      <CraftManifesto />
+      <div className="cv-section">
+        <CraftManifesto />
+      </div>
 
       {/* 4. SELECTED CMS-BACKED PROJECTS */}
-      <Suspense fallback={<SelectedWorkShowcase />}>
-        <HomeProjectsSection />
-      </Suspense>
+      <div className="cv-section">
+        <Suspense fallback={<SelectedWorkShowcase />}>
+          <HomeProjectsSection />
+        </Suspense>
+      </div>
 
       {/* 4A. BEFORE & AFTER TRANSFORMATION SHOWCASE */}
-      <BeforeAfterSection />
+      <div className="cv-section">
+        <BeforeAfterSection />
+      </div>
 
       {/* 4B. PUBLIC LIABILITY INSURANCE & TRUST */}
-      <InsuranceTrustSection isVerified />
+      <div className="cv-section">
+        <InsuranceTrustSection isVerified />
+      </div>
 
       {/* 4C. GENUINE CLIENT TESTIMONIALS (CMS-backed, moved higher) */}
-      <Suspense fallback={<ClientExperiencesCarousel isLoading />}>
-        <HomeClientExperiencesSection />
-      </Suspense>
+      <div className="cv-section">
+        <Suspense fallback={<ClientExperiencesCarousel isLoading />}>
+          <HomeClientExperiencesSection />
+        </Suspense>
+      </div>
 
-      <ConfidenceInEveryCoat />
+      <div className="cv-section">
+        <ConfidenceInEveryCoat />
+      </div>
 
       {/* 5. INTERACTIVE FINISH EXPLORER */}
-      <FinishExplorer />
+      <div className="cv-section">
+        <FinishExplorer />
+      </div>
 
       {/* 6. WALL COLOUR VISUALISER CTA */}
-      <VisualiserBanner />
+      <div className="cv-section">
+        <VisualiserBanner />
+      </div>
 
       {/* SERVICE AREAS BAND */}
-      <ServiceAreasBand />
+      <div className="cv-section">
+        <ServiceAreasBand />
+      </div>
 
       {/* 8. INSIGHTS HIGHLIGHTS (CMS-backed) */}
-      <Suspense fallback={<InsightsArticles isLoading />}>
-        <HomeInsightsSection />
-      </Suspense>
+      <div className="cv-section">
+        <Suspense fallback={<InsightsArticles isLoading />}>
+          <HomeInsightsSection />
+        </Suspense>
+      </div>
 
       {/* 9. SEARCHABLE FAQS */}
-      <SearchableFAQ />
+      <div className="cv-section">
+        <SearchableFAQ />
+      </div>
 
       {/* 10. QUOTE REQUEST */}
-      <QuoteConversionSection />
+      <div className="cv-section">
+        <QuoteConversionSection />
+      </div>
     </main>
   );
 }

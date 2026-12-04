@@ -121,7 +121,30 @@
 .animate-marquee {
   display: flex;
   width: max-content;
+  will-change: transform;
   animation: marqueeScroll 28s linear infinite;
+}
+
+.cv-section {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 650px;
+}
+
+@keyframes introStreakIn {
+  from { transform: scaleX(0); opacity: 0; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+@keyframes introWordmarkIn {
+  from { transform: scale(0.94); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+@keyframes introCameraIn {
+  from { transform: scale(0.96); }
+  to { transform: scale(1.01); }
+}
+@keyframes introSubIn {
+  from { transform: translateY(6px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
