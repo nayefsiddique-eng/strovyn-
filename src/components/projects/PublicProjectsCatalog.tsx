@@ -192,7 +192,7 @@ export function PublicProjectsCatalog({
       <section className="py-20 bg-charcoal text-white px-6 sm:px-8 lg:px-12 border-t border-charcoal">
         <div className="max-w-4xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-8">
           <div>
-            <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#F43125] block mb-2">
+            <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#FF6B5E] block mb-2">
               Private Commissions
             </span>
             <h2 className="type-section-title text-3xl sm:text-4xl">

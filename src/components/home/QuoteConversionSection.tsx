@@ -174,10 +174,10 @@ export const QuoteConversionSection: React.FC = () => {
               </p>
             </div>
 
-            <div className="space-y-3 pt-4 border-t border-black/10 dark:border-white/10 font-mono text-xs text-[#20211F]/85 dark:text-zinc-300">
+            <div className="space-y-1 pt-4 border-t border-black/10 dark:border-white/10 font-mono text-xs text-[#20211F]/85 dark:text-zinc-300">
               <a
                 href={`tel:${WHATSAPP_DETAILS.internationalRaw}`}
-                className="block hover:text-[#CC0000] dark:hover:text-white transition-colors"
+                className="flex items-center min-h-[44px] hover:text-[#CC0000] dark:hover:text-white transition-colors"
               >
                 Phone: {WHATSAPP_DETAILS.displayNumber}
               </a>
@@ -185,11 +185,11 @@ export const QuoteConversionSection: React.FC = () => {
                 href={WHATSAPP_DETAILS.chatUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block hover:text-[#CC0000] dark:hover:text-white transition-colors"
+                className="flex items-center min-h-[44px] hover:text-[#CC0000] dark:hover:text-white transition-colors"
               >
                 WhatsApp: {WHATSAPP_DETAILS.internationalDisplay}
               </a>
-              <p className="text-[#67645F] dark:text-zinc-500">
+              <p className="text-[#67645F] dark:text-zinc-400 py-1">
                 Serving Greater Adelaide &amp; South Australia
               </p>
               <Link

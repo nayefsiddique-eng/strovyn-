@@ -126,7 +126,7 @@ export const SearchableFAQ: React.FC = () => {
                 key={cat}
                 type="button"
                 onClick={() => setActiveCategory(cat)}
-                className={`font-mono text-[10px] uppercase tracking-[0.16em] px-3.5 py-2 border transition-colors cursor-pointer ${
+                className={`font-mono text-[10px] uppercase tracking-[0.16em] px-3.5 py-2.5 min-h-[44px] inline-flex items-center border transition-colors cursor-pointer ${
                   activeCategory === cat
                     ? 'bg-[#CC0000] text-white border-[#CC0000]'
                     : 'bg-[#FFFFFF] dark:bg-[#141414] text-[#20211F] dark:text-zinc-300 border-black/15 dark:border-white/15 hover:border-[#20211F] dark:hover:border-white'
