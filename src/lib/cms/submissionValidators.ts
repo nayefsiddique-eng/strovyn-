@@ -1,10 +1,12 @@
 import { z } from 'zod';
 
 export const QUOTE_REQUEST_STATUSES = [
-  'pending',
-  'reviewed',
+  'new',
+  'contacted',
+  'site_visit',
   'quoted',
-  'closed',
+  'won',
+  'lost',
 ] as const;
 export type QuoteRequestStatus = (typeof QUOTE_REQUEST_STATUSES)[number];
 
@@ -66,6 +68,18 @@ export const SubmissionListQuerySchema = z.object({
     .union([z.string(), z.null(), z.undefined()])
     .optional()
     .transform((v) => (typeof v === 'string' ? v.trim().slice(0, 120) : '')),
+  assignedStaffId: z
+    .union([z.string(), z.null(), z.undefined()])
+    .optional()
+    .transform((v) => (typeof v === 'string' && v.trim() ? v.trim() : 'all')),
+  rating: z
+    .union([z.string(), z.number(), z.null(), z.undefined()])
+    .optional()
+    .transform((v) => {
+      if (v === null || v === undefined || v === '' || v === 'all') return null;
+      const n = Number(v);
+      return Number.isInteger(n) && n >= 1 && n <= 5 ? n : null;
+    }),
 });
 
 export type SubmissionListQuery = z.infer<typeof SubmissionListQuerySchema>;
@@ -74,11 +88,27 @@ export const UpdateQuoteSubmissionSchema = z
   .object({
     expected_updated_at: ExpectedTimestampSchema,
     status: z.enum(QUOTE_REQUEST_STATUSES).optional(),
+    assigned_staff_id: z.union([z.string().uuid(), z.null()]).optional(),
+    follow_up_date: z
+      .union([
+        z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, 'Follow-up date must be YYYY-MM-DD.'),
+        z.literal(''),
+        z.null(),
+      ])
+      .optional()
+      .transform((v) => (v === '' ? null : v)),
     admin_notes: OptionalAdminNotesSchema.optional(),
   })
-  .refine((d) => d.status !== undefined || d.admin_notes !== undefined, {
-    message: 'At least one of status or admin_notes must be provided.',
-  });
+  .refine(
+    (d) =>
+      d.status !== undefined ||
+      d.assigned_staff_id !== undefined ||
+      d.follow_up_date !== undefined ||
+      d.admin_notes !== undefined,
+    {
+      message: 'At least one pipeline field or internal note must be provided.',
+    }
+  );
 
 export const UpdateApplicationSubmissionSchema = z
   .object({

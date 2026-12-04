@@ -12,6 +12,7 @@ export async function GET(req: Request) {
       pageSize: url.searchParams.get('pageSize'),
       status: url.searchParams.get('status'),
       search: url.searchParams.get('search'),
+      rating: url.searchParams.get('rating'),
     });
     return NextResponse.json(
       { success: true, ...result },

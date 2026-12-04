@@ -23,6 +23,20 @@ export interface PaginatedSubmissionList<T> {
   totalPages: number;
 }
 
+export interface StaffDirectoryMember {
+  id: string;
+  full_name: string;
+  role: string;
+}
+
+export interface SubmissionActivityEvent {
+  id: string;
+  action: string;
+  note: string | null;
+  actor_name: string;
+  created_at: string;
+}
+
 export interface QuoteListSummary {
   id: string;
   full_name: string;
@@ -30,6 +44,12 @@ export interface QuoteListSummary {
   service_required: string;
   preferred_contact: string | null;
   status: QuoteRequestStatus;
+  assigned_staff_id: string | null;
+  assigned_staff_name: string | null;
+  follow_up_date: string | null;
+  lead_source: string | null;
+  site_visit_requested: boolean;
+  preferred_visit_date: string | null;
   has_attachment: boolean;
   has_notes: boolean;
   created_at: string;
@@ -50,6 +70,7 @@ export interface QuoteDetailRecord extends QuoteListSummary {
   admin_notes: string | null;
   updated_by: string | null;
   attachment: AttachmentMetadataSummary | null;
+  activity_history: SubmissionActivityEvent[];
 }
 
 export interface ApplicationListSummary {
@@ -202,8 +223,26 @@ async function resolveBoundAttachmentSummary(
 }
 
 // ---------------------------------------------------------------------------
-// 1. Quote Requests
+// 1. Quote Requests & Lead Pipeline
 // ---------------------------------------------------------------------------
+export async function listActiveStaffForAssignment(
+  staff: StaffProfile,
+  clientOverride?: SupabaseClient
+): Promise<StaffDirectoryMember[]> {
+  assertStaffPermission(staff, 'submission:read');
+  const client = getClient(clientOverride);
+  const { data, error } = await client
+    .from('staff_users')
+    .select('id, full_name, role')
+    .eq('is_active', true)
+    .order('full_name', { ascending: true });
+
+  if (error) {
+    return [];
+  }
+  return (data ?? []) as StaffDirectoryMember[];
+}
+
 export async function listQuoteRequestsForAdmin(
   staff: StaffProfile,
   rawQuery: unknown = {},
@@ -213,19 +252,27 @@ export async function listQuoteRequestsForAdmin(
   const query = SubmissionListQuerySchema.parse(rawQuery ?? {});
   const client = getClient(clientOverride);
 
-  const { data, error } = await client
-    .from('quote_requests')
-    .select(
-      'id, full_name, project_location, service_required, preferred_contact, attachment_url, status, admin_notes, created_at, updated_at'
-    )
-    .order('created_at', { ascending: false })
-    .order('id', { ascending: false });
+  const [quotesRes, staffRes] = await Promise.all([
+    client
+      .from('quote_requests')
+      .select(
+        'id, full_name, project_location, service_required, preferred_contact, attachment_url, status, assigned_staff_id, follow_up_date, lead_source, site_visit_requested, preferred_visit_date, admin_notes, created_at, updated_at'
+      )
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false }),
+    client.from('staff_users').select('id, full_name'),
+  ]);
 
-  if (error) {
-    throw new EditorialHttpError(500, 'INTERNAL_ERROR', error.message);
+  if (quotesRes.error) {
+    throw new EditorialHttpError(500, 'INTERNAL_ERROR', quotesRes.error.message);
   }
 
-  const rows = (data ?? []) as Array<{
+  const staffNameMap = new Map<string, string>();
+  for (const member of (staffRes.data ?? []) as Array<{ id: string; full_name: string }>) {
+    staffNameMap.set(member.id, member.full_name);
+  }
+
+  const rows = (quotesRes.data ?? []) as Array<{
     id: string;
     full_name: string;
     project_location: string | null;
@@ -233,6 +280,11 @@ export async function listQuoteRequestsForAdmin(
     preferred_contact: string | null;
     attachment_url: string | null;
     status: QuoteRequestStatus;
+    assigned_staff_id?: string | null;
+    follow_up_date?: string | null;
+    lead_source?: string | null;
+    site_visit_requested?: boolean | null;
+    preferred_visit_date?: string | null;
     admin_notes: string | null;
     created_at: string;
     updated_at?: string;
@@ -242,12 +294,22 @@ export async function listQuoteRequestsForAdmin(
   const filtered = rows
     .filter((row) => {
       if (query.status !== 'all' && row.status !== query.status) return false;
+      if (query.assignedStaffId === 'unassigned' && row.assigned_staff_id) return false;
+      if (
+        query.assignedStaffId !== 'all' &&
+        query.assignedStaffId !== 'unassigned' &&
+        row.assigned_staff_id !== query.assignedStaffId
+      ) {
+        return false;
+      }
       if (!q) return true;
       return [
         row.full_name,
         row.project_location ?? '',
         row.service_required,
         row.status,
+        row.lead_source ?? '',
+        row.assigned_staff_id ? staffNameMap.get(row.assigned_staff_id) ?? '' : '',
       ]
         .join(' ')
         .toLowerCase()
@@ -260,6 +322,14 @@ export async function listQuoteRequestsForAdmin(
       service_required: row.service_required,
       preferred_contact: row.preferred_contact ?? null,
       status: row.status,
+      assigned_staff_id: row.assigned_staff_id ?? null,
+      assigned_staff_name: row.assigned_staff_id
+        ? staffNameMap.get(row.assigned_staff_id) ?? null
+        : null,
+      follow_up_date: row.follow_up_date ?? null,
+      lead_source: row.lead_source ?? null,
+      site_visit_requested: Boolean(row.site_visit_requested),
+      preferred_visit_date: row.preferred_visit_date ?? null,
       has_attachment: Boolean(row.attachment_url),
       has_notes: Boolean(row.admin_notes && row.admin_notes.trim()),
       created_at: row.created_at,
@@ -277,20 +347,31 @@ export async function getQuoteRequestByIdForAdmin(
   assertStaffPermission(staff, 'submission:read');
   const client = getClient(clientOverride);
 
-  const { data, error } = await client
-    .from('quote_requests')
-    .select('*')
-    .eq('id', id)
-    .maybeSingle();
+  const [quoteRes, eventsRes, staffRes] = await Promise.all([
+    client.from('quote_requests').select('*').eq('id', id).maybeSingle(),
+    client
+      .from('submission_access_events')
+      .select('id, action, note, actor_staff_id, created_at')
+      .eq('submission_table', 'quote_requests')
+      .eq('submission_id', id)
+      .order('created_at', { ascending: false })
+      .limit(25),
+    client.from('staff_users').select('id, full_name'),
+  ]);
 
-  if (error) {
-    throw new EditorialHttpError(500, 'INTERNAL_ERROR', error.message);
+  if (quoteRes.error) {
+    throw new EditorialHttpError(500, 'INTERNAL_ERROR', quoteRes.error.message);
   }
-  if (!data) {
+  if (!quoteRes.data) {
     throw new EditorialHttpError(404, 'NOT_FOUND', 'Quote request not found.');
   }
 
-  const row = data as {
+  const staffNameMap = new Map<string, string>();
+  for (const member of (staffRes.data ?? []) as Array<{ id: string; full_name: string }>) {
+    staffNameMap.set(member.id, member.full_name);
+  }
+
+  const row = quoteRes.data as {
     id: string;
     full_name: string;
     email: string;
@@ -301,6 +382,11 @@ export async function getQuoteRequestByIdForAdmin(
     preferred_contact: string | null;
     attachment_url: string | null;
     status: QuoteRequestStatus;
+    assigned_staff_id?: string | null;
+    follow_up_date?: string | null;
+    lead_source?: string | null;
+    site_visit_requested?: boolean | null;
+    preferred_visit_date?: string | null;
     admin_notes: string | null;
     updated_by?: string | null;
     created_at: string;
@@ -315,6 +401,24 @@ export async function getQuoteRequestByIdForAdmin(
     'quotes'
   );
 
+  const activity_history: SubmissionActivityEvent[] = (
+    (eventsRes.data ?? []) as Array<{
+      id: string;
+      action: string;
+      note: string | null;
+      actor_staff_id: string | null;
+      created_at: string;
+    }>
+  ).map((ev) => ({
+    id: ev.id,
+    action: ev.action,
+    note: ev.note,
+    actor_name: ev.actor_staff_id
+      ? staffNameMap.get(ev.actor_staff_id) ?? 'Staff Member'
+      : 'System',
+    created_at: ev.created_at,
+  }));
+
   return {
     id: row.id,
     full_name: row.full_name,
@@ -325,6 +429,14 @@ export async function getQuoteRequestByIdForAdmin(
     description: row.description,
     preferred_contact: row.preferred_contact ?? null,
     status: row.status,
+    assigned_staff_id: row.assigned_staff_id ?? null,
+    assigned_staff_name: row.assigned_staff_id
+      ? staffNameMap.get(row.assigned_staff_id) ?? null
+      : null,
+    follow_up_date: row.follow_up_date ?? null,
+    lead_source: row.lead_source ?? null,
+    site_visit_requested: Boolean(row.site_visit_requested),
+    preferred_visit_date: row.preferred_visit_date ?? null,
     has_attachment: Boolean(attachment),
     has_notes: Boolean(row.admin_notes && row.admin_notes.trim()),
     admin_notes: row.admin_notes ?? null,
@@ -332,6 +444,7 @@ export async function getQuoteRequestByIdForAdmin(
     created_at: row.created_at,
     updated_at: row.updated_at ?? row.created_at,
     attachment,
+    activity_history,
   };
 }
 
@@ -363,11 +476,40 @@ export async function updateQuoteRequestForAdmin(
     );
   }
 
+  if (input.assigned_staff_id) {
+    const { data: assignee } = await client
+      .from('staff_users')
+      .select('id, is_active')
+      .eq('id', input.assigned_staff_id)
+      .maybeSingle();
+    if (!assignee || !(assignee as { is_active?: boolean }).is_active) {
+      throw new EditorialHttpError(400, 'BAD_REQUEST', 'Assigned staff member is not active.');
+    }
+  }
+
   const patch: Record<string, unknown> = {
     updated_by: staff.id,
   };
-  if (input.status !== undefined) patch.status = input.status;
-  if (input.admin_notes !== undefined) patch.admin_notes = input.admin_notes;
+  const changeNotes: string[] = [];
+
+  if (input.status !== undefined && input.status !== current.status) {
+    patch.status = input.status;
+    changeNotes.push(`Stage: ${current.status} -> ${input.status}`);
+  }
+  if (input.assigned_staff_id !== undefined && input.assigned_staff_id !== current.assigned_staff_id) {
+    patch.assigned_staff_id = input.assigned_staff_id;
+    changeNotes.push(input.assigned_staff_id ? 'Assigned staff updated' : 'Unassigned staff');
+  }
+  if (input.follow_up_date !== undefined && input.follow_up_date !== current.follow_up_date) {
+    patch.follow_up_date = input.follow_up_date;
+    changeNotes.push(
+      input.follow_up_date ? `Follow-up: ${input.follow_up_date}` : 'Cleared follow-up date'
+    );
+  }
+  if (input.admin_notes !== undefined && input.admin_notes !== current.admin_notes) {
+    patch.admin_notes = input.admin_notes;
+    changeNotes.push('Updated private notes');
+  }
 
   const { data, error } = await client
     .from('quote_requests')
@@ -389,7 +531,7 @@ export async function updateQuoteRequestForAdmin(
     submissionId: id,
     actorStaffId: staff.id,
     action: 'update',
-    note: input.status ? `Status -> ${input.status}` : 'Updated internal notes',
+    note: changeNotes.length > 0 ? changeNotes.join(' · ') : 'Saved lead record',
   });
 
   return getQuoteRequestByIdForAdmin(staff, id, client);
@@ -658,6 +800,7 @@ export async function listCustomerFeedbackForAdmin(
   const filtered = rows
     .filter((row) => {
       if (query.status !== 'all' && row.status !== query.status) return false;
+      if (query.rating !== null && row.rating !== query.rating) return false;
       if (!q) return true;
       return [row.name, row.project_reference ?? '', row.status]
         .join(' ')

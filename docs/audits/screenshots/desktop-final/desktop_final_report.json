@@ -1,0 +1,109 @@
+{
+  "passed": true,
+  "errors": [],
+  "desktopWidths": [
+    {
+      "theme": "light",
+      "w": 1024,
+      "visible": true,
+      "overflow": false
+    },
+    {
+      "theme": "light",
+      "w": 1280,
+      "visible": true,
+      "overflow": false
+    },
+    {
+      "theme": "light",
+      "w": 1366,
+      "visible": true,
+      "overflow": false
+    },
+    {
+      "theme": "light",
+      "w": 1440,
+      "visible": true,
+      "overflow": false
+    },
+    {
+      "theme": "light",
+      "w": 1920,
+      "visible": true,
+      "overflow": false
+    },
+    {
+      "theme": "dark",
+      "w": 1024,
+      "visible": true,
+      "overflow": false
+    },
+    {
+      "theme": "dark",
+      "w": 1280,
+      "visible": true,
+      "overflow": false
+    },
+    {
+      "theme": "dark",
+      "w": 1366,
+      "visible": true,
+      "overflow": false
+    },
+    {
+      "theme": "dark",
+      "w": 1440,
+      "visible": true,
+      "overflow": false
+    },
+    {
+      "theme": "dark",
+      "w": 1920,
+      "visible": true,
+      "overflow": false
+    }
+  ],
+  "mobileWidths": [
+    {
+      "w": 320,
+      "visible": true,
+      "overflow": false
+    },
+    {
+      "w": 390,
+      "visible": true,
+      "overflow": false
+    }
+  ],
+  "workflows": {
+    "editorRbacDenied": true,
+    "w1_navToStaffPortal": true,
+    "w2_adminDashboard": true,
+    "w3_articleDraft": false,
+    "w4_careersEditor": true,
+    "w5_projects": true,
+    "w6_aiStudio4Modes": true,
+    "w7_mediaLibrary": true,
+    "w8_quotes": true,
+    "w9_logoutRevokesAccess": true,
+    "w10_visualiser": true,
+    "w11_stroAi": true
+  },
+  "screenshots": [
+    "after-homepage-light-1440.png",
+    "desktop-drawer-open.png",
+    "footer-staff-portal.png",
+    "after-homepage-dark-1440.png",
+    "mobile-header-390.png",
+    "staff-login.png",
+    "cms-dashboard-sidebar.png",
+    "articles-editor.png",
+    "careers-editor.png",
+    "projects-management.png",
+    "ai-studio-a.png",
+    "ai-studio-b.png",
+    "ai-studio-c.png",
+    "ai-studio-d.png",
+    "media-library.png"
+  ]
+}

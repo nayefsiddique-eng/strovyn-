@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { prefersReducedMotion } from '@/lib/motion/gsapConfig';
 import { CinematicIntro } from './CinematicIntro';
@@ -9,38 +9,42 @@ const useIsomorphicLayoutEffect =
   typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 /**
- * IntroWrapper — Server-layout-safe client shell.
- *
- * Plays the architectural cinematic opening automatically once per browser session on `/`.
- * Reduced-motion visitors receive the homepage immediately without delay.
- * Internal routes render immediately without interruption.
+ * Plays the cinematic intro immediately on eligible first-visit homepage loads
+ * (coordinated with the pre-paint `strovyn-intro-active` class in layout.tsx so
+ * the homepage never flashes before the intro appears), and skips returning visits.
  */
-/**
- * In-memory per-document flag: resets on every full browser load/refresh,
- * while preventing replay during client-side Next.js route transitions.
- */
-let hasCompletedIntroInDocument = false;
-
 export const IntroWrapper = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
-  const isHomepage = pathname === '/';
-
-  const [showIntro, setShowIntro] = useState<boolean>(false);
+  const [showIntro, setShowIntro] = useState(false);
+  const hasEvaluatedRef = useRef(false);
 
   useIsomorphicLayoutEffect(() => {
-    document.documentElement.removeAttribute('data-intro-pending');
+    if (hasEvaluatedRef.current) return;
+    hasEvaluatedRef.current = true;
 
-    if (!isHomepage || prefersReducedMotion() || hasCompletedIntroInDocument) {
-      setShowIntro(false);
+    const root = document.documentElement;
+    const state = root.dataset.strovynIntroState;
+
+    if (
+      pathname !== '/' ||
+      prefersReducedMotion() ||
+      state === 'timed-out' ||
+      state === 'completed' ||
+      state !== 'eligible'
+    ) {
+      root.classList.remove('strovyn-intro-active');
       return;
     }
 
+    root.dataset.strovynIntroState = 'intro-visible';
     setShowIntro(true);
-  }, [isHomepage]);
+  }, [pathname]);
 
   const handleEnter = useCallback(() => {
-    hasCompletedIntroInDocument = true;
-    document.documentElement.removeAttribute('data-intro-pending');
+    const root = document.documentElement;
+    root.dataset.strovynIntroState = 'completed';
+    root.classList.remove('strovyn-intro-active');
+    document.body.style.overflow = '';
     setShowIntro(false);
   }, []);
 

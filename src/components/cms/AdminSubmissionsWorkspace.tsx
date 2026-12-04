@@ -26,6 +26,7 @@ import type {
   PaginatedSubmissionList,
   QuoteDetailRecord,
   QuoteListSummary,
+  StaffDirectoryMember,
 } from '@/lib/cms/submissionsService';
 
 type SubmissionMode = 'quotes' | 'applications' | 'feedback';
@@ -59,21 +60,45 @@ function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
+function formatStatusLabel(status: string): string {
+  switch (status) {
+    case 'site_visit':
+      return 'Site Visit';
+    case 'new':
+      return 'New';
+    case 'contacted':
+      return 'Contacted';
+    case 'quoted':
+      return 'Quoted';
+    case 'won':
+      return 'Won';
+    case 'lost':
+      return 'Lost';
+    default:
+      return status.replace(/_/g, ' ');
+  }
+}
+
 function statusBadgeClass(status: string): string {
   switch (status) {
+    case 'won':
     case 'quoted':
     case 'hired':
     case 'approved':
       return 'bg-emerald-50 text-emerald-800 border-emerald-300';
+    case 'contacted':
+    case 'site_visit':
     case 'reviewed':
     case 'reviewing':
     case 'interviewed':
       return 'bg-sky-50 text-sky-800 border-sky-300';
+    case 'lost':
     case 'rejected':
       return 'bg-red-50 text-red-800 border-red-300';
     case 'closed':
     case 'archived':
       return 'bg-stone-100 text-stone-700 border-stone-300';
+    case 'new':
     case 'pending':
     default:
       return 'bg-amber-50 text-amber-800 border-amber-300';
@@ -83,13 +108,17 @@ function statusBadgeClass(status: string): string {
 export function AdminSubmissionsWorkspace({
   mode,
   initialPageData,
+  staffDirectory = [],
 }: {
   mode: SubmissionMode;
   initialPageData: PaginatedSubmissionList<ListSummaryUnion>;
+  staffDirectory?: StaffDirectoryMember[];
 }) {
   const [pageData, setPageData] =
     useState<PaginatedSubmissionList<ListSummaryUnion>>(initialPageData);
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [assignedFilter, setAssignedFilter] = useState<string>('all');
+  const [ratingFilter, setRatingFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedId, setSelectedId] = useState<string | null>(
     initialPageData.items[0]?.id ?? null
@@ -99,7 +128,9 @@ export function AdminSubmissionsWorkspace({
   const [loadingDetail, setLoadingDetail] = useState<boolean>(false);
   const [busy, setBusy] = useState<boolean>(false);
 
-  const [editStatus, setEditStatus] = useState<string>('pending');
+  const [editStatus, setEditStatus] = useState<string>(mode === 'quotes' ? 'new' : 'pending');
+  const [editAssignedStaffId, setEditAssignedStaffId] = useState<string>('');
+  const [editFollowUpDate, setEditFollowUpDate] = useState<string>('');
   const [editNotes, setEditNotes] = useState<string>('');
   const [conflictLatest, setConflictLatest] = useState<DetailUnion | null>(null);
   const [banner, setBanner] = useState<{
@@ -140,6 +171,10 @@ export function AdminSubmissionsWorkspace({
     setDetail(rec);
     setEditStatus(rec.status);
     setEditNotes(rec.admin_notes ?? '');
+    if ('assigned_staff_id' in rec) {
+      setEditAssignedStaffId(rec.assigned_staff_id ?? '');
+      setEditFollowUpDate(rec.follow_up_date ?? '');
+    }
     setConflictLatest(null);
   };
 
@@ -175,7 +210,9 @@ export function AdminSubmissionsWorkspace({
   const fetchList = async (
     nextPage: number,
     nextStatus: string = statusFilter,
-    nextSearch: string = searchQuery
+    nextSearch: string = searchQuery,
+    nextAssigned: string = assignedFilter,
+    nextRating: string = ratingFilter
   ) => {
     setLoadingList(true);
     try {
@@ -185,6 +222,12 @@ export function AdminSubmissionsWorkspace({
         status: nextStatus,
         search: nextSearch,
       });
+      if (mode === 'quotes' && nextAssigned !== 'all') {
+        params.set('assignedStaffId', nextAssigned);
+      }
+      if (mode === 'feedback' && nextRating !== 'all') {
+        params.set('rating', nextRating);
+      }
       const res = await fetch(
         `/api/admin/submissions/${mode}?${params.toString()}`,
         { cache: 'no-store' }
@@ -216,13 +259,25 @@ export function AdminSubmissionsWorkspace({
   const handleFilterChange = (nextStatus: string) => {
     setStatusFilter(nextStatus);
     setBanner(null);
-    void fetchList(1, nextStatus, searchQuery);
+    void fetchList(1, nextStatus, searchQuery, assignedFilter);
+  };
+
+  const handleAssignedFilterChange = (nextAssigned: string) => {
+    setAssignedFilter(nextAssigned);
+    setBanner(null);
+    void fetchList(1, statusFilter, searchQuery, nextAssigned, ratingFilter);
+  };
+
+  const handleRatingFilterChange = (nextRating: string) => {
+    setRatingFilter(nextRating);
+    setBanner(null);
+    void fetchList(1, statusFilter, searchQuery, assignedFilter, nextRating);
   };
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setBanner(null);
-    void fetchList(1, statusFilter, searchQuery);
+    void fetchList(1, statusFilter, searchQuery, assignedFilter);
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -232,14 +287,19 @@ export function AdminSubmissionsWorkspace({
     setBanner(null);
     setConflictLatest(null);
     try {
+      const payload: Record<string, unknown> = {
+        expected_updated_at: detail.updated_at,
+        status: editStatus,
+        admin_notes: editNotes,
+      };
+      if (mode === 'quotes') {
+        payload.assigned_staff_id = editAssignedStaffId || null;
+        payload.follow_up_date = editFollowUpDate || null;
+      }
       const res = await fetch(`/api/admin/submissions/${mode}/${detail.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          expected_updated_at: detail.updated_at,
-          status: editStatus,
-          admin_notes: editNotes,
-        }),
+        body: JSON.stringify(payload),
       });
       const data = await res.json();
       if (res.status === 409) {
@@ -315,13 +375,41 @@ export function AdminSubmissionsWorkspace({
         });
         return;
       }
+      const promotedId = (data?.testimonial?.id as string | undefined) ?? null;
+      setDetail((prev) =>
+        prev && prev.id === feedbackId && 'already_promoted' in prev
+          ? {
+              ...prev,
+              already_promoted: true,
+              promoted_testimonial_id: promotedId,
+            }
+          : prev
+      );
+      setPageData((prev) => ({
+        ...prev,
+        items: prev.items.map((it) =>
+          it.id === feedbackId && 'already_promoted' in it
+            ? {
+                ...it,
+                already_promoted: true,
+                promoted_testimonial_id: promotedId,
+              }
+            : it
+        ),
+      }));
       setBanner({
         type: 'success',
         message:
           'Promoted to unpublished Testimonial Draft. Verify publication consent in Testimonials before publishing.',
       });
       await fetchDetail(feedbackId);
-      await fetchList(pageData.page, statusFilter, searchQuery);
+      await fetchList(
+        pageData.page,
+        statusFilter,
+        searchQuery,
+        assignedFilter,
+        ratingFilter
+      );
     } catch {
       setBanner({
         type: 'error',
@@ -390,12 +478,44 @@ export function AdminSubmissionsWorkspace({
                   : 'bg-ivory text-charcoal border-warm-grey/50 hover:border-charcoal'
               }`}
             >
-              {st}
+              {st === 'all' ? 'All' : formatStatusLabel(st)}
             </button>
           ))}
         </div>
 
-        <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 w-full lg:w-80">
+        <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+          {mode === 'quotes' && staffDirectory.length > 0 && (
+            <select
+              aria-label="Filter by assigned staff"
+              value={assignedFilter}
+              onChange={(e) => handleAssignedFilterChange(e.target.value)}
+              className="border border-warm-grey/60 bg-ivory px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wider text-charcoal"
+            >
+              <option value="all">All Assignees</option>
+              <option value="unassigned">Unassigned</option>
+              {staffDirectory.map((member) => (
+                <option key={member.id} value={member.id}>
+                  {member.full_name}
+                </option>
+              ))}
+            </select>
+          )}
+          {mode === 'feedback' && (
+            <select
+              aria-label="Filter by star rating"
+              value={ratingFilter}
+              onChange={(e) => handleRatingFilterChange(e.target.value)}
+              className="border border-warm-grey/60 bg-ivory px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wider text-charcoal"
+            >
+              <option value="all">All Ratings</option>
+              <option value="5">5 Stars</option>
+              <option value="4">4 Stars</option>
+              <option value="3">3 Stars</option>
+              <option value="2">2 Stars</option>
+              <option value="1">1 Star</option>
+            </select>
+          )}
+          <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 flex-1 lg:w-72">
           <div className="relative flex-1">
             <Search
               className="w-3.5 h-3.5 text-warm-grey-dark absolute left-3 top-1/2 -translate-y-1/2"
@@ -417,7 +537,8 @@ export function AdminSubmissionsWorkspace({
           >
             Find
           </button>
-        </form>
+          </form>
+        </div>
       </div>
 
       {/* Main Split Workspace */}
@@ -475,7 +596,7 @@ export function AdminSubmissionsWorkspace({
                           item.status
                         )}`}
                       >
-                        {item.status}
+                        {formatStatusLabel(item.status)}
                       </span>
                       <div className="flex items-center gap-2">
                         {hasAttachment && (
@@ -739,29 +860,73 @@ export function AdminSubmissionsWorkspace({
                 onSubmit={handleSave}
                 className="border-t border-warm-grey/30 pt-5 space-y-4"
               >
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label
-                      htmlFor="submission-status-select"
-                      className="block font-mono text-[10px] uppercase tracking-wider text-warm-grey-dark mb-1"
-                    >
-                      Processing Status
-                    </label>
-                    <select
-                      id="submission-status-select"
-                      disabled={busy}
-                      value={editStatus}
-                      onChange={(e) => setEditStatus(e.target.value)}
-                      className="w-full border border-warm-grey/60 bg-ivory px-3 py-2 text-sm uppercase font-mono"
-                    >
-                      {statusOptions.map((st) => (
-                        <option key={st} value={st}>
-                          {st}
-                        </option>
-                      ))}
-                    </select>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                      <label
+                        htmlFor="submission-status-select"
+                        className="block font-mono text-[10px] uppercase tracking-wider text-warm-grey-dark mb-1"
+                      >
+                        {mode === 'quotes' ? 'Pipeline Stage' : 'Processing Status'}
+                      </label>
+                      <select
+                        id="submission-status-select"
+                        disabled={busy}
+                        value={editStatus}
+                        onChange={(e) => setEditStatus(e.target.value)}
+                        className="w-full border border-warm-grey/60 bg-ivory px-3 py-2 text-xs uppercase font-mono"
+                      >
+                        {statusOptions.map((st) => (
+                          <option key={st} value={st}>
+                            {formatStatusLabel(st)}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {mode === 'quotes' && (
+                      <>
+                        <div>
+                          <label
+                            htmlFor="quote-assigned-staff-select"
+                            className="block font-mono text-[10px] uppercase tracking-wider text-warm-grey-dark mb-1"
+                          >
+                            Assigned Staff
+                          </label>
+                          <select
+                            id="quote-assigned-staff-select"
+                            disabled={busy}
+                            value={editAssignedStaffId}
+                            onChange={(e) => setEditAssignedStaffId(e.target.value)}
+                            className="w-full border border-warm-grey/60 bg-ivory px-3 py-2 text-xs font-sans"
+                          >
+                            <option value="">Unassigned</option>
+                            {staffDirectory.map((member) => (
+                              <option key={member.id} value={member.id}>
+                                {member.full_name} ({member.role})
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="quote-follow-up-date"
+                            className="block font-mono text-[10px] uppercase tracking-wider text-warm-grey-dark mb-1"
+                          >
+                            Follow-Up Date
+                          </label>
+                          <input
+                            id="quote-follow-up-date"
+                            type="date"
+                            disabled={busy}
+                            value={editFollowUpDate}
+                            onChange={(e) => setEditFollowUpDate(e.target.value)}
+                            className="w-full border border-warm-grey/60 bg-ivory px-3 py-2 text-xs font-mono"
+                          />
+                        </div>
+                      </>
+                    )}
                   </div>
-                </div>
 
                 <div>
                   <label
@@ -791,6 +956,51 @@ export function AdminSubmissionsWorkspace({
                   </button>
                 </div>
               </form>
+
+              {'activity_history' in detail && (
+                <div className="border-t border-warm-grey/30 pt-5 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-warm-grey-dark">
+                      Lead Source &amp; Activity History
+                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {detail.lead_source && (
+                        <span className="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 border border-warm-grey/50 bg-ivory text-charcoal">
+                          Source: {detail.lead_source.replace(/_/g, ' ')}
+                        </span>
+                      )}
+                      {detail.site_visit_requested && (
+                        <span className="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 border border-bronze/50 bg-ivory text-bronze">
+                          Site Visit Requested
+                          {detail.preferred_visit_date ? ` (${detail.preferred_visit_date})` : ''}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  {detail.activity_history.length === 0 ? (
+                    <p className="font-sans text-xs text-warm-grey-dark">
+                      No pipeline updates logged yet.
+                    </p>
+                  ) : (
+                    <ul className="space-y-2 max-h-44 overflow-y-auto pr-1">
+                      {detail.activity_history.map((ev) => (
+                        <li
+                          key={ev.id}
+                          className="border border-warm-grey/30 bg-ivory/60 px-3 py-2 flex items-start justify-between gap-3 text-xs"
+                        >
+                          <div>
+                            <span className="font-semibold text-charcoal">{ev.actor_name}</span>{' '}
+                            <span className="text-charcoal/80">{ev.note || ev.action}</span>
+                          </div>
+                          <span className="font-mono text-[10px] text-warm-grey-dark shrink-0">
+                            {formatDateTime(ev.created_at)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
             </>
           )}
         </div>

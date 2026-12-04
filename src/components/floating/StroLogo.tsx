@@ -38,8 +38,8 @@ export const StroLogo: React.FC<StroLogoProps> = ({
         d="M7 6.5H25V10.5H11.5V14.25H25V15.5H7V6.5Z"
         fill="currentColor"
       />
-      {/* Central horizontal bronze architectural shadow-line reveal */}
-      <rect x="7" y="15.5" width="18" height="2" fill="#A78B65" />
+      {/* Central horizontal crimson architectural shadow-line reveal */}
+      <rect x="7" y="15.5" width="18" height="2" fill="#A70401" />
       {/* Lower architectural S-plane */}
       <path
         d="M7 17.5H20.5V21.5H7V25.5H25V17.5H7Z"
@@ -47,7 +47,7 @@ export const StroLogo: React.FC<StroLogoProps> = ({
         fillOpacity="0.9"
       />
       {/* Signature crimson architectural datum accent */}
-      <rect x="22" y="22.5" width="3" height="3" fill="#C41E1E" />
+      <rect x="22" y="22.5" width="3" height="3" fill="#A70401" />
     </svg>
   );
 };

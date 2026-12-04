@@ -1,0 +1,210 @@
+{
+  "passed": true,
+  "errors": [],
+  "viewports": [
+    {
+      "theme": "light",
+      "w": 320,
+      "overflow": false,
+      "ctaRight": 304,
+      "wmWidth": 100.328125,
+      "headerTop": 0,
+      "scrollTop": 0
+    },
+    {
+      "theme": "light",
+      "w": 360,
+      "overflow": false,
+      "ctaRight": 344,
+      "wmWidth": 100.328125,
+      "headerTop": 0,
+      "scrollTop": 0
+    },
+    {
+      "theme": "light",
+      "w": 390,
+      "overflow": false,
+      "ctaRight": 374,
+      "wmWidth": 100.328125,
+      "headerTop": 0,
+      "scrollTop": 0
+    },
+    {
+      "theme": "light",
+      "w": 430,
+      "overflow": false,
+      "ctaRight": 414,
+      "wmWidth": 100.328125,
+      "headerTop": 0,
+      "scrollTop": 0
+    },
+    {
+      "theme": "light",
+      "w": 768,
+      "overflow": false,
+      "ctaRight": 744,
+      "wmWidth": 237.640625,
+      "headerTop": 0,
+      "scrollTop": 0
+    },
+    {
+      "theme": "light",
+      "w": 1280,
+      "overflow": false,
+      "ctaRight": 1248,
+      "wmWidth": 237.640625,
+      "headerTop": 0,
+      "scrollTop": 0
+    },
+    {
+      "theme": "light",
+      "w": 1440,
+      "overflow": false,
+      "ctaRight": 1328,
+      "wmWidth": 237.640625,
+      "headerTop": 0,
+      "scrollTop": 0
+    },
+    {
+      "theme": "light",
+      "w": 1920,
+      "overflow": false,
+      "ctaRight": 1568,
+      "wmWidth": 237.640625,
+      "headerTop": 0,
+      "scrollTop": 0
+    },
+    {
+      "theme": "dark",
+      "w": 320,
+      "overflow": false,
+      "ctaRight": 304,
+      "wmWidth": 100.328125,
+      "headerTop": 0,
+      "scrollTop": 0
+    },
+    {
+      "theme": "dark",
+      "w": 360,
+      "overflow": false,
+      "ctaRight": 344,
+      "wmWidth": 100.328125,
+      "headerTop": 0,
+      "scrollTop": 0
+    },
+    {
+      "theme": "dark",
+      "w": 390,
+      "overflow": false,
+      "ctaRight": 374,
+      "wmWidth": 100.328125,
+      "headerTop": 0,
+      "scrollTop": 0
+    },
+    {
+      "theme": "dark",
+      "w": 430,
+      "overflow": false,
+      "ctaRight": 414,
+      "wmWidth": 100.328125,
+      "headerTop": 0,
+      "scrollTop": 0
+    },
+    {
+      "theme": "dark",
+      "w": 768,
+      "overflow": false,
+      "ctaRight": 744,
+      "wmWidth": 237.640625,
+      "headerTop": 0,
+      "scrollTop": 0
+    },
+    {
+      "theme": "dark",
+      "w": 1280,
+      "overflow": false,
+      "ctaRight": 1248,
+      "wmWidth": 237.640625,
+      "headerTop": 0,
+      "scrollTop": 0
+    },
+    {
+      "theme": "dark",
+      "w": 1440,
+      "overflow": false,
+      "ctaRight": 1328,
+      "wmWidth": 237.640625,
+      "headerTop": 0,
+      "scrollTop": 0
+    },
+    {
+      "theme": "dark",
+      "w": 1920,
+      "overflow": false,
+      "ctaRight": 1568,
+      "wmWidth": 237.640625,
+      "headerTop": 0,
+      "scrollTop": 0
+    }
+  ],
+  "routes": [
+    {
+      "route": "/",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "route": "/services",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "route": "/projects",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "route": "/visualiser",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "route": "/about",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "route": "/insights",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "route": "/careers",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "route": "/contact",
+      "status": 200,
+      "overflow": false
+    }
+  ],
+  "staffPortal": {
+    "mobileDrawerHasStaff": true,
+    "footerStaffVisible": true,
+    "adminSignInRendered": true
+  },
+  "visualiser": {
+    "has248": true,
+    "hasWalls": true,
+    "footerLinkVisible": true
+  },
+  "stroAi": {
+    "replyOk": true,
+    "quoteSubmitted": true,
+    "cleanedUp": true
+  },
+  "reducedMotion": {
+    "introBypassed": true
+  }
+}

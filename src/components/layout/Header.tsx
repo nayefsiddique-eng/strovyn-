@@ -2,11 +2,12 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
-import { Button } from "@/components/ui";
+import { AnimatePresence, motion } from "framer-motion";
+import { Palette } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { StrovynWordmark } from "@/components/brand/StrovynWordmark";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 export interface NavItem {
   label: string;
@@ -16,442 +17,307 @@ export interface NavItem {
 export const navItems: NavItem[] = [
   { label: "Home", href: "/" },
   { label: "Services", href: "/services" },
-  { label: "Projects", href: "/projects" },
-  { label: "Approach", href: "/#approach" },
+  { label: "Our Work", href: "/projects" },
+  { label: "Visualiser", href: "/visualiser" },
   { label: "About", href: "/about" },
   { label: "Insights", href: "/insights" },
-  { label: "Careers", href: "/careers" },
   { label: "Contact", href: "/contact" },
 ];
 
+export const mobileNavItems: NavItem[] = [
+  { label: "Home", href: "/" },
+  { label: "Services", href: "/services" },
+  { label: "Our Work", href: "/projects" },
+  { label: "Wall Colour Visualiser", href: "/visualiser" },
+  { label: "About", href: "/about" },
+  { label: "Insights", href: "/insights" },
+  { label: "Contact", href: "/contact" },
+  { label: "Careers", href: "/careers" },
+];
+
 export interface HeaderProps {
-  /**
-   * If true, header renders with solid ivory background at all times,
-   * bypassing the scroll threshold (useful for pages without dark hero sections).
-   */
   forceSolid?: boolean;
   className?: string;
 }
 
-export const Header: React.FC<HeaderProps> = ({
-  className,
-}) => {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+export const Header: React.FC<HeaderProps> = ({ forceSolid = false, className }) => {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
 
-  // Scroll listener to detect when page is scrolled past ~50px
+  const openMenu = () => {
+    setMenuOpen(true);
+  };
+
+  const closeMenu = (restoreFocus = true) => {
+    setMenuOpen(false);
+    if (restoreFocus) {
+      requestAnimationFrame(() => {
+        menuTriggerRef.current?.focus();
+      });
+    }
+  };
+
   useEffect(() => {
-    const handleScroll = () => {
-      const scrolled = window.scrollY > 50;
-      setIsScrolled(scrolled);
-    };
-
-    // Initial check on mount
-    handleScroll();
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Lock body scroll when mobile menu is open
   useEffect(() => {
-    if (mobileMenuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
+    document.body.style.overflow = menuOpen ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
-  }, [mobileMenuOpen]);
+  }, [menuOpen]);
 
-  // Close mobile menu on route change
   useEffect(() => {
-    setMobileMenuOpen(false);
+    setMenuOpen(false);
   }, [pathname]);
 
-  // Close mobile menu on Escape key press and restore focus to trigger
   useEffect(() => {
-    if (!mobileMenuOpen) return;
+    if (!menuOpen) return;
+    requestAnimationFrame(() => closeButtonRef.current?.focus());
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
-        setMobileMenuOpen(false);
-        requestAnimationFrame(() => menuTriggerRef.current?.focus());
+        closeMenu(true);
+        return;
+      }
+      if (e.key === "Tab" && drawerRef.current) {
+        const focusables = drawerRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [mobileMenuOpen]);
+  }, [menuOpen]);
 
-  const [isDark, setIsDark] = useState(false);
-
-  useEffect(() => {
-    setIsDark(document.documentElement.classList.contains("dark"));
-  }, []);
-
-  const toggleTheme = () => {
-    const willBeDark = !document.documentElement.classList.contains("dark");
-    if (willBeDark) {
-      document.documentElement.classList.add("dark");
-      try {
-        localStorage.setItem("strovyn-theme", "dark");
-      } catch {
-        // Fallback for private browsing storage restrictions
-      }
-      setIsDark(true);
-    } else {
-      document.documentElement.classList.remove("dark");
-      try {
-        localStorage.setItem("strovyn-theme", "light");
-      } catch {
-        // Fallback for private browsing storage restrictions
-      }
-      setIsDark(false);
-    }
-  };
-
-  const isSolid = true; // Reference design uses clean white background with crisp charcoal links
+  const isSolid = scrolled || forceSolid || pathname !== "/";
 
   return (
     <>
       <header
         className={cn(
-          "fixed top-0 left-0 right-0 z-50 w-full border-b backdrop-blur-sm",
-          isScrolled
-            ? "bg-white/96 border-black/[0.08] dark:bg-[#181917]/96 dark:border-white/[0.08]"
-            : "bg-white border-black/[0.04] dark:bg-[#181917] dark:border-white/[0.06]",
+          "fixed top-0 left-0 right-0 z-50 w-full border-b transition-all duration-200",
+          isSolid
+            ? "border-black/10 dark:border-white/12 bg-[#F5F3EF]/95 dark:bg-[#0A0A0A]/95 backdrop-blur-md shadow-sm dark:shadow-none"
+            : "border-black/10 dark:border-white/10 bg-[#F5F3EF]/75 dark:bg-[#0A0A0A]/45 backdrop-blur-sm",
           className
         )}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 md:h-20 gap-3">
-              {/* Far-Left: Unified 3-Line Hamburger Trigger + Brand Wordmark */}
-              <div className="flex items-center gap-3 sm:gap-4 shrink-0">
-                <button
-                  ref={menuTriggerRef}
-                  type="button"
-                  onClick={() => setMobileMenuOpen(true)}
-                  aria-label="Open navigation menu"
-                  aria-expanded={mobileMenuOpen}
-                  aria-controls="site-navigation-drawer"
-                  className={cn(
-                    "flex flex-col justify-center items-center w-9 h-9 gap-[5px] border transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-bronze cursor-pointer",
-                    isSolid
-                      ? "border-warm-grey/35 dark:border-white/15 hover:border-bronze"
-                      : "border-white/25 hover:border-white/60"
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "block w-5 h-[1.5px] transition-colors duration-200",
-                      isSolid ? "bg-charcoal" : "bg-white"
-                    )}
-                  />
-                  <span
-                    className={cn(
-                      "block w-5 h-[1.5px] transition-colors duration-200",
-                      isSolid ? "bg-charcoal" : "bg-white"
-                    )}
-                  />
-                  <span
-                    className={cn(
-                      "block w-5 h-[1.5px] transition-colors duration-200",
-                      isSolid ? "bg-charcoal" : "bg-white"
-                    )}
-                  />
-                </button>
+          <div className="flex items-center justify-between h-16 sm:h-[4.5rem] gap-3 sm:gap-4">
+            <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+              <button
+                ref={menuTriggerRef}
+                type="button"
+                onClick={openMenu}
+                aria-label="Open navigation menu"
+                aria-expanded={menuOpen}
+                aria-controls="site-navigation-drawer"
+                className="inline-flex items-center justify-center w-9 h-9 lg:w-auto lg:px-2.5 lg:gap-2 border border-black/20 dark:border-white/20 hover:border-[#CC0000] dark:hover:border-[#CC0000] text-[#20211F] dark:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CC0000]"
+              >
+                <span className="flex flex-col justify-center items-center gap-[4.5px]" aria-hidden="true">
+                  <span className="block w-4 h-[1.5px] bg-current" />
+                  <span className="block w-4 h-[1.5px] bg-current" />
+                  <span className="block w-4 h-[1.5px] bg-current" />
+                </span>
+                <span className="hidden lg:inline font-mono text-[10px] uppercase tracking-[0.16em]">
+                  Menu
+                </span>
+              </button>
 
-                <Link
-                  href="/"
-                  className="group inline-flex items-center gap-2 focus-visible:outline-none"
-                  aria-label="Strovyn Painting Co. - Return to homepage"
-                >
-                  <span className="font-display font-normal tracking-[0.03em] text-2xl sm:text-3xl text-charcoal uppercase leading-none">
-                    STROVYN
-                  </span>
-                </Link>
-              </div>
+              <Link
+                href="/"
+                className="group inline-flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CC0000]"
+                aria-label="Strovyn Painting Co. - Return to homepage"
+              >
+                <StrovynWordmark variant="header" showSublabel />
+              </Link>
+            </div>
 
-            {/* Center: Desktop Navigation Links */}
             <nav
-              className="hidden lg:flex items-center gap-3 xl:gap-6 min-w-0"
-              aria-label="Main Navigation"
+              aria-label="Primary navigation"
+              className="hidden lg:flex items-center gap-2.5 xl:gap-4 2xl:gap-5"
             >
               {navItems.map((item) => {
                 const isActive =
                   item.href === "/"
                     ? pathname === "/"
-                    : item.href.startsWith("/#")
-                    ? false
-                    : pathname === item.href ||
-                      pathname?.startsWith(`${item.href}/`);
-
+                    : pathname === item.href || pathname?.startsWith(item.href + "/");
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
+                    aria-current={isActive ? "page" : undefined}
                     className={cn(
-                      "group relative py-2 text-[11px] xl:text-xs font-sans uppercase tracking-[0.08em] xl:tracking-[0.15em] whitespace-nowrap transition-colors duration-200",
+                      "relative font-mono text-[10.5px] xl:text-[11px] uppercase tracking-[0.11em] xl:tracking-[0.15em] 2xl:tracking-[0.18em] transition-colors duration-200 whitespace-nowrap py-1",
+                      "after:absolute after:bottom-0 after:left-0 after:h-[1.5px] after:bg-[#CC0000] after:transition-all after:duration-200",
                       isActive
-                        ? isSolid
-                          ? "text-charcoal font-semibold"
-                          : "!text-white font-bold tracking-widest drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]"
-                        : isSolid
-                        ? "text-charcoal/80 hover:text-bronze"
-                        : "!text-white/90 hover:!text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]"
+                        ? "text-[#CC0000] dark:text-[#F43125] after:w-full"
+                        : "text-[#67645F] dark:text-zinc-300 hover:text-[#20211F] dark:hover:text-white after:w-0 hover:after:w-full"
                     )}
                   >
-                    <span>{item.label}</span>
-                    {/* Architectural Brand-Red Underline that slides in from left */}
-                    <span
-                      className={cn(
-                        "absolute bottom-0 left-0 h-[2px] bg-brand-red transition-all duration-300 ease-out origin-left",
-                        isActive ? "w-full" : "w-0 group-hover:w-full"
-                      )}
-                      aria-hidden="true"
-                    />
+                    {item.label}
                   </Link>
                 );
               })}
             </nav>
 
-            {/* Right: Theme Toggle, Desktop CTA & Mobile Hamburger */}
-            <div className="flex items-center gap-3 sm:gap-4">
-              {/* Theme Toggle Button (40x40px Minimal Circular Toggle) */}
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
-                className="w-10 h-10 rounded-full border border-warm-grey/40 dark:border-white/20 hover:border-bronze dark:hover:border-bronze flex items-center justify-center transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-bronze cursor-pointer bg-transparent"
+            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+              <ThemeToggle />
+              <Link
+                href="/#quote"
+                aria-label="Get a Quote"
+                className="inline-flex items-center gap-1 sm:gap-2 rounded-full bg-[#CC0000] hover:bg-[#20211F] dark:hover:bg-white text-white dark:hover:text-[#0A0A0A] px-2.5 min-[360px]:px-3 sm:px-4 xl:px-5 py-2 sm:py-2.5 font-mono text-[9px] sm:text-[11px] uppercase tracking-[0.1em] sm:tracking-[0.16em] whitespace-nowrap transition-all duration-200 active:scale-[0.98]"
               >
-                {/* Moon Icon for Light Mode (hidden in Dark Mode) */}
-                <svg
-                  className="w-4 h-4 text-charcoal transition-transform duration-300 motion-safe:hover:-rotate-12 block dark:hidden"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                </svg>
-
-                {/* Sun Icon for Dark Mode (hidden in Light Mode) */}
-                <svg
-                  className="w-4 h-4 text-white transition-transform duration-300 motion-safe:hover:rotate-45 hidden dark:block"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="12" r="5" />
-                  <line x1="12" y1="1" x2="12" y2="3" />
-                  <line x1="12" y1="21" x2="12" y2="23" />
-                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-                  <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-                  <line x1="1" y1="12" x2="3" y2="12" />
-                  <line x1="21" y1="12" x2="23" y2="12" />
-                  <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-                  <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-                </svg>
-              </button>
-
-              <div className="hidden sm:block shrink-0">
-                <Link
-                  href="/contact"
-                  className="inline-flex items-center justify-center whitespace-nowrap bg-[#111110] hover:bg-black !text-white hover:!text-white px-4 xl:px-6 py-2.5 font-mono text-xs uppercase tracking-[0.16em] xl:tracking-[0.18em] font-semibold transition-colors shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-red"
-                >
-                  <span className="!text-white font-semibold">GET A QUOTE</span>
-                </Link>
-              </div>
+                <span className="min-[360px]:hidden">Quote</span>
+                <span className="hidden min-[360px]:inline lg:hidden">Get Quote</span>
+                <span className="hidden lg:inline">Get a Quote</span>
+                <span aria-hidden="true">&#8599;</span>
+              </Link>
             </div>
           </div>
         </div>
       </header>
 
-      {/* Unified Left-Triggered Navigation Drawer */}
       <AnimatePresence>
-        {mobileMenuOpen && (
+        {menuOpen && (
           <motion.div
-            id="site-navigation-drawer"
-            key="mobile-nav-menu"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.25, ease: [0.25, 1, 0.5, 1] }}
-            className="fixed inset-0 z-[60] bg-ivory text-charcoal flex flex-col justify-between overflow-y-auto"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Site Navigation Menu"
+            transition={{ duration: 0.18 }}
+            onClick={() => closeMenu(true)}
+            className="fixed inset-0 z-[70] bg-black/50 backdrop-blur-[2px] flex justify-start"
           >
-            {/* Top Bar inside Menu */}
-            <div className="border-b border-warm-grey/30">
-              <div className="max-w-7xl mx-auto px-6 sm:px-8 py-5 flex items-center justify-between">
-                <Link
-                  href="/"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="inline-flex items-start"
-                >
-                  <div className="w-[100px]">
-                    <Image
-                      src="/images/strovyn-logo.png"
-                      alt="Strovyn Painting Co."
-                      width={636}
-                      height={317}
-                      className="w-full h-auto"
-                    />
-                  </div>
-                </Link>
-
-                {/* Close Button (X) */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    requestAnimationFrame(() => menuTriggerRef.current?.focus());
-                  }}
-                  aria-label="Close mobile navigation menu"
-                  className="w-10 h-10 flex items-center justify-center text-charcoal hover:text-bronze transition-colors focus:outline-none cursor-pointer"
-                >
-                  <svg
-                    className="w-6 h-6"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
+            <motion.div
+              ref={drawerRef}
+              id="site-navigation-drawer"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Site Navigation"
+              initial={{ x: -24, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              exit={{ x: -24, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full lg:max-w-md h-full bg-[#F5F3EF] dark:bg-[#0A0A0A] text-[#20211F] dark:text-white flex flex-col justify-between p-6 overflow-y-auto lg:border-r border-black/10 dark:border-white/12 shadow-2xl"
+            >
+              <div className="flex items-center justify-between border-b border-black/10 dark:border-white/10 pb-4">
+                <StrovynWordmark variant="header" />
+                <div className="flex items-center gap-2.5">
+                  <ThemeToggle />
+                  <button
+                    ref={closeButtonRef}
+                    type="button"
+                    onClick={() => closeMenu(true)}
+                    aria-label="Close navigation menu"
+                    className="w-10 h-10 flex items-center justify-center border border-black/15 dark:border-white/20 text-[#20211F] dark:text-white hover:border-[#CC0000] text-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CC0000]"
                   >
-                    <path
-                      strokeLinecap="square"
-                      strokeLinejoin="miter"
-                      d="M6 18L18 6M6 6l12 12"
-                    />
-                  </svg>
-                </button>
+                    &#10005;
+                  </button>
+                </div>
               </div>
-            </div>
 
-            {/* Navigation Links */}
-            <div className="max-w-7xl w-full mx-auto px-6 sm:px-8 py-8 flex-1 flex flex-col justify-center">
-              <nav
-                className="flex flex-col divide-y divide-warm-grey/20 border-y border-warm-grey/20"
-                aria-label="Drawer Navigation Links"
-              >
-                {navItems.map((item, index) => {
-                  const isActive =
-                    item.href === "/"
-                      ? pathname === "/"
-                      : item.href.startsWith("/#")
-                      ? false
-                      : pathname === item.href ||
-                        pathname?.startsWith(`${item.href}/`);
-
-                  return (
-                    <motion.div
-                      key={item.href}
-                      initial={{ opacity: 0, x: -16 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{
-                        delay: 0.04 * index,
-                        duration: 0.3,
-                        ease: [0.25, 1, 0.5, 1],
-                      }}
-                    >
-                      <Link
-                        href={item.href}
-                        onClick={() => setMobileMenuOpen(false)}
-                        className={cn(
-                          "group py-3.5 sm:py-4 flex items-center justify-between text-xl sm:text-2xl type-card-title uppercase tracking-[0.02em] transition-colors",
-                          isActive
-                            ? "text-bronze"
-                            : "text-charcoal hover:text-bronze"
-                        )}
-                      >
-                        <span className="flex items-center gap-4">
-                          <span className="font-sans text-xs tracking-[0.14em] text-warm-grey-dark uppercase font-normal">
-                            0{index + 1}
-                          </span>
-                          <span>{item.label}</span>
-                        </span>
-                        <span
-                          className={cn(
-                            "text-sm font-sans tracking-[0.1em] uppercase transition-transform duration-200 group-hover:translate-x-1",
-                            isActive ? "text-bronze" : "text-warm-grey"
-                          )}
-                        >
-                          →
-                        </span>
-                      </Link>
-                    </motion.div>
-                  );
-                })}
-              </nav>
-
-              {/* Clearly Separated Staff Portal Access */}
-              <div className="mt-6 pt-5 border-t border-warm-grey/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="my-6 space-y-6">
                 <div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-warm-grey-dark">
-                    STROVYN INTERNAL
+                  <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#67645F] dark:text-zinc-400 mb-2">
+                    Explore Strovyn
                   </p>
-                  <p className="font-sans text-xs text-charcoal-muted mt-0.5">
-                    Business CMS &amp; Studio Operations
-                  </p>
+                  <nav aria-label="Drawer navigation" className="flex flex-col divide-y divide-black/10 dark:divide-white/10">
+                    {mobileNavItems.map((item, idx) => {
+                      const isActive =
+                        item.href === "/"
+                          ? pathname === "/"
+                          : pathname === item.href || pathname?.startsWith(item.href + "/");
+                      const isVisualiser = item.href === "/visualiser";
+                      return (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          aria-current={isActive ? "page" : undefined}
+                          onClick={() => closeMenu(false)}
+                          className="flex items-center justify-between py-3 group"
+                        >
+                          <div className="flex items-baseline gap-3.5">
+                            <span className="font-mono text-xs text-[#CC0000]">
+                              0{idx + 1}
+                            </span>
+                            <span
+                              className={cn(
+                                "font-display text-2xl uppercase tracking-tight transition-colors inline-flex items-center gap-2.5",
+                                isActive
+                                  ? "text-[#CC0000] dark:text-[#F43125]"
+                                  : "text-[#20211F] dark:text-white group-hover:text-[#CC0000]"
+                              )}
+                            >
+                              {isVisualiser && (
+                                <Palette size={19} className="text-[#CC0000] shrink-0 self-center" aria-hidden="true" />
+                              )}
+                              <span>{item.label}</span>
+                            </span>
+                          </div>
+                          <span className="font-mono text-[#67645F] dark:text-zinc-400 group-hover:text-[#20211F] dark:group-hover:text-white">
+                            &rarr;
+                          </span>
+                        </Link>
+                      );
+                    })}
+                  </nav>
                 </div>
-                <Link
-                  href="/admin"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="inline-flex items-center justify-center gap-2 border border-charcoal/30 hover:border-bronze px-4 py-2.5 font-mono text-xs uppercase tracking-[0.16em] text-charcoal hover:text-bronze transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-bronze"
-                >
-                  <svg
-                    className="w-3.5 h-3.5"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                  </svg>
-                  <span>Staff Sign In</span>
-                </Link>
-              </div>
-            </div>
 
-            {/* Bottom Callout & Action */}
-            <div className="border-t border-warm-grey/30 bg-ivory">
-              <div className="max-w-7xl mx-auto px-6 sm:px-8 py-6 flex flex-col gap-4">
-                <Button
-                  href="/contact"
-                  variant="primary"
-                  size="md"
-                  className="w-full justify-center tracking-[0.14em]"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  Get a Quote
-                </Button>
-                <div className="flex flex-col sm:flex-row items-center justify-between text-xs tracking-[0.1em] text-charcoal-muted uppercase font-sans gap-2 text-center sm:text-left pt-2">
-                  <span>Adelaide, South Australia</span>
-                  <a
-                    href="https://wa.me/61406646061"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-charcoal transition-colors"
+                <div className="pt-4 border-t border-black/15 dark:border-white/15">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#CC0000] mb-2">
+                    Business Access
+                  </p>
+                  <Link
+                    href="/admin"
+                    onClick={() => closeMenu(false)}
+                    className="flex items-center justify-between px-4 py-3 border border-black/15 dark:border-white/15 bg-white/70 dark:bg-white/[0.04] hover:border-[#CC0000] transition-colors group"
                   >
-                    WhatsApp: +61 406 646 061
-                  </a>
+                    <div>
+                      <span className="block font-mono text-xs uppercase tracking-[0.16em] font-semibold text-[#20211F] dark:text-white group-hover:text-[#CC0000]">
+                        Staff Portal
+                      </span>
+                      <span className="block font-sans text-[11px] text-[#67645F] dark:text-zinc-400">
+                        Authorised Staff Sign In &amp; Business CMS
+                      </span>
+                    </div>
+                    <span className="font-mono text-xs text-[#CC0000]">&rarr;</span>
+                  </Link>
                 </div>
               </div>
-            </div>
+
+              <div className="space-y-3 border-t border-black/10 dark:border-white/10 pt-4">
+                <Link
+                  href="/#quote"
+                  onClick={() => closeMenu(false)}
+                  className="block w-full text-center rounded-full bg-[#CC0000] hover:bg-[#20211F] dark:hover:bg-white text-white dark:hover:text-[#0A0A0A] py-3.5 font-mono text-xs uppercase tracking-[0.2em] transition-colors"
+                >
+                  Get a Quote &rarr;
+                </Link>
+                <p className="text-center font-mono text-[10px] uppercase tracking-[0.24em] text-[#67645F] dark:text-zinc-500">
+                  Adelaide, South Australia
+                </p>
+              </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

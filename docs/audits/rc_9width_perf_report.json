@@ -1,0 +1,229 @@
+{
+  "passed": false,
+  "errors": [
+    "FAQ search/expand failed"
+  ],
+  "widths": [
+    {
+      "theme": "light",
+      "w": 320,
+      "overflow": false,
+      "ctaRight": 304,
+      "headerTop": 0,
+      "errorCount": 0
+    },
+    {
+      "theme": "light",
+      "w": 360,
+      "overflow": false,
+      "ctaRight": 344,
+      "headerTop": 0,
+      "errorCount": 0
+    },
+    {
+      "theme": "light",
+      "w": 390,
+      "overflow": false,
+      "ctaRight": 374,
+      "headerTop": 0,
+      "errorCount": 0
+    },
+    {
+      "theme": "light",
+      "w": 430,
+      "overflow": false,
+      "ctaRight": 414,
+      "headerTop": 0,
+      "errorCount": 0
+    },
+    {
+      "theme": "light",
+      "w": 768,
+      "overflow": false,
+      "ctaRight": 744,
+      "headerTop": 0,
+      "errorCount": 0
+    },
+    {
+      "theme": "light",
+      "w": 1024,
+      "overflow": false,
+      "ctaRight": 1024,
+      "headerTop": 0,
+      "errorCount": 0
+    },
+    {
+      "theme": "light",
+      "w": 1280,
+      "overflow": false,
+      "ctaRight": 1248,
+      "headerTop": 0,
+      "errorCount": 0
+    },
+    {
+      "theme": "light",
+      "w": 1440,
+      "overflow": false,
+      "ctaRight": 1328,
+      "headerTop": 0,
+      "errorCount": 0
+    },
+    {
+      "theme": "light",
+      "w": 1920,
+      "overflow": false,
+      "ctaRight": 1568,
+      "headerTop": 0,
+      "errorCount": 0
+    },
+    {
+      "theme": "dark",
+      "w": 320,
+      "overflow": false,
+      "ctaRight": 304,
+      "headerTop": 0,
+      "errorCount": 0
+    },
+    {
+      "theme": "dark",
+      "w": 360,
+      "overflow": false,
+      "ctaRight": 344,
+      "headerTop": 0,
+      "errorCount": 0
+    },
+    {
+      "theme": "dark",
+      "w": 390,
+      "overflow": false,
+      "ctaRight": 374,
+      "headerTop": 0,
+      "errorCount": 0
+    },
+    {
+      "theme": "dark",
+      "w": 430,
+      "overflow": false,
+      "ctaRight": 414,
+      "headerTop": 0,
+      "errorCount": 0
+    },
+    {
+      "theme": "dark",
+      "w": 768,
+      "overflow": false,
+      "ctaRight": 744,
+      "headerTop": 0,
+      "errorCount": 0
+    },
+    {
+      "theme": "dark",
+      "w": 1024,
+      "overflow": false,
+      "ctaRight": 1024,
+      "headerTop": 0,
+      "errorCount": 0
+    },
+    {
+      "theme": "dark",
+      "w": 1280,
+      "overflow": false,
+      "ctaRight": 1248,
+      "headerTop": 0,
+      "errorCount": 0
+    },
+    {
+      "theme": "dark",
+      "w": 1440,
+      "overflow": false,
+      "ctaRight": 1328,
+      "headerTop": 0,
+      "errorCount": 0
+    },
+    {
+      "theme": "dark",
+      "w": 1920,
+      "overflow": false,
+      "ctaRight": 1568,
+      "headerTop": 0,
+      "errorCount": 0
+    }
+  ],
+  "routes": [
+    {
+      "route": "/",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "route": "/services",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "route": "/services/interior-architectural-painting",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "route": "/projects",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "route": "/projects/the-north-adelaide-residence",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "route": "/about",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "route": "/insights",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "route": "/careers",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "route": "/contact",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "route": "/feedback",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "route": "/visualiser",
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "route": "/admin",
+      "status": 200,
+      "overflow": false
+    }
+  ],
+  "interactive": {
+    "faq": {
+      "faqCount": 3,
+      "faqExpanded": false
+    },
+    "visualiser": {
+      "has248": true,
+      "sliderVal": "70"
+    }
+  },
+  "mobilePerformance": {
+    "lcpMs": 568,
+    "cls": 0,
+    "drawerResponseMs": 347
+  }
+}

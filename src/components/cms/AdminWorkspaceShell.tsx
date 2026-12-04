@@ -33,6 +33,8 @@ function getModuleIcon(id: AdminModuleId) {
       return <FileText className="w-4 h-4" aria-hidden="true" />;
     case 'projects':
       return <FolderKanban className="w-4 h-4" aria-hidden="true" />;
+    case 'featured-connections':
+      return <Users className="w-4 h-4" aria-hidden="true" />;
     case 'testimonials':
       return <MessageSquareQuote className="w-4 h-4" aria-hidden="true" />;
     case 'careers':

@@ -2,6 +2,10 @@
 
 import React, { useRef, useState } from 'react';
 import {
+  DESIGN_PREVIEW_FORM_NOTICE,
+  IS_CLIENT_DESIGN_PREVIEW,
+} from '@/lib/previewClient';
+import {
   AlertTriangle,
   CheckCircle2,
   FileText,
@@ -153,6 +157,11 @@ export function PublicInsuranceSection({ status }: PublicInsuranceSectionProps) 
       }
     }
 
+    if (IS_CLIENT_DESIGN_PREVIEW) {
+      setErrorMessage(DESIGN_PREVIEW_FORM_NOTICE);
+      return;
+    }
+
     if (!idempotencyKeyRef.current) {
       idempotencyKeyRef.current = makeClientIdempotencyKey();
     }
@@ -244,8 +253,8 @@ export function PublicInsuranceSection({ status }: PublicInsuranceSectionProps) 
         {/* Left Editorial Introduction */}
         <div className="lg:col-span-5 space-y-6">
           <div>
-            <span className="font-sans text-xs uppercase tracking-[0.2em] text-bronze font-medium block mb-3">
-              [ 03 / GOVERNANCE &amp; ENQUIRIES ]
+            <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#A70401] dark:text-[#F43125] block mb-3">
+              Governance &amp; Enquiries
             </span>
             <h2
               id="public-liability-insurance-heading"
@@ -384,6 +393,14 @@ export function PublicInsuranceSection({ status }: PublicInsuranceSectionProps) 
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+              {IS_CLIENT_DESIGN_PREVIEW && (
+                <div
+                  role="note"
+                  className="p-3.5 bg-ivory-dark/60 dark:bg-[#222320] border border-warm-grey/40 dark:border-white/15 font-mono text-[11px] uppercase tracking-[0.14em] text-charcoal/80 dark:text-[#E5E2DC]"
+                >
+                  {DESIGN_PREVIEW_FORM_NOTICE}
+                </div>
+              )}
               {/* Honeypot anti-spam field */}
               <div className="hidden" aria-hidden="true">
                 <label htmlFor="ins-website-hp">Website</label>

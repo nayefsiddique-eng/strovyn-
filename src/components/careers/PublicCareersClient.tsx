@@ -4,7 +4,12 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
+import { PageHero } from '@/components/layout/PageHero';
 import type { PublicVacancyItem } from '@/lib/cms/publicCareers';
+import {
+  DESIGN_PREVIEW_FORM_NOTICE,
+  IS_CLIENT_DESIGN_PREVIEW,
+} from '@/lib/previewClient';
 
 function formatDeadline(iso: string | null): string | null {
   if (!iso) return null;
@@ -58,6 +63,10 @@ export function PublicCareersClient({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (loading || uploadingResume) return;
+    if (IS_CLIENT_DESIGN_PREVIEW) {
+      setErrorMsg(DESIGN_PREVIEW_FORM_NOTICE);
+      return;
+    }
     setLoading(true);
     setErrorMsg('');
 
@@ -106,18 +115,12 @@ export function PublicCareersClient({
 
   return (
     <main className="w-full min-h-screen bg-ivory text-charcoal">
-      {/* Header */}
-      <section className="relative pt-36 pb-16 md:pt-44 md:pb-24 border-b border-warm-grey/30 px-6 sm:px-8 lg:px-12 max-w-7xl mx-auto">
-        <span className="font-sans text-xs uppercase tracking-[0.2em] text-bronze font-medium block mb-4">
-          [ 01 / THE GUILD OF MASTER FINISHERS ]
-        </span>
-        <h1 className="type-page-title text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-charcoal max-w-4xl mb-8">
-          Careers in Architectural Craftsmanship
-        </h1>
-        <p className="font-sans text-lg sm:text-xl text-charcoal/80 max-w-2xl leading-relaxed">
-          We operate not as high-volume commodity painters, but as a disciplined finishing guild. We respect the trade, invest in surgical tooling, and reward uncompromising quality.
-        </p>
-      </section>
+      <PageHero
+        eyebrow="The Guild of Master Finishers"
+        title="Careers in Architectural Craftsmanship"
+        description="We operate not as high-volume commodity painters, but as a disciplined finishing guild. We respect the trade, invest in surgical tooling, and reward uncompromising quality."
+        breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Careers' }]}
+      />
 
       {/* Openings Section */}
       <section className="py-20 px-6 sm:px-8 lg:px-12 max-w-7xl mx-auto border-b border-warm-grey/30">
@@ -241,6 +244,14 @@ export function PublicCareersClient({
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-6">
+              {IS_CLIENT_DESIGN_PREVIEW && (
+                <div
+                  role="note"
+                  className="p-3.5 bg-ivory-dark/60 dark:bg-[#222320] border border-warm-grey/40 dark:border-white/15 font-mono text-[11px] uppercase tracking-[0.14em] text-charcoal/80 dark:text-[#E5E2DC]"
+                >
+                  {DESIGN_PREVIEW_FORM_NOTICE}
+                </div>
+              )}
               {errorMsg && (
                 <div
                   role="alert"
@@ -373,6 +384,10 @@ export function PublicCareersClient({
                   onChange={async (e) => {
                     const file = e.target.files?.[0];
                     if (!file) return;
+                    if (IS_CLIENT_DESIGN_PREVIEW) {
+                      setErrorMsg(DESIGN_PREVIEW_FORM_NOTICE);
+                      return;
+                    }
                     setUploadingResume(true);
                     setErrorMsg('');
                     const fd = new FormData();
@@ -414,7 +429,7 @@ export function PublicCareersClient({
                       setUploadingResume(false);
                     }
                   }}
-                  className="text-xs file:mr-3 file:py-1.5 file:px-3 file:border-0 file:bg-charcoal file:text-white file:text-xs file:font-sans file:cursor-pointer"
+                  className="w-full max-w-full min-w-0 text-xs file:mr-3 file:py-1.5 file:px-3 file:border-0 file:bg-[#161413] file:text-white dark:file:bg-[#2F2D27] dark:file:text-[#F5F3EF] file:text-xs file:font-sans file:cursor-pointer"
                 />
                 {uploadingResume && (
                   <span className="text-xs text-bronze animate-pulse block">

@@ -47,6 +47,9 @@ async function main() {
   const serviceMod = await jiti.import(
     path.join(REPO_ROOT, 'src', 'lib', 'ai', 'stroChatService.ts')
   );
+  const intentMod = await jiti.import(
+    path.join(REPO_ROOT, 'src', 'lib', 'ai', 'stroIntentClassifier.ts')
+  );
   const routeMod = await jiti.import(
     path.join(REPO_ROOT, 'src', 'app', 'api', 'ai-assistant', 'route.ts')
   );
@@ -66,7 +69,8 @@ async function main() {
     generateStroConversationalReply,
   } = serviceMod;
 
-  const { classifyStroIntent, POST } = routeMod;
+  const { classifyStroIntent } = intentMod;
+  const { POST } = routeMod;
 
   console.log('================================================================');
   console.log('STRO AI — CONVERSATIONAL RESPONSE FORMATTING REGRESSION SUITE');

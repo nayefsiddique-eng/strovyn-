@@ -30,19 +30,19 @@ export type ButtonProps = ButtonBaseProps &
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    "bg-bronze text-white border border-bronze hover:bg-bronze-hover hover:border-bronze-hover active:bg-[#5A452C]",
+    "bg-[#A70401] text-white border border-[#A70401] hover:bg-[#161413] hover:border-[#161413] active:bg-[#0B0A09] dark:hover:bg-[#F5F3EF] dark:hover:text-[#131211] dark:hover:border-[#F5F3EF]",
   secondary:
-    "bg-charcoal text-white border border-charcoal hover:bg-[#2D2E2B] hover:border-[#2D2E2B] active:bg-[#1A1B19]",
+    "bg-[#161413] text-[#F7F5F2] border border-[#161413] hover:bg-[#A70401] hover:border-[#A70401] hover:text-white active:bg-[#850301] dark:bg-[#F5F3EF] dark:text-[#131211] dark:border-[#F5F3EF] dark:hover:bg-[#F43125] dark:hover:text-white dark:hover:border-[#F43125]",
   outline:
-    "bg-transparent text-charcoal border border-charcoal hover:bg-charcoal hover:text-white active:bg-charcoal/90",
+    "bg-transparent text-charcoal border border-charcoal/80 hover:bg-[#161413] hover:text-white hover:border-[#161413] dark:text-[#F5F3EF] dark:border-[#2F2D27] dark:hover:bg-[#F43125] dark:hover:border-[#F43125] dark:hover:text-white",
   ghost:
-    "bg-transparent text-charcoal border border-transparent hover:border-warm-grey/40 hover:bg-charcoal/[0.04] active:bg-charcoal/[0.08]",
+    "bg-transparent text-charcoal border border-transparent hover:border-border hover:bg-charcoal/[0.04] dark:text-[#F5F3EF] dark:hover:bg-white/[0.06]",
 };
 
 const sizeStyles: Record<ButtonSize, string> = {
-  sm: "px-4 py-2 text-xs tracking-[0.12em]",
-  md: "px-6 py-3 text-xs sm:text-sm tracking-[0.14em]",
-  lg: "px-8 py-4 text-sm sm:text-base tracking-[0.16em]",
+  sm: "px-4 py-2 text-[11px] tracking-[0.16em] sm:tracking-[0.18em]",
+  md: "px-5 sm:px-6 py-3 text-[11px] sm:text-xs tracking-[0.16em] sm:tracking-[0.2em]",
+  lg: "px-5 sm:px-8 py-3.5 sm:py-4 text-[11px] sm:text-xs tracking-[0.14em] sm:tracking-[0.2em]",
 };
 
 export const Button = React.forwardRef<
@@ -68,9 +68,9 @@ export const Button = React.forwardRef<
     const isDisabled = disabled || loading;
 
     const baseStyles = cn(
-      "relative inline-flex items-center justify-center font-medium uppercase font-sans",
+      "relative inline-flex items-center justify-center max-w-full font-normal uppercase font-mono",
       "rounded-none shadow-none text-center cursor-pointer select-none",
-      "transition-colors duration-200 ease-out focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-bronze focus-visible:ring-offset-2",
+      "transition-colors duration-200 ease-out focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#A70401] focus-visible:ring-offset-2",
       variantStyles[variant],
       sizeStyles[size],
       isDisabled &&

@@ -301,14 +301,14 @@ export const CircularColourWheel: React.FC<CircularColourWheelProps> = ({
             <div className="min-w-0 flex-1 px-1">
               <p
                 className={`font-sans text-[11px] sm:text-xs font-semibold leading-tight line-clamp-2 ${
-                  centerLight ? 'text-charcoal' : 'text-white'
+                  centerLight ? 'text-[#161413]' : 'text-white'
                 }`}
               >
                 {activeColour.name}
               </p>
               <p
                 className={`mt-1 font-mono text-[10px] uppercase tracking-[0.16em] ${
-                  centerLight ? 'text-charcoal/75' : 'text-white/80'
+                  centerLight ? 'text-[#161413]/85' : 'text-white/90'
                 }`}
               >
                 {activeColour.hex}

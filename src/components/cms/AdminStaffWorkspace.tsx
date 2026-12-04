@@ -6,6 +6,16 @@ import { MailPlus, RefreshCw, ShieldCheck, UserCheck, UserX, XCircle } from 'luc
 import type { EditorialRole } from '@/lib/cms/roles';
 import type { StaffDirectorySnapshot } from '@/lib/cms/staffManagementService';
 
+function isDisposableQaEmail(email: string): boolean {
+  const e = email.trim().toLowerCase();
+  return (
+    e.endsWith('.invalid') ||
+    e.endsWith('.example') ||
+    e.endsWith('.test') ||
+    e.endsWith('@example.com')
+  );
+}
+
 function formatTimestamp(iso: string | null | undefined): string {
   if (!iso) return 'Never';
   const d = new Date(iso);
@@ -129,8 +139,15 @@ export function AdminStaffWorkspace({
     }
   };
 
+  const visibleStaff = snapshot.staff.filter(
+    (member) => member.is_active || !isDisposableQaEmail(member.email)
+  );
+  const visibleInvitations = snapshot.invitations.filter(
+    (inv) => inv.status === 'pending' || !isDisposableQaEmail(inv.email)
+  );
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 min-w-0 max-w-full overflow-x-hidden">
       {/* Header */}
       <section className="bg-white border border-warm-grey/60 p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
@@ -242,7 +259,7 @@ export function AdminStaffWorkspace({
       {/* Staff Directory */}
       <section className="bg-white border border-warm-grey/60 p-6">
         <h2 className="font-mono text-xs uppercase tracking-[0.18em] text-charcoal font-semibold mb-4">
-          Staff Directory ({snapshot.staff.length})
+          Staff Directory ({visibleStaff.length})
         </h2>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs sm:text-sm">
@@ -256,7 +273,7 @@ export function AdminStaffWorkspace({
               </tr>
             </thead>
             <tbody className="divide-y divide-warm-grey/25">
-              {snapshot.staff.map((member) => {
+              {visibleStaff.map((member) => {
                 const isBusy = busyKey === `staff:${member.id}`;
                 return (
                   <tr key={member.id}>
@@ -333,9 +350,9 @@ export function AdminStaffWorkspace({
       {/* Invitations */}
       <section className="bg-white border border-warm-grey/60 p-6">
         <h2 className="font-mono text-xs uppercase tracking-[0.18em] text-charcoal font-semibold mb-4">
-          Employee Invitations ({snapshot.invitations.length})
+          Employee Invitations ({visibleInvitations.length})
         </h2>
-        {snapshot.invitations.length === 0 ? (
+        {visibleInvitations.length === 0 ? (
           <p className="font-sans text-xs text-warm-grey-dark">
             No employee invitations have been sent yet.
           </p>
@@ -352,7 +369,7 @@ export function AdminStaffWorkspace({
                 </tr>
               </thead>
               <tbody className="divide-y divide-warm-grey/25">
-                {snapshot.invitations.map((inv) => {
+                {visibleInvitations.map((inv) => {
                   const canManage = inv.status === 'pending' || inv.status === 'expired';
                   return (
                     <tr key={inv.id}>

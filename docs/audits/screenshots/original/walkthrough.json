@@ -1,0 +1,491 @@
+{
+  "url": "https://strovynpainting.netlify.app",
+  "reachable": true,
+  "viewports": {
+    "desktop-1440": {
+      "status": 200,
+      "title": "Strovyn Painting Co. | Premium Painters Adelaide, South Australia",
+      "headerLinks": [
+        {
+          "text": "STROVYN",
+          "href": "/",
+          "visible": true
+        },
+        {
+          "text": "Home",
+          "href": "/",
+          "visible": true
+        },
+        {
+          "text": "Services",
+          "href": "/services",
+          "visible": true
+        },
+        {
+          "text": "Projects",
+          "href": "/projects",
+          "visible": true
+        },
+        {
+          "text": "Approach",
+          "href": "/#approach",
+          "visible": true
+        },
+        {
+          "text": "About",
+          "href": "/about",
+          "visible": true
+        },
+        {
+          "text": "Insights",
+          "href": "/insights",
+          "visible": true
+        },
+        {
+          "text": "Careers",
+          "href": "/careers",
+          "visible": true
+        },
+        {
+          "text": "Contact",
+          "href": "/contact",
+          "visible": true
+        },
+        {
+          "text": "GET A QUOTE",
+          "href": "/contact",
+          "visible": true
+        }
+      ],
+      "footerLinks": [
+        {
+          "text": "Get a Quote",
+          "href": "/contact"
+        },
+        {
+          "text": "",
+          "href": "/"
+        },
+        {
+          "text": "WhatsApp (0406 646 061)",
+          "href": "https://wa.me/61406646061"
+        },
+        {
+          "text": "Quote Form",
+          "href": "/contact"
+        },
+        {
+          "text": "Wall Visualiser",
+          "href": "/visualiser"
+        },
+        {
+          "text": "Interior Architectural Painting",
+          "href": "/services/interior-architectural-painting"
+        },
+        {
+          "text": "Exterior Facade Restoration",
+          "href": "/services/exterior-facade-restoration"
+        },
+        {
+          "text": "Fine Cabinetry & Millwork",
+          "href": "/services/fine-cabinetry-millwork"
+        },
+        {
+          "text": "Artisanal Plasters & Lime",
+          "href": "/services/artisanal-plasters-lime-washes"
+        },
+        {
+          "text": "Historic & Heritage Conservation",
+          "href": "/services/historic-heritage-conservation"
+        },
+        {
+          "text": "Commercial & Hospitality",
+          "href": "/services/commercial-hospitality-finishes"
+        },
+        {
+          "text": "Wall Colour Visualiser",
+          "href": "/visualiser"
+        },
+        {
+          "text": "About",
+          "href": "/about"
+        },
+        {
+          "text": "Projects",
+          "href": "/projects"
+        },
+        {
+          "text": "Insights",
+          "href": "/insights"
+        },
+        {
+          "text": "Careers",
+          "href": "/careers"
+        },
+        {
+          "text": "Contact",
+          "href": "/contact"
+        },
+        {
+          "text": "Book On-Site Adelaide Assessment →",
+          "href": "/contact"
+        },
+        {
+          "text": "+61 406 646 061",
+          "href": "https://wa.me/61406646061"
+        }
+      ],
+      "headings": [
+        "Transforming Spaces. Perfecting Every Finish.",
+        "More Than A Coat Of Paint.",
+        "Our Architectural Finishing Expertise.",
+        "The Finish Speaks. So Do Our Clients.",
+        "EXPLORE COLOURS & FINISHES",
+        "The Strovyn Approach.",
+        "Endorsements from architects, builders, and estate owners.",
+        "Perspectives on Paint, Space & Craft.",
+        "Frequently Asked Questions",
+        "STARTYOURPROJECT.",
+        "Let's Create Something Beautiful"
+      ],
+      "floatingBtns": [],
+      "overflow": false
+    },
+    "tablet-768": {
+      "status": 200,
+      "title": "Strovyn Painting Co. | Premium Painters Adelaide, South Australia",
+      "headerLinks": [
+        {
+          "text": "STROVYN",
+          "href": "/",
+          "visible": true
+        },
+        {
+          "text": "Home",
+          "href": "/",
+          "visible": false
+        },
+        {
+          "text": "Services",
+          "href": "/services",
+          "visible": false
+        },
+        {
+          "text": "Projects",
+          "href": "/projects",
+          "visible": false
+        },
+        {
+          "text": "Approach",
+          "href": "/#approach",
+          "visible": false
+        },
+        {
+          "text": "About",
+          "href": "/about",
+          "visible": false
+        },
+        {
+          "text": "Insights",
+          "href": "/insights",
+          "visible": false
+        },
+        {
+          "text": "Careers",
+          "href": "/careers",
+          "visible": false
+        },
+        {
+          "text": "Contact",
+          "href": "/contact",
+          "visible": false
+        },
+        {
+          "text": "GET A QUOTE",
+          "href": "/contact",
+          "visible": true
+        }
+      ],
+      "footerLinks": [
+        {
+          "text": "Get a Quote",
+          "href": "/contact"
+        },
+        {
+          "text": "",
+          "href": "/"
+        },
+        {
+          "text": "WhatsApp (0406 646 061)",
+          "href": "https://wa.me/61406646061"
+        },
+        {
+          "text": "Quote Form",
+          "href": "/contact"
+        },
+        {
+          "text": "Wall Visualiser",
+          "href": "/visualiser"
+        },
+        {
+          "text": "Interior Architectural Painting",
+          "href": "/services/interior-architectural-painting"
+        },
+        {
+          "text": "Exterior Facade Restoration",
+          "href": "/services/exterior-facade-restoration"
+        },
+        {
+          "text": "Fine Cabinetry & Millwork",
+          "href": "/services/fine-cabinetry-millwork"
+        },
+        {
+          "text": "Artisanal Plasters & Lime",
+          "href": "/services/artisanal-plasters-lime-washes"
+        },
+        {
+          "text": "Historic & Heritage Conservation",
+          "href": "/services/historic-heritage-conservation"
+        },
+        {
+          "text": "Commercial & Hospitality",
+          "href": "/services/commercial-hospitality-finishes"
+        },
+        {
+          "text": "Wall Colour Visualiser",
+          "href": "/visualiser"
+        },
+        {
+          "text": "About",
+          "href": "/about"
+        },
+        {
+          "text": "Projects",
+          "href": "/projects"
+        },
+        {
+          "text": "Insights",
+          "href": "/insights"
+        },
+        {
+          "text": "Careers",
+          "href": "/careers"
+        },
+        {
+          "text": "Contact",
+          "href": "/contact"
+        },
+        {
+          "text": "Book On-Site Adelaide Assessment →",
+          "href": "/contact"
+        },
+        {
+          "text": "+61 406 646 061",
+          "href": "https://wa.me/61406646061"
+        }
+      ],
+      "headings": [
+        "Transforming Spaces. Perfecting Every Finish.",
+        "More Than A Coat Of Paint.",
+        "Our Architectural Finishing Expertise.",
+        "The Finish Speaks. So Do Our Clients.",
+        "EXPLORE COLOURS & FINISHES",
+        "The Strovyn Approach.",
+        "Endorsements from architects, builders, and estate owners.",
+        "Perspectives on Paint, Space & Craft.",
+        "Frequently Asked Questions",
+        "STARTYOURPROJECT.",
+        "Let's Create Something Beautiful"
+      ],
+      "floatingBtns": [],
+      "overflow": false
+    },
+    "mobile-390": {
+      "status": 200,
+      "title": "Strovyn Painting Co. | Premium Painters Adelaide, South Australia",
+      "headerLinks": [
+        {
+          "text": "STROVYN",
+          "href": "/",
+          "visible": true
+        },
+        {
+          "text": "Home",
+          "href": "/",
+          "visible": false
+        },
+        {
+          "text": "Services",
+          "href": "/services",
+          "visible": false
+        },
+        {
+          "text": "Projects",
+          "href": "/projects",
+          "visible": false
+        },
+        {
+          "text": "Approach",
+          "href": "/#approach",
+          "visible": false
+        },
+        {
+          "text": "About",
+          "href": "/about",
+          "visible": false
+        },
+        {
+          "text": "Insights",
+          "href": "/insights",
+          "visible": false
+        },
+        {
+          "text": "Careers",
+          "href": "/careers",
+          "visible": false
+        },
+        {
+          "text": "Contact",
+          "href": "/contact",
+          "visible": false
+        },
+        {
+          "text": "GET A QUOTE",
+          "href": "/contact",
+          "visible": false
+        }
+      ],
+      "footerLinks": [
+        {
+          "text": "Get a Quote",
+          "href": "/contact"
+        },
+        {
+          "text": "",
+          "href": "/"
+        },
+        {
+          "text": "WhatsApp (0406 646 061)",
+          "href": "https://wa.me/61406646061"
+        },
+        {
+          "text": "Quote Form",
+          "href": "/contact"
+        },
+        {
+          "text": "Wall Visualiser",
+          "href": "/visualiser"
+        },
+        {
+          "text": "Interior Architectural Painting",
+          "href": "/services/interior-architectural-painting"
+        },
+        {
+          "text": "Exterior Facade Restoration",
+          "href": "/services/exterior-facade-restoration"
+        },
+        {
+          "text": "Fine Cabinetry & Millwork",
+          "href": "/services/fine-cabinetry-millwork"
+        },
+        {
+          "text": "Artisanal Plasters & Lime",
+          "href": "/services/artisanal-plasters-lime-washes"
+        },
+        {
+          "text": "Historic & Heritage Conservation",
+          "href": "/services/historic-heritage-conservation"
+        },
+        {
+          "text": "Commercial & Hospitality",
+          "href": "/services/commercial-hospitality-finishes"
+        },
+        {
+          "text": "Wall Colour Visualiser",
+          "href": "/visualiser"
+        },
+        {
+          "text": "About",
+          "href": "/about"
+        },
+        {
+          "text": "Projects",
+          "href": "/projects"
+        },
+        {
+          "text": "Insights",
+          "href": "/insights"
+        },
+        {
+          "text": "Careers",
+          "href": "/careers"
+        },
+        {
+          "text": "Contact",
+          "href": "/contact"
+        },
+        {
+          "text": "Book On-Site Adelaide Assessment →",
+          "href": "/contact"
+        },
+        {
+          "text": "+61 406 646 061",
+          "href": "https://wa.me/61406646061"
+        }
+      ],
+      "headings": [
+        "Transforming Spaces. Perfecting Every Finish.",
+        "More Than A Coat Of Paint.",
+        "Our Architectural Finishing Expertise.",
+        "The Finish Speaks. So Do Our Clients.",
+        "EXPLORE COLOURS & FINISHES",
+        "The Strovyn Approach.",
+        "Endorsements from architects, builders, and estate owners.",
+        "Perspectives on Paint, Space & Craft.",
+        "Frequently Asked Questions",
+        "STARTYOURPROJECT.",
+        "Let's Create Something Beautiful"
+      ],
+      "floatingBtns": [],
+      "overflow": false
+    }
+  },
+  "routes": {
+    "/services": {
+      "status": 200,
+      "h1": "Architectural Finishing Disciplines"
+    },
+    "/projects": {
+      "status": 200,
+      "h1": "Architectural Portfolio"
+    },
+    "/about": {
+      "status": 200,
+      "h1": "Quiet luxury achieved through unrelenting surface discipline."
+    },
+    "/insights": {
+      "status": 200,
+      "h1": "Architectural Insights & Coatings Science"
+    },
+    "/careers": {
+      "status": 200,
+      "h1": "Careers in Architectural Craftsmanship"
+    },
+    "/contact": {
+      "status": 200,
+      "h1": "Request a Quotation & Site Assessment"
+    },
+    "/visualiser": {
+      "status": 200,
+      "h1": "Preview Finishes On Your Own Walls"
+    },
+    "/feedback": {
+      "status": 200,
+      "h1": "Client Feedback & Project Evaluation"
+    },
+    "/admin": {
+      "status": 200,
+      "h1": "Staff Sign In"
+    }
+  }
+}

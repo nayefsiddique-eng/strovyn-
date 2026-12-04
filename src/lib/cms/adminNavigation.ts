@@ -4,6 +4,7 @@ export type AdminModuleId =
   | 'overview'
   | 'articles'
   | 'projects'
+  | 'featured-connections'
   | 'testimonials'
   | 'careers'
   | 'quote-requests'
@@ -56,6 +57,16 @@ export const ADMIN_NAVIGATION_ITEMS: readonly AdminNavItem[] = [
     status: 'live',
     phaseLabel: 'Phase B',
     description: 'Portfolio case studies, photo overrides, and before/after management.',
+    allowedRoles: ['editor', 'publisher', 'admin'],
+  },
+  {
+    id: 'featured-connections',
+    label: 'Featured Connections',
+    href: '/admin/connections',
+    group: 'core',
+    status: 'live',
+    phaseLabel: 'STROVYN 2.0',
+    description: 'People & Partners We Value showcase cards, approvals, and display ordering.',
     allowedRoles: ['editor', 'publisher', 'admin'],
   },
   {

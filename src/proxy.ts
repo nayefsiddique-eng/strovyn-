@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
+import { IS_DESIGN_PREVIEW, previewModeResponse } from '@/lib/preview';
 import { escapeHtml } from '@/lib/security/escapeHtml';
 import {
   requireStaffSession,
@@ -56,6 +57,25 @@ function buildAuthErrorHtmlResponse(
 }
 
 export async function proxy(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+
+  if (IS_DESIGN_PREVIEW) {
+    if (pathname.startsWith('/api/admin') || pathname.startsWith('/api/cron')) {
+      return previewModeResponse('Admin and scheduled endpoints');
+    }
+    if (pathname.startsWith('/admin')) {
+      return buildAuthErrorHtmlResponse(
+        503,
+        'Design Preview Mode',
+        'Staff portal and authentication are disabled in this design-only client preview.'
+      );
+    }
+  }
+
+  if (!pathname.startsWith('/admin/insights/preview')) {
+    return NextResponse.next();
+  }
+
   const cookiesToApply: Array<{
     name: string;
     value: string;
@@ -142,5 +162,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/admin/insights/preview/:path*'],
+  matcher: ['/admin/:path*', '/api/admin/:path*', '/api/cron/:path*'],
 };

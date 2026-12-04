@@ -65,32 +65,50 @@ export default function FeedbackPage() {
   };
 
   return (
-    <main className="w-full min-h-screen bg-ivory text-charcoal">
-      <section className="relative pt-36 pb-16 md:pt-44 md:pb-24 border-b border-warm-grey/30 px-6 sm:px-8 lg:px-12 max-w-7xl mx-auto">
-        <span className="font-sans text-xs uppercase tracking-[0.2em] text-bronze font-medium block mb-4">
-          [ 01 / CLIENT REFLECTIONS ]
+    <main className="w-full min-h-screen bg-[#F5F3EF] dark:bg-[#0A0A0A] text-[#20211F] dark:text-[#F5F3EF] transition-colors duration-200">
+      <section className="relative pt-36 pb-16 md:pt-44 md:pb-24 border-b border-black/10 dark:border-white/10 px-6 sm:px-8 lg:px-12 max-w-7xl mx-auto">
+        <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#A70401] dark:text-[#F43125] block mb-4">
+          Client Reflections
         </span>
-        <h1 className="type-page-title text-4xl sm:text-5xl md:text-6xl text-charcoal max-w-4xl mb-6">
+        <h1 className="type-page-title text-4xl sm:text-5xl md:text-6xl text-[#20211F] dark:text-white max-w-4xl mb-6">
           Client Feedback &amp; Project Evaluation
         </h1>
-        <p className="font-sans text-lg text-charcoal/80 max-w-2xl leading-relaxed">
-          Your feedback ensures our craftsmen maintain strict Level 5 standards and seamless trade collaboration.
+        <p className="font-sans text-lg text-[#67645F] dark:text-zinc-300 max-w-2xl leading-relaxed">
+          Your feedback helps our Adelaide painting team maintain clean job sites, reliable communication, and lasting finishes.
         </p>
       </section>
 
       <section className="py-20 px-6 sm:px-8 lg:px-12 max-w-3xl mx-auto">
-        <div className="bg-white border border-warm-grey/40 p-8 sm:p-12">
+        <div className="bg-white dark:bg-[#141414] border border-black/10 dark:border-white/10 p-8 sm:p-12">
           {submitted ? (
-            <div className="p-8 bg-ivory border border-bronze text-center space-y-4">
-              <span className="type-card-title text-2xl text-charcoal block">Thank You For Your Evaluation</span>
-              <p className="font-sans text-sm text-charcoal/80 max-w-md mx-auto">
+            <div role="status" className="p-8 bg-[#F5F3EF] dark:bg-[#0A0A0A] border border-[#CC0000]/40 text-center space-y-4">
+              <span className="type-card-title text-2xl text-[#20211F] dark:text-white block">Thank You For Your Evaluation</span>
+              <p className="font-sans text-sm text-[#67645F] dark:text-zinc-300 max-w-md mx-auto">
                 Your feedback has been received and securely stored. As part of our governance protocol, all testimonials are reviewed by management before publication.
               </p>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setSubmitted(false);
+                  setFormState({
+                    customerName: '',
+                    email: '',
+                    projectReference: '',
+                    rating: 5,
+                    message: '',
+                    permissionToPublish: true,
+                  });
+                }}
+              >
+                Submit Another Evaluation
+              </Button>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-6">
               {errorMsg && (
-                <div className="p-4 bg-red-50 border border-red-300 text-xs text-red-800">
+                <div role="alert" className="p-4 bg-red-50 dark:bg-red-950/40 border border-red-300 dark:border-red-700 text-xs text-red-800 dark:text-red-200">
                   {errorMsg}
                 </div>
               )}
@@ -113,8 +131,7 @@ export default function FeedbackPage() {
               </div>
 
               <Input
-                label="Project Reference / Suburb"
-                required
+                label="Project Reference / Suburb (Optional)"
                 placeholder="e.g. Norwood Interior Repaint or Adelaide Residence"
                 value={formState.projectReference}
                 onChange={(e) => setFormState({ ...formState, projectReference: e.target.value })}
@@ -122,19 +139,21 @@ export default function FeedbackPage() {
 
               {/* Rating Selector */}
               <div>
-                <span className="font-sans text-xs uppercase tracking-wider text-warm-grey-dark block mb-2">
+                <span className="font-sans text-xs uppercase tracking-wider text-[#67645F] dark:text-zinc-400 block mb-2">
                   Overall Craftsmanship Rating *
                 </span>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <button
                       key={star}
                       type="button"
+                      aria-label={`Rate ${star} out of 5 stars`}
+                      aria-pressed={formState.rating === star}
                       onClick={() => setFormState({ ...formState, rating: star })}
                       className={`w-12 h-10 border font-mono text-sm transition-all cursor-pointer ${
                         formState.rating >= star
-                          ? 'bg-bronze text-white border-bronze'
-                          : 'bg-white text-charcoal/60 border-warm-grey/40 hover:border-bronze'
+                          ? 'bg-[#CC0000] text-white border-[#CC0000]'
+                          : 'bg-white dark:bg-[#0A0A0A] text-[#20211F]/70 dark:text-zinc-400 border-black/15 dark:border-white/15 hover:border-[#CC0000]'
                       }`}
                     >
                       {star} ★
@@ -152,12 +171,12 @@ export default function FeedbackPage() {
                 onChange={(e) => setFormState({ ...formState, message: e.target.value })}
               />
 
-              <label className="flex items-start gap-3 cursor-pointer text-xs font-sans text-charcoal/80 pt-2">
+              <label className="flex items-start gap-3 cursor-pointer text-xs font-sans text-[#67645F] dark:text-zinc-300 pt-2">
                 <input
                   type="checkbox"
                   checked={formState.permissionToPublish}
                   onChange={(e) => setFormState({ ...formState, permissionToPublish: e.target.checked })}
-                  className="mt-0.5 accent-bronze"
+                  className="mt-0.5 accent-[#CC0000]"
                 />
                 <span>
                   I grant permission for Strovyn Painting Co. to display this endorsement publicly following managerial review.

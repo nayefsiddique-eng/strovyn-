@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { previewGuard } from '@/lib/preview';
 import { registerCustomerDocumentUpload } from '@/lib/db/mockData';
 import {
   createServiceRoleClient,
@@ -25,6 +26,8 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const previewR = previewGuard('File upload');
+  if (previewR) return previewR;
   try {
     // 1. Persistent Rate Limiting (10 uploads per 5 minutes per IP)
     const clientIp = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'local-client';

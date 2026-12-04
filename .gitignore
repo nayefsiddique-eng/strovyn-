@@ -50,3 +50,15 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local Netlify folder
+.netlify
+
+# OpenNext / Cloudflare build artifacts
+/.open-next/
+.open-next/
+
+# Playwright & diagnostic reports
+/playwright-report/
+/test-results/
+*.log

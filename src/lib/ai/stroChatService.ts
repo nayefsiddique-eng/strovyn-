@@ -117,7 +117,7 @@ export function buildStroSystemPrompt(): string {
     `- Business Hours: ${COMPANY_INFO.businessHours}.`,
     '- Website Pages & Tools:',
     '  * Wall Colour Visualiser (/visualiser): local browser room preview; physical drawdown samples are confirmed on site before painting.',
-    '  * Portfolio (/projects): completed Adelaide residential and architectural projects.',
+    '  * Portfolio (/projects): completed Adelaide residential, commercial, and heritage painting projects.',
     '  * Insights (/insights): technical articles on painting and surface preparation.',
     '  * Careers (/careers): expressions of interest for experienced painters and spray technicians.',
     '  * Feedback (/feedback): client reviews.',

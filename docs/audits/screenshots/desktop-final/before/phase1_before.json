@@ -1,0 +1,126 @@
+{
+  "viewports": [
+    {
+      "theme": "light",
+      "w": 1024,
+      "h": 768,
+      "overflow": false,
+      "hamVisible": false,
+      "navLinkCount": 7,
+      "ctaRight": 1024,
+      "consoleErrs": [],
+      "netErrs": []
+    },
+    {
+      "theme": "light",
+      "w": 1280,
+      "h": 800,
+      "overflow": false,
+      "hamVisible": false,
+      "navLinkCount": 7,
+      "ctaRight": 1248,
+      "consoleErrs": [],
+      "netErrs": []
+    },
+    {
+      "theme": "light",
+      "w": 1366,
+      "h": 768,
+      "overflow": false,
+      "hamVisible": false,
+      "navLinkCount": 7,
+      "ctaRight": 1291,
+      "consoleErrs": [],
+      "netErrs": []
+    },
+    {
+      "theme": "light",
+      "w": 1440,
+      "h": 900,
+      "overflow": false,
+      "hamVisible": false,
+      "navLinkCount": 7,
+      "ctaRight": 1328,
+      "consoleErrs": [],
+      "netErrs": []
+    },
+    {
+      "theme": "light",
+      "w": 1920,
+      "h": 1080,
+      "overflow": false,
+      "hamVisible": false,
+      "navLinkCount": 7,
+      "ctaRight": 1568,
+      "consoleErrs": [],
+      "netErrs": []
+    },
+    {
+      "theme": "dark",
+      "w": 1024,
+      "h": 768,
+      "overflow": false,
+      "hamVisible": false,
+      "navLinkCount": 7,
+      "ctaRight": 1024,
+      "consoleErrs": [],
+      "netErrs": []
+    },
+    {
+      "theme": "dark",
+      "w": 1280,
+      "h": 800,
+      "overflow": false,
+      "hamVisible": false,
+      "navLinkCount": 7,
+      "ctaRight": 1248,
+      "consoleErrs": [],
+      "netErrs": []
+    },
+    {
+      "theme": "dark",
+      "w": 1366,
+      "h": 768,
+      "overflow": false,
+      "hamVisible": false,
+      "navLinkCount": 7,
+      "ctaRight": 1291,
+      "consoleErrs": [],
+      "netErrs": []
+    },
+    {
+      "theme": "dark",
+      "w": 1440,
+      "h": 900,
+      "overflow": false,
+      "hamVisible": false,
+      "navLinkCount": 7,
+      "ctaRight": 1328,
+      "consoleErrs": [],
+      "netErrs": []
+    },
+    {
+      "theme": "dark",
+      "w": 1920,
+      "h": 1080,
+      "overflow": false,
+      "hamVisible": false,
+      "navLinkCount": 7,
+      "ctaRight": 1568,
+      "consoleErrs": [],
+      "netErrs": []
+    }
+  ],
+  "defects": [
+    "Desktop hamburger hidden at 1024x768 (light)",
+    "Desktop hamburger hidden at 1280x800 (light)",
+    "Desktop hamburger hidden at 1366x768 (light)",
+    "Desktop hamburger hidden at 1440x900 (light)",
+    "Desktop hamburger hidden at 1920x1080 (light)",
+    "Desktop hamburger hidden at 1024x768 (dark)",
+    "Desktop hamburger hidden at 1280x800 (dark)",
+    "Desktop hamburger hidden at 1366x768 (dark)",
+    "Desktop hamburger hidden at 1440x900 (dark)",
+    "Desktop hamburger hidden at 1920x1080 (dark)"
+  ]
+}

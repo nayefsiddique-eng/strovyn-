@@ -178,8 +178,8 @@ function ProjectDetailBody({
       {project.beforeAfterPairs.length > 0 && (
         <section className="py-16 md:py-20 px-6 sm:px-8 lg:px-12 max-w-7xl mx-auto border-b border-warm-grey/30">
           <div className="mb-10">
-            <span className="font-sans text-xs uppercase tracking-[0.2em] text-bronze font-medium block mb-2">
-              [ SUBSTRATE TRANSFORMATION ]
+            <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#A70401] dark:text-[#F43125] block mb-2">
+              Substrate Transformation
             </span>
             <h2 className="type-section-title text-3xl text-charcoal">
               Before &amp; After Documentation
@@ -213,8 +213,8 @@ function ProjectDetailBody({
       {/* Gallery */}
       <section className="py-16 md:py-24 px-6 sm:px-8 lg:px-12 max-w-7xl mx-auto border-b border-warm-grey/30">
         <div className="mb-12">
-          <span className="font-sans text-xs uppercase tracking-[0.2em] text-bronze font-medium block mb-2">
-            [ PHOTOGRAPHIC ARCHIVE ]
+          <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#A70401] dark:text-[#F43125] block mb-2">
+            Photographic Archive
           </span>
           <h2 className="type-section-title text-3xl text-charcoal">
             Detailed Surface Views
@@ -233,6 +233,31 @@ function ProjectDetailBody({
               />
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* Project-to-Quote CTA */}
+      <section className="py-12 px-6 sm:px-8 lg:px-12 max-w-7xl mx-auto border-b border-warm-grey/30">
+        <div className="bg-white border border-warm-grey/50 p-6 sm:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+          <div>
+            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-bronze block mb-1.5">
+              Project Enquiry
+            </span>
+            <h2 className="type-card-title text-2xl text-charcoal">
+              Interested in a similar finish for your property?
+            </h2>
+            <p className="font-sans text-sm text-charcoal/75 mt-1">
+              Pre-fill your quote enquiry with this project&apos;s finish specification and location context.
+            </p>
+          </div>
+          <Link
+            href={`/contact?project=${encodeURIComponent(project.slug)}&projectTitle=${encodeURIComponent(project.title)}&service=${encodeURIComponent(project.category)}&location=${encodeURIComponent(project.location)}`}
+            className="shrink-0"
+          >
+            <Button variant="primary" size="md">
+              Request a Similar Finish
+            </Button>
+          </Link>
         </div>
       </section>
 

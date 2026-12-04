@@ -18,7 +18,7 @@ export interface DBQuote {
   description: string;
   preferredContact: string;
   attachmentUrl?: string;
-  status: 'pending' | 'reviewed' | 'quoted' | 'closed';
+  status: 'new' | 'contacted' | 'site_visit' | 'quoted' | 'won' | 'lost';
   adminNotes?: string;
   createdAt: string;
 }
@@ -490,7 +490,7 @@ export async function getQuotes(): Promise<DBQuote[]> {
           description: String(d.description || ''),
           preferredContact: String(d.preferred_contact || 'email'),
           attachmentUrl: d.attachment_url ? String(d.attachment_url) : undefined,
-          status: (d.status as DBQuote['status']) || 'pending',
+          status: (d.status as DBQuote['status']) || 'new',
           adminNotes: d.admin_notes ? String(d.admin_notes) : undefined,
           createdAt: String(d.created_at || new Date().toISOString()),
         }));
@@ -511,7 +511,7 @@ export async function getQuotes(): Promise<DBQuote[]> {
       propertyType: 'Residential Home',
       description: 'Sample quotation inquiry record for development preview.',
       preferredContact: 'email',
-      status: 'pending',
+      status: 'new',
       adminNotes: 'Sample inquiry for testing purposes.',
       createdAt: new Date().toISOString(),
     },
@@ -565,13 +565,23 @@ export async function addQuote(
   quote: Omit<DBQuote, 'id' | 'createdAt' | 'status'> & {
     idempotencyKey?: string;
     attachmentToken?: string;
+    leadSource?: string;
+    siteVisitRequested?: boolean;
+    preferredVisitDate?: string;
   }
 ): Promise<DBQuote & { deduplicated?: boolean }> {
-  const { idempotencyKey, attachmentToken, ...quoteData } = quote;
+  const {
+    idempotencyKey,
+    attachmentToken,
+    leadSource,
+    siteVisitRequested,
+    preferredVisitDate,
+    ...quoteData
+  } = quote;
   const newQuote: DBQuote = {
     ...quoteData,
     id: randomUUID(),
-    status: 'pending',
+    status: 'new',
     createdAt: new Date().toISOString(),
   };
 
@@ -612,6 +622,16 @@ export async function addQuote(
         | null;
 
       if (row && row.record_id) {
+        if (!row.deduplicated && (leadSource || siteVisitRequested || preferredVisitDate)) {
+          await supabase
+            .from('quote_requests')
+            .update({
+              ...(leadSource ? { lead_source: leadSource } : {}),
+              ...(siteVisitRequested !== undefined ? { site_visit_requested: siteVisitRequested } : {}),
+              ...(preferredVisitDate ? { preferred_visit_date: preferredVisitDate } : {}),
+            })
+            .eq('id', String(row.record_id));
+        }
         return {
           ...newQuote,
           id: String(row.record_id),

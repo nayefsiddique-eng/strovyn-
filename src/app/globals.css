@@ -3,28 +3,41 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  /* Brand Colors */
-  --color-ivory: #F4F1EA;
-  --color-ivory-light: #FAF8F5;
-  --color-charcoal: #20211F;
-  --color-charcoal-light: #2E302D;
-  --color-charcoal-muted: #434440;
-  --color-bronze: #7E6340;
-  --color-bronze-hover: #6B5335;
-  --color-bronze-light: #C9B28F;
-  --color-warm-grey: #B8B5AE;
-  --color-warm-grey-light: #D6D4CF;
-  --color-warm-grey-dark: #595651;
+  /* Official Strovyn Brand & Surface Tokens (aligned with https://strovyn.com) */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-secondary: var(--secondary);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+
+  /* Unified Semantic & Brand Tokens (Two-Theme System) */
+  --color-ivory: var(--background);
+  --color-ivory-light: var(--surface);
+  --color-charcoal: var(--foreground);
+  --color-charcoal-light: var(--surface-elevated);
+  --color-charcoal-muted: var(--muted-foreground);
+  --color-bronze: #CC0000;
+  --color-bronze-hover: #E11D48;
+  --color-bronze-light: #F43125;
+  --color-warm-grey: var(--border);
+  --color-warm-grey-light: var(--background-secondary);
+  --color-warm-grey-dark: var(--muted-foreground);
   --color-white: #FFFFFF;
 
-  /* Strovyn Signature Red — derived from the official logo */
-  --color-brand-red: #C41E1E;
-  --color-brand-red-dark: #A01818;
-  --color-brand-red-muted: rgba(196, 30, 30, 0.12);
+  /* Official Strovyn Crimson */
+  --color-brand-red: #CC0000;
+  --color-brand-red-dark: #990000;
+  --color-brand-red-muted: rgba(204, 0, 0, 0.14);
 
-  /* Typography */
-  --font-display: var(--font-display), "Anton", "Impact", "Arial Narrow", sans-serif;
-  --font-sans: var(--font-sans), Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  /* Official Font Stacks */
+  --font-display: var(--font-next-display), "Anton", "Arial Narrow", "Impact", sans-serif;
+  --font-sans: var(--font-next-sans), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-next-mono), "Space Mono", ui-monospace, SFMono-Regular, monospace;
 
   /* Editorial Spacing Scales */
   --spacing-18: 4.5rem;
@@ -65,27 +78,88 @@
   }
 }
 
-/* Base Styles & Document Defaults */
+/* Architectural Light Mode Defaults (:root) */
 :root {
-  --background: #F4F1EA;
+  color-scheme: light;
+  --brand-primary: #CC0000;
+  --brand-secondary: #F5F3EF;
+  --background-primary: #F5F3EF;
+  --background-secondary: #ECE8E1;
+  --surface: #FFFFFF;
+  --surface-elevated: #FAF8F4;
+  --text-primary: #20211F;
+  --text-secondary: #67645F;
+  --interactive-hover: #A70401;
+
+  --background: #F5F3EF;
   --foreground: #20211F;
-  --accent: #7E6340;
-  --border: #B8B5AE;
+  --card: #FFFFFF;
+  --card-foreground: #20211F;
+  --secondary: #ECE8E1;
+  --muted: #ECE8E1;
+  --muted-foreground: #67645F;
+  --accent: #CC0000;
+  --accent-foreground: #FFFFFF;
+  --border: rgba(32, 33, 31, 0.14);
+  --ring: #CC0000;
+
+  --strovyn-bg: #F5F3EF;
+  --strovyn-surface: #FFFFFF;
+  --strovyn-elevated: #FAF8F4;
+  --strovyn-input: #FFFFFF;
+  --strovyn-fg: #20211F;
+  --strovyn-fg-muted: #67645F;
+  --strovyn-border: rgba(32, 33, 31, 0.14);
+  --strovyn-accent: #CC0000;
+}
+
+@keyframes marqueeScroll {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 28s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
+}
+
+html.strovyn-intro-active {
+  overflow: hidden;
+}
+
+html.strovyn-intro-active::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background-color: #F5F3EF;
+  pointer-events: none;
+}
+
+html.dark.strovyn-intro-active::after {
+  background-color: #0A0A0A;
 }
 
 @layer base {
   html {
-    background-color: #F4F1EA;
-    color: #20211F;
-    font-family: var(--font-sans), Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans), "Plus Jakarta Sans", system-ui, sans-serif;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   body {
-    background-color: #F4F1EA;
-    color: #20211F;
+    background-color: var(--background);
+    color: var(--foreground);
     min-height: 100vh;
     margin: 0;
     padding: 0;
@@ -94,17 +168,16 @@
 
   /* Architectural Display Typography */
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-display), "Anton", "Impact", "Arial Narrow", sans-serif;
+    font-family: var(--font-display), "Anton", "Arial Narrow", sans-serif;
     font-weight: 400;
-    letter-spacing: -0.01em;
-    line-height: 1.06;
+    letter-spacing: -0.02em;
+    line-height: 0.98;
   }
 
   p {
-    line-height: 1.7;
+    line-height: 1.65;
   }
 
-  /* Links — inside @layer base so Tailwind utilities like text-white always take precedence */
   a {
     color: inherit;
     text-decoration: none;
@@ -113,44 +186,44 @@
 
   input::placeholder,
   textarea::placeholder {
-    color: #595651;
+    color: #65625D;
     opacity: 1;
   }
 }
 
-/* Selection Color Styling */
+/* Official Strovyn Selection Styling */
 ::selection {
-  background-color: #7E6340;
+  background-color: #A70401;
   color: #FFFFFF;
 }
 
 ::-moz-selection {
-  background-color: #7E6340;
+  background-color: #A70401;
   color: #FFFFFF;
 }
 
-/* Subtle Architectural Custom Scrollbar */
+/* Architectural Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #F4F1EA;
+  background: var(--background);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #B8B5AE;
+  background: var(--border);
   border-radius: 0;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #7E6340;
+  background: var(--accent);
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #B8B5AE #F4F1EA;
+  scrollbar-color: var(--border) var(--background);
 }
 
 /* Architectural Editorial Utilities */
@@ -161,267 +234,309 @@
 }
 
 .editorial-label {
-  font-family: var(--font-sans), Inter, sans-serif;
+  font-family: var(--font-mono), "Space Mono", monospace;
   font-size: 0.75rem;
   line-height: 1rem;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  font-weight: 500;
+  font-weight: 400;
 }
 
 /* Shared Architectural Typography System */
 @layer components {
   .type-hero {
-    font-family: var(--font-display), "Anton", "Impact", "Arial Narrow", sans-serif;
+    font-family: var(--font-display), "Anton", "Arial Narrow", sans-serif;
     font-weight: 400;
-    letter-spacing: -0.015em;
-    line-height: 1.02;
+    letter-spacing: -0.025em;
+    line-height: 0.95;
   }
 
   .type-page-title {
-    font-family: var(--font-display), "Anton", "Impact", "Arial Narrow", sans-serif;
+    font-family: var(--font-display), "Anton", "Arial Narrow", sans-serif;
     font-weight: 400;
-    letter-spacing: -0.01em;
-    line-height: 1.04;
+    letter-spacing: -0.02em;
+    line-height: 0.98;
   }
 
   .type-section-title {
-    font-family: var(--font-display), "Anton", "Impact", "Arial Narrow", sans-serif;
+    font-family: var(--font-display), "Anton", "Arial Narrow", sans-serif;
     font-weight: 400;
-    letter-spacing: -0.01em;
-    line-height: 1.05;
+    letter-spacing: -0.02em;
+    line-height: 1;
   }
 
   .type-card-title {
-    font-family: var(--font-display), "Anton", "Impact", "Arial Narrow", sans-serif;
+    font-family: var(--font-display), "Anton", "Arial Narrow", sans-serif;
     font-weight: 400;
-    letter-spacing: 0.005em;
-    line-height: 1.15;
+    letter-spacing: -0.01em;
+    line-height: 1.08;
   }
 
   .type-metric {
-    font-family: var(--font-display), "Anton", "Impact", "Arial Narrow", sans-serif;
+    font-family: var(--font-display), "Anton", "Arial Narrow", sans-serif;
     font-weight: 400;
     letter-spacing: 0.01em;
     line-height: 1;
   }
 
   .type-eyebrow {
-    font-family: var(--font-sans), Inter, sans-serif;
-    font-size: 0.75rem;
+    font-family: var(--font-mono), "Space Mono", monospace;
+    font-size: 0.6875rem;
     line-height: 1rem;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.25em;
     text-transform: uppercase;
-    font-weight: 600;
+    font-weight: 400;
   }
 
   .type-body {
-    font-family: var(--font-sans), Inter, sans-serif;
-    font-weight: 300;
-    line-height: 1.7;
+    font-family: var(--font-sans), "Plus Jakarta Sans", sans-serif;
+    font-weight: 400;
+    line-height: 1.65;
   }
 
   .type-quote {
-    font-family: var(--font-sans), Inter, sans-serif;
+    font-family: var(--font-sans), "Plus Jakarta Sans", sans-serif;
     font-weight: 300;
     line-height: 1.55;
   }
 }
 
 .editorial-border {
-  border: 1px solid #B8B5AE;
+  border: 1px solid var(--border);
 }
 
 .editorial-border-t {
-  border-top: 1px solid #B8B5AE;
+  border-top: 1px solid var(--border);
 }
 
 .editorial-border-b {
-  border-bottom: 1px solid #B8B5AE;
+  border-bottom: 1px solid var(--border);
 }
 
 .editorial-border-l {
-  border-left: 1px solid #B8B5AE;
+  border-left: 1px solid var(--border);
 }
 
 .editorial-border-r {
-  border-right: 1px solid #B8B5AE;
+  border-right: 1px solid var(--border);
 }
 
 .editorial-divider {
   height: 1px;
   width: 100%;
-  background-color: #B8B5AE;
+  background-color: var(--border);
 }
 
-/* Strict Design Rule: Architectural Square Edges - No Rounded Corners, No Glassmorphism */
-button, input, textarea, select, img {
-  border-radius: 0 !important;
+/* Default Architectural Square Edges (overridable by utility classes) */
+@layer base {
+  button, input, textarea, select, img {
+    border-radius: 0;
+  }
 }
 
-/* Original Strovyn Typography: Hollow Outline Text Utility */
+/* Official Strovyn Chamfered Media Clip */
+.clip-chamfer-br {
+  clip-path: polygon(0 0, 100% 0, 100% 88%, 88% 100%, 0 100%);
+}
+
+/* Official Strovyn Outline Text Utilities (theme-aware single source of truth) */
+.text-outline,
 .text-stroke-charcoal {
-  -webkit-text-stroke: 1.5px #20211F;
+  -webkit-text-stroke: 1.5px rgba(32, 33, 31, 0.72);
   color: transparent;
+  paint-order: stroke fill;
 }
 
+.text-outline-hero {
+  -webkit-text-stroke: 1.5px rgba(32, 33, 31, 0.85);
+  color: transparent;
+  paint-order: stroke fill;
+}
+
+html.dark .text-outline,
+html.dark .text-stroke-charcoal {
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.82);
+}
+
+html.dark .text-outline-hero {
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.92);
+}
+
+.text-outline-white,
 .text-stroke-white {
   -webkit-text-stroke: 1.5px #FFFFFF;
   color: transparent;
+  paint-order: stroke fill;
 }
 
 @media (min-width: 768px) {
+  .text-outline,
   .text-stroke-charcoal {
-    -webkit-text-stroke: 2px #20211F;
+    -webkit-text-stroke: 2px rgba(32, 33, 31, 0.78);
   }
+  .text-outline-hero {
+    -webkit-text-stroke: 2.25px rgba(32, 33, 31, 0.88);
+  }
+  html.dark .text-outline,
+  html.dark .text-stroke-charcoal {
+    -webkit-text-stroke: 2px rgba(255, 255, 255, 0.84);
+  }
+  html.dark .text-outline-hero {
+    -webkit-text-stroke: 2.25px rgba(255, 255, 255, 0.92);
+  }
+  .text-outline-white,
   .text-stroke-white {
     -webkit-text-stroke: 2px #FFFFFF;
   }
 }
 
 /* ==========================================================================
-   STROVYN ARCHITECTURAL DARK THEME (SCOPED & PRESERVED)
+   STROVYN OFFICIAL DARK THEME (.dark on <html>)
    ========================================================================== */
 
-/* Semantic Theme Variables & Native Color Scheme */
-:root {
-  color-scheme: light;
-  --strovyn-bg: #F4F1EA;
-  --strovyn-surface: #FFFFFF;
-  --strovyn-elevated: #FAF8F5;
-  --strovyn-input: #FAF8F5;
-  --strovyn-fg: #20211F;
-  --strovyn-fg-muted: #595651;
-  --strovyn-border: rgba(184, 181, 174, 0.55);
-  --strovyn-accent: #7E6340;
-}
-
-/* Root & Base Container Inversion */
 html.dark {
   color-scheme: dark;
-  --strovyn-bg: #181917;
-  --strovyn-surface: #242523;
-  --strovyn-elevated: #1E1F1D;
-  --strovyn-input: #1B1C1A;
-  --strovyn-fg: #F4F1EA;
-  --strovyn-fg-muted: #B8B5AE;
-  --strovyn-border: rgba(255, 255, 255, 0.14);
-  --strovyn-accent: #C9B28F;
-  background-color: #181917;
-  color: #F4F1EA;
-}
-html.dark body {
-  background-color: #181917;
-  color: #F4F1EA;
+  --background-primary: #131211;
+  --background-secondary: #23211F;
+  --surface: #1B1A18;
+  --text-primary: #F5F3EF;
+  --text-secondary: #A19E97;
+  --interactive-hover: #F43125;
+
+  --background: #131211;
+  --foreground: #F5F3EF;
+  --card: #1B1A18;
+  --card-foreground: #F5F3EF;
+  --secondary: #23211F;
+  --muted: #23211F;
+  --muted-foreground: #A19E97;
+  --accent: #F43125;
+  --accent-foreground: #FFFFFF;
+  --border: #2F2D27;
+  --ring: #F43125;
+
+  --strovyn-bg: #131211;
+  --strovyn-surface: #1B1A18;
+  --strovyn-elevated: #23211F;
+  --strovyn-input: #1B1A18;
+  --strovyn-fg: #F5F3EF;
+  --strovyn-fg-muted: #A19E97;
+  --strovyn-border: #2F2D27;
+  --strovyn-accent: #F43125;
+
+  background-color: #131211;
+  color: #F5F3EF;
 }
 
-/* Secondary Routes, Main Content & Authenticated CMS Shell */
+html.dark body {
+  background-color: #131211;
+  color: #F5F3EF;
+}
+
+/* Main Routes & Authenticated CMS Shell in Dark Mode */
 html.dark main,
 html.dark [data-cms-shell="true"] {
-  background-color: #181917 !important;
-  color: #F4F1EA !important;
+  background-color: #131211 !important;
+  color: #F5F3EF !important;
 }
 html.dark main .bg-ivory,
 html.dark [data-cms-shell="true"] .bg-ivory {
-  background-color: #20211F !important;
+  background-color: #131211 !important;
 }
 html.dark main .bg-ivory-light,
 html.dark [data-cms-shell="true"] .bg-ivory-light {
-  background-color: #1E1F1D !important;
-  border-color: rgba(255, 255, 255, 0.16) !important;
+  background-color: #1B1A18 !important;
+  border-color: #2F2D27 !important;
 }
 html.dark main .bg-white,
 html.dark main .bg-white\/70,
+html.dark main .bg-white\/80,
+html.dark main .bg-white\/90,
+html.dark main .bg-white\/95,
 html.dark main .bg-\[\#FAF9F5\],
 html.dark [data-cms-shell="true"] .bg-white,
 html.dark [data-cms-shell="true"] .bg-white\/70,
 html.dark [data-cms-shell="true"] .bg-\[\#FAF9F5\],
 html.dark [data-cms-shell="true"] .bg-stone-50,
 html.dark [data-cms-shell="true"] .bg-neutral-50 {
-  background-color: #242523 !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
+  background-color: #1B1A18 !important;
+  border-color: #2F2D27 !important;
+}
+html.dark main .bg-charcoal {
+  background-color: #1B1A18 !important;
+  color: #F5F3EF !important;
+  border-color: #2F2D27 !important;
+}
+html.dark .bg-charcoal .text-warm-grey {
+  color: #D5D0C7 !important;
 }
 html.dark [data-cms-shell="true"] .bg-charcoal {
-  background-color: #F4F1EA !important;
-  color: #20211F !important;
+  background-color: #F5F3EF !important;
+  color: #131211 !important;
 }
 html.dark [data-cms-shell="true"] .bg-charcoal .text-ivory,
 html.dark [data-cms-shell="true"] .text-ivory {
-  color: #20211F !important;
+  color: #131211 !important;
 }
 
-/* Typography Inversions on Naturally Light Surfaces */
+/* Typography Inversions in Dark Mode */
 html.dark main .text-charcoal,
+html.dark main .text-\[\#161413\],
 html.dark main .text-\[\#20211F\],
 html.dark [data-cms-shell="true"] .text-charcoal,
+html.dark [data-cms-shell="true"] .text-\[\#161413\],
 html.dark [data-cms-shell="true"] .text-\[\#20211F\] {
-  color: #F4F1EA !important;
+  color: #F5F3EF !important;
 }
 html.dark main .text-charcoal\/90,
 html.dark [data-cms-shell="true"] .text-charcoal\/90,
 html.dark main .text-charcoal\/85,
 html.dark [data-cms-shell="true"] .text-charcoal\/85 {
-  color: rgba(244, 241, 234, 0.90) !important;
+  color: rgba(245, 243, 239, 0.90) !important;
 }
 html.dark main .text-charcoal\/80,
 html.dark [data-cms-shell="true"] .text-charcoal\/80 {
-  color: rgba(244, 241, 234, 0.84) !important;
+  color: rgba(245, 243, 239, 0.84) !important;
 }
 html.dark main .text-charcoal\/75,
-html.dark [data-cms-shell="true"] .text-charcoal\/75 {
-  color: rgba(244, 241, 234, 0.80) !important;
-}
+html.dark [data-cms-shell="true"] .text-charcoal\/75,
 html.dark main .text-charcoal\/70,
-html.dark [data-cms-shell="true"] .text-charcoal\/70 {
-  color: rgba(244, 241, 234, 0.78) !important;
-}
+html.dark [data-cms-shell="true"] .text-charcoal\/70,
 html.dark main .text-charcoal\/60,
-html.dark [data-cms-shell="true"] .text-charcoal\/60 {
-  color: rgba(244, 241, 234, 0.74) !important;
-}
+html.dark [data-cms-shell="true"] .text-charcoal\/60,
 html.dark main .text-charcoal\/50,
 html.dark main .text-charcoal\/40,
 html.dark [data-cms-shell="true"] .text-charcoal\/50,
-html.dark [data-cms-shell="true"] .text-charcoal\/40 {
-  color: #B5B2AA !important;
-}
+html.dark [data-cms-shell="true"] .text-charcoal\/40,
 html.dark main .text-charcoal-muted,
 html.dark [data-cms-shell="true"] .text-charcoal-muted {
-  color: #D0CDC6 !important;
+  color: #A19E97 !important;
 }
 
-/* Readable Bronze, Warm Grey & Brand Red on Dark Surfaces (Both Themes for inherently dark sections) */
+/* Accessible Crimson Accent on Dark Surfaces (#F43125 >= 4.5:1 on #131211 & #1B1A18) */
 html.dark main .text-bronze,
+html.dark main .text-brand-red,
+html.dark main .text-brand-red-dark,
 html.dark [data-cms-shell="true"] .text-bronze,
+html.dark [data-cms-shell="true"] .text-brand-red,
 html.dark header .text-bronze,
 footer .text-bronze,
-#expertise .text-bronze,
-#approach .text-bronze,
-.bg-\[\#181917\] .text-bronze,
-.bg-\[\#1A1B19\] .text-bronze,
-.bg-charcoal .text-bronze {
-  color: #C9B28F !important;
+footer .text-brand-red,
+.bg-\[\#0B0A09\] .text-brand-red,
+.bg-\[\#131211\] .text-brand-red,
+.bg-charcoal .text-bronze,
+.bg-charcoal .text-brand-red {
+  color: #FF5A4E !important;
 }
 
 html.dark main .text-warm-grey-dark,
 html.dark [data-cms-shell="true"] .text-warm-grey-dark,
 html.dark header .text-warm-grey-dark,
 footer .text-warm-grey-dark,
-#expertise .text-warm-grey-dark,
-#approach .text-warm-grey-dark,
-.bg-\[\#181917\] .text-warm-grey-dark,
-.bg-\[\#1A1B19\] .text-warm-grey-dark,
-.bg-\[\#141513\] .text-warm-grey-dark,
+.bg-\[\#0B0A09\] .text-warm-grey-dark,
+.bg-\[\#131211\] .text-warm-grey-dark,
 .bg-charcoal .text-warm-grey-dark {
-  color: #B5B2AA !important;
-}
-
-html.dark .text-brand-red,
-html.dark .text-brand-red-dark,
-#expertise .text-brand-red,
-#approach .text-brand-red,
-.bg-charcoal .text-brand-red {
-  color: #FCA5A5 !important;
+  color: #A19E97 !important;
 }
 
 /* CMS Tables, Rich Text & Browser Autofill in Dark Mode */
@@ -429,227 +544,68 @@ html.dark [data-cms-shell="true"] table,
 html.dark [data-cms-shell="true"] thead,
 html.dark [data-cms-shell="true"] tbody,
 html.dark [data-cms-shell="true"] tr {
-  border-color: rgba(255, 255, 255, 0.12) !important;
+  border-color: #2F2D27 !important;
 }
 html.dark [data-cms-shell="true"] thead th {
-  background-color: #1E1F1D !important;
-  color: #C9B28F !important;
+  background-color: #1B1A18 !important;
+  color: #F43125 !important;
 }
 html.dark [data-cms-shell="true"] tbody tr:hover {
   background-color: rgba(255, 255, 255, 0.04) !important;
 }
 html.dark [data-cms-shell="true"] .ProseMirror {
-  background-color: #1B1C1A !important;
-  color: #F4F1EA !important;
+  background-color: #1B1A18 !important;
+  color: #F5F3EF !important;
 }
 html.dark input:-webkit-autofill,
 html.dark input:-webkit-autofill:hover,
 html.dark input:-webkit-autofill:focus,
 html.dark textarea:-webkit-autofill,
 html.dark select:-webkit-autofill {
-  -webkit-box-shadow: 0 0 0 1000px #242523 inset !important;
-  -webkit-text-fill-color: #F4F1EA !important;
-  caret-color: #F4F1EA !important;
+  -webkit-box-shadow: 0 0 0 1000px #1B1A18 inset !important;
+  -webkit-text-fill-color: #F5F3EF !important;
+  caret-color: #F5F3EF !important;
 }
 
-/* Light-mode muted text on ivory/white: ensure >= 4.5:1 even when opacity utilities are used */
+/* Light-mode muted text contrast >= 4.5:1 */
 .text-charcoal\/40,
 .text-charcoal\/50 {
-  color: #595651;
+  color: #65625D;
 }
 
-/* General Input & Form Fields across Routes */
+/* General Input & Form Fields in Dark Mode */
 html.dark input,
 html.dark textarea,
 html.dark select {
-  background-color: #242523 !important;
-  color: #FFFFFF !important;
-  border-color: rgba(255, 255, 255, 0.2) !important;
+  background-color: #1B1A18 !important;
+  color: #F5F3EF !important;
+  border-color: #2F2D27 !important;
 }
 html.dark input::placeholder,
 html.dark textarea::placeholder {
-  color: #A8A59E !important;
+  color: #A19E97 !important;
   opacity: 1 !important;
 }
 
-/* Header & Navigation Bar in Dark Mode */
-html.dark header {
-  background-color: rgba(24, 25, 23, 0.96) !important;
-  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
-}
-html.dark header nav a {
-  color: rgba(244, 241, 234, 0.85) !important;
-}
-html.dark header nav a:hover {
-  color: #C9B28F !important;
-}
-html.dark header .text-charcoal {
-  color: #F4F1EA !important;
-}
-html.dark header .bg-charcoal {
-  background-color: #F4F1EA !important;
-}
-html.dark header .text-\[\#111110\] {
-  color: #FFFFFF !important;
-}
-
-/* Mobile Navigation Overlay */
-html.dark #site-navigation-drawer,
-html.dark [role="dialog"][aria-label="Mobile Navigation Menu"] {
-  background-color: #181917 !important;
-  color: #F4F1EA !important;
-}
-html.dark #site-navigation-drawer .text-charcoal,
-html.dark [role="dialog"][aria-label="Mobile Navigation Menu"] .text-charcoal {
-  color: #F4F1EA !important;
-}
-html.dark #site-navigation-drawer .border-warm-grey\/30,
-html.dark #site-navigation-drawer .border-warm-grey\/20,
-html.dark [role="dialog"][aria-label="Mobile Navigation Menu"] .border-warm-grey\/30 {
-  border-color: rgba(255, 255, 255, 0.1) !important;
-}
-
-/* Hero Section Adaptation */
-html.dark section[aria-label="Strovyn Painting Co. Hero"] {
-  background-color: #181917 !important;
-  color: #F4F1EA !important;
-}
-html.dark section[aria-label="Strovyn Painting Co. Hero"] span.text-\[\#111110\] {
-  color: #FFFFFF !important;
-}
-html.dark section[aria-label="Strovyn Painting Co. Hero"] .text-stroke-charcoal {
-  -webkit-text-stroke: 1.5px #FFFFFF !important;
-}
-@media (min-width: 768px) {
-  html.dark section[aria-label="Strovyn Painting Co. Hero"] .text-stroke-charcoal {
-    -webkit-text-stroke: 2px #FFFFFF !important;
-  }
-}
-
-/* Section-Specific Scoped Refinements (Tier 2) */
-html.dark section#editorial-statement {
-  background-color: #20211F !important;
-  border-bottom-color: rgba(255, 255, 255, 0.1) !important;
-}
-
-html.dark section#projects {
-  background-color: #20211F !important;
-  border-bottom-color: rgba(255, 255, 255, 0.1) !important;
-}
-html.dark section#projects .bg-white,
-html.dark section#projects .bg-white\/70 {
-  background-color: #2A2B29 !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
-}
-
-html.dark section#surface-transformation {
-  background-color: #20211F !important;
-  border-bottom-color: rgba(255, 255, 255, 0.1) !important;
-}
-html.dark section#surface-transformation .bg-white\/80 {
-  background-color: #2A2B29 !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
-}
-
-html.dark section[aria-label="Colour and Finish Explorer"] {
-  background-color: #20211F !important;
-  border-bottom-color: rgba(255, 255, 255, 0.1) !important;
-}
-html.dark section[aria-label="Colour and Finish Explorer"] .bg-white {
-  background-color: #2A2B29 !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
-}
-html.dark section[aria-label="Colour and Finish Explorer"] .bg-ivory {
-  background-color: #20211F !important;
-  border-color: rgba(255, 255, 255, 0.08) !important;
-}
-html.dark section[aria-label="Colour and Finish Explorer"] .bg-white\/95 {
-  background-color: rgba(32, 33, 31, 0.95) !important;
-  color: #FFFFFF !important;
-  border-color: rgba(255, 255, 255, 0.15) !important;
-}
-
-html.dark section#insights {
-  background-color: #20211F !important;
-  border-bottom-color: rgba(255, 255, 255, 0.1) !important;
-}
-html.dark section#insights .bg-white\/70 {
-  background-color: #2A2B29 !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
-}
-html.dark section#insights .bg-white {
-  background-color: #2A2B29 !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
-}
-
-html.dark section[aria-label="Frequently Asked Questions"] {
-  background-color: #20211F !important;
-  border-bottom-color: rgba(255, 255, 255, 0.1) !important;
-}
-html.dark section[aria-label="Frequently Asked Questions"] .bg-white {
-  background-color: #2A2B29 !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
-}
-
-/* AI Assistant & Floating Elements */
-html.dark #ai-assistant-drawer,
-html.dark div:has(> #ai-assistant-messages) {
-  background-color: #20211F !important;
-  color: #F4F1EA !important;
-}
-
-/* ==========================================================================
-   TIER 3: PROTECTED SECTIONS - ZERO INVERSION OR OVERRIDES
-   ========================================================================== */
-html.dark #expertise {
-  background-color: #20211F !important;
-  color: #FFFFFF !important;
-}
-html.dark #expertise .text-white\/90 {
-  color: rgba(255, 255, 255, 0.9) !important;
-}
-html.dark #expertise .bg-\[\#2A2B29\] {
-  background-color: #2A2B29 !important;
-}
-
-html.dark #approach {
-  background-color: #181917 !important;
-  color: #FFFFFF !important;
-}
-html.dark #approach .text-white {
-  color: #FFFFFF !important;
-}
-
+/* Keep Contact Section Crimson in Both Themes */
 html.dark #contact-section {
-  background-color: #C41E1E !important;
+  background-color: #A70401 !important;
   color: #FFFFFF !important;
 }
-html.dark #contact-section .text-white,
-html.dark #contact-section .text-white\/90,
-html.dark #contact-section .text-white\/80 {
-  color: inherit !important;
+html.dark #contact-section .bg-white {
+  background-color: #1B1A18 !important;
+  color: #F5F3EF !important;
 }
 
-html.dark footer {
-  background-color: #20211F !important;
-  color: #B8B5AE !important;
-}
-html.dark footer .text-warm-grey {
-  color: #B8B5AE !important;
-}
-html.dark footer a:hover {
-  color: #FFFFFF !important;
-}
-
-/* Pre-hydration intro veil to prevent a 1-frame homepage flash on initial session load of / */
+/* Pre-hydration intro veil */
 html[data-intro-pending="true"] body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: 99;
-  background-color: #EAE4D8;
+  background-color: #F7F5F2;
   pointer-events: none;
 }
 html.dark[data-intro-pending="true"] body::before {
-  background-color: #161715;
+  background-color: #131211;
 }

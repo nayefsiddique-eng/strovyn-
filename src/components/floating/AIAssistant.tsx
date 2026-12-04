@@ -3,6 +3,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
+  DESIGN_PREVIEW_FORM_NOTICE,
+  IS_CLIENT_DESIGN_PREVIEW,
+} from '@/lib/previewClient';
+import {
   ArrowUpRight,
   CheckCircle2,
   ClipboardList,
@@ -316,6 +320,11 @@ export const AIAssistant: React.FC = () => {
       return;
     }
 
+    if (IS_CLIENT_DESIGN_PREVIEW) {
+      setQuoteError(DESIGN_PREVIEW_FORM_NOTICE);
+      return;
+    }
+
     if (!idempotencyKeyRef.current) {
       idempotencyKeyRef.current =
         typeof crypto !== 'undefined' && crypto.randomUUID
@@ -377,10 +386,12 @@ export const AIAssistant: React.FC = () => {
 
   return (
     <>
-      {/* Coordinated Bottom-Right Concierge Trigger (paired beside WhatsApp on md+, above mobile bar on < md) */}
+      {/* Coordinated Bottom-Right Concierge Trigger (paired beside square WhatsApp control; hidden on mobile while dialog is open) */}
       <div
         data-floating-stro="true"
-        className="fixed right-3.5 bottom-[calc(4.45rem+env(safe-area-inset-bottom))] md:right-[76px] md:bottom-5 z-40 font-sans [perspective:1000px]"
+        className={`fixed right-[68px] bottom-[70px] md:right-[72px] md:bottom-[72px] z-40 font-sans ${
+          isOpen ? 'hidden md:block' : 'block'
+        }`}
       >
         <button
           ref={launcherBtnRef}
@@ -399,10 +410,10 @@ export const AIAssistant: React.FC = () => {
               ? 'STRO Finish Guide — Close Digital Assistant'
               : 'STRO Finish Guide — Open Digital Assistant'
           }
-          className={`group flex items-center gap-2.5 h-11 px-3.5 shadow-[0_12px_32px_-8px_rgba(0,0,0,0.32)] border transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bronze ${
+          className={`group flex items-center gap-2.5 h-11 px-3.5 shadow-[0_12px_32px_-8px_rgba(0,0,0,0.32)] border transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A70401] ${
             isOpen
-              ? 'bg-[#20211F] text-[#F4F1EA] border-bronze/70 dark:bg-[#F4F1EA] dark:text-[#20211F] dark:border-bronze'
-              : 'bg-ivory-light/98 dark:bg-[#1E1F1D]/98 text-charcoal dark:text-[#F4F1EA] border-charcoal/25 dark:border-white/20 hover:border-bronze hover:-translate-y-0.5 hover:shadow-[0_16px_36px_-8px_rgba(0,0,0,0.38)]'
+              ? 'bg-[#161413] text-[#F7F5F2] border-[#A70401] dark:bg-[#F5F3EF] dark:text-[#131211] dark:border-[#F43125]'
+              : 'bg-[#F7F5F2]/98 dark:bg-[#1B1A18]/98 text-[#161413] dark:text-[#F5F3EF] border-[#E2DFDA] dark:border-[#2F2D27] hover:border-[#A70401] dark:hover:border-[#F43125] hover:-translate-y-0.5'
           }`}
         >
           <StroLogo size={20} className="shrink-0" />
@@ -413,15 +424,15 @@ export const AIAssistant: React.FC = () => {
             <span
               className={`hidden sm:block text-[9.5px] font-sans tracking-wide mt-0.5 ${
                 isOpen
-                  ? 'text-[#B8B5AE] dark:text-[#20211F]/70'
-                  : 'text-warm-grey-dark dark:text-[#B8B5AE]'
+                  ? 'text-[#A19E97] dark:text-[#131211]/70'
+                  : 'text-[#65625D] dark:text-[#A19E97]'
               }`}
             >
               Finish Guide
             </span>
           </div>
           <span
-            className="w-1.5 h-1.5 bg-[#C41E1E] shrink-0"
+            className="w-1.5 h-1.5 bg-[#A70401] dark:bg-[#F43125] shrink-0"
             aria-hidden="true"
           />
         </button>
@@ -434,7 +445,7 @@ export const AIAssistant: React.FC = () => {
           role="dialog"
           aria-modal="false"
           aria-label="STRO — Strovyn's Digital Assistant"
-          className="fixed left-3 right-3 bottom-[calc(7.6rem+env(safe-area-inset-bottom))] md:left-auto md:right-5 md:bottom-[124px] z-50 md:w-[392px] max-h-[min(560px,calc(100dvh-8.8rem))] md:max-h-[min(560px,calc(100dvh-148px))] bg-ivory-light dark:bg-[#191A18] border border-warm-grey/60 dark:border-white/20 shadow-[0_24px_64px_-12px_rgba(0,0,0,0.42)] flex flex-col overflow-hidden text-charcoal dark:text-[#F4F1EA]"
+          className="fixed left-3 right-3 bottom-[70px] md:left-auto md:right-5 md:bottom-[124px] z-50 md:w-[392px] max-h-[min(560px,calc(100dvh-6.5rem))] md:max-h-[min(560px,calc(100dvh-140px))] bg-[#F7F5F2] dark:bg-[#1B1A18] border border-[#E2DFDA] dark:border-[#2F2D27] shadow-[0_24px_64px_-12px_rgba(0,0,0,0.42)] flex flex-col overflow-hidden text-[#161413] dark:text-[#F5F3EF]"
         >
           {/* Architectural Header Plate (div rather than <header> so dark globals rules never override) */}
           <div className="shrink-0 bg-charcoal dark:bg-[#121311] text-[#F4F1EA] px-4 py-3 border-b border-white/12 flex items-center justify-between gap-2">
@@ -512,6 +523,14 @@ export const AIAssistant: React.FC = () => {
             <>
               {/* Conversation Viewport */}
               <div className="flex-1 min-h-[210px] overflow-y-auto overflow-x-hidden p-4 space-y-3.5 text-[12.5px] bg-ivory-light dark:bg-[#191A18]">
+                {IS_CLIENT_DESIGN_PREVIEW && (
+                  <div
+                    role="note"
+                    className="px-3 py-2 bg-ivory-dark/70 dark:bg-[#222320] border border-warm-grey/40 dark:border-white/15 font-mono text-[10px] uppercase tracking-[0.12em] text-charcoal/80 dark:text-[#E5E2DC]"
+                  >
+                    Design preview — demonstration responses only.
+                  </div>
+                )}
                 {messages.map((msg, idx) => (
                   <div
                     key={idx}
@@ -730,6 +749,14 @@ export const AIAssistant: React.FC = () => {
                 </div>
               ) : (
                 <form onSubmit={handleQuoteSubmit} className="space-y-3">
+                  {IS_CLIENT_DESIGN_PREVIEW && (
+                    <div
+                      role="note"
+                      className="p-2.5 bg-ivory-dark/70 dark:bg-[#222320] border border-warm-grey/40 dark:border-white/15 font-mono text-[10px] uppercase tracking-[0.12em] text-charcoal/80 dark:text-[#E5E2DC]"
+                    >
+                      {DESIGN_PREVIEW_FORM_NOTICE}
+                    </div>
+                  )}
                   <div className="space-y-1">
                     <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-bronze dark:text-[#C9B28F] font-semibold">
                       Guided Project Intake

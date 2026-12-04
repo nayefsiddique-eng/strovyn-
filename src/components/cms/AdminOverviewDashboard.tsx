@@ -230,6 +230,134 @@ export function AdminOverviewDashboard({
           </div>
         )}
       </section>
+
+      {/* Business Analytics & Lead Pipeline (Tracked DB Counts Only) */}
+      {snapshot.submissions && (
+        <section
+          aria-label="Business analytics summary"
+          className="bg-white border border-warm-grey/60 p-6 space-y-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-warm-grey/40 pb-3">
+            <div>
+              <h2 className="font-mono text-[11px] uppercase tracking-[0.18em] text-bronze">
+                Business Analytics &amp; Lead Pipeline
+              </h2>
+              <p className="font-sans text-xs text-warm-grey-dark mt-0.5">
+                Live tracked enquiry, review, and publishing metrics from staging database.
+              </p>
+            </div>
+            <Link
+              href="/admin/quotes"
+              className="font-mono text-[11px] uppercase tracking-wider text-charcoal hover:text-bronze underline"
+            >
+              Open Lead Queue
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div className="p-4 bg-ivory-light border border-warm-grey/40">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-warm-grey-dark block">
+                Total Quotes
+              </span>
+              <p className="font-display text-2xl text-charcoal mt-1">
+                {snapshot.submissions.totalQuotes}
+              </p>
+              <span className="font-mono text-[10px] text-bronze">
+                {snapshot.submissions.pendingQuotes} awaiting review
+              </span>
+            </div>
+
+            <div className="p-4 bg-ivory-light border border-warm-grey/40">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-warm-grey-dark block">
+                Quote Follow-Up Rate
+              </span>
+              <p className="font-display text-2xl text-charcoal mt-1">
+                {snapshot.submissions.totalQuotes > 0
+                  ? `${Math.round(
+                      ((snapshot.submissions.totalQuotes - snapshot.submissions.pendingQuotes) /
+                        snapshot.submissions.totalQuotes) *
+                        100
+                    )}%`
+                  : '—'}
+              </p>
+              <span className="font-mono text-[10px] text-warm-grey-dark">
+                Actioned / total quotes
+              </span>
+            </div>
+
+            <div className="p-4 bg-ivory-light border border-warm-grey/40">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-warm-grey-dark block">
+                Client Reviews
+              </span>
+              <p className="font-display text-2xl text-charcoal mt-1">
+                {snapshot.submissions.totalFeedback}
+              </p>
+              <span className="font-mono text-[10px] text-bronze">
+                {snapshot.submissions.pendingFeedback} pending moderation
+              </span>
+            </div>
+
+            <div className="p-4 bg-ivory-light border border-warm-grey/40">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-warm-grey-dark block">
+                Published Articles
+              </span>
+              <p className="font-display text-2xl text-charcoal mt-1">
+                {snapshot.articles.published} / {snapshot.articles.total}
+              </p>
+              <span className="font-mono text-[10px] text-warm-grey-dark">
+                Public Insights catalog
+              </span>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Recent Activity Feed */}
+      <section className="bg-white border border-warm-grey/60 p-6 space-y-4">
+        <div className="flex items-center justify-between border-b border-warm-grey/40 pb-3">
+          <h2 className="font-mono text-[11px] uppercase tracking-[0.18em] text-bronze">
+            Recent Activity
+          </h2>
+          <span className="font-mono text-[10px] text-warm-grey-dark">
+            Latest {snapshot.recentActivity?.length ?? 0} events
+          </span>
+        </div>
+
+        {!snapshot.recentActivity || snapshot.recentActivity.length === 0 ? (
+          <p className="font-sans text-xs text-charcoal/70 py-2">
+            No recent editorial or enquiry activity recorded yet.
+          </p>
+        ) : (
+          <div className="divide-y divide-warm-grey/30">
+            {snapshot.recentActivity.map((item) => (
+              <div
+                key={item.id}
+                className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+              >
+                <div className="space-y-0.5">
+                  <p className="font-sans text-sm font-medium text-charcoal">{item.summary}</p>
+                  <p className="font-mono text-[11px] text-warm-grey-dark">
+                    {item.meta} ·{' '}
+                    {new Date(item.createdAt).toLocaleString('en-AU', {
+                      timeZone: 'Australia/Adelaide',
+                      day: '2-digit',
+                      month: 'short',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </p>
+                </div>
+                <Link
+                  href={item.href}
+                  className="font-mono text-[11px] uppercase tracking-wider text-bronze hover:text-charcoal underline self-start sm:self-center"
+                >
+                  Open
+                </Link>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 }

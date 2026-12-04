@@ -1,39 +1,31 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { Button } from '@/components/ui/Button';
-import { getPublicInsuranceStatus } from '@/lib/cms/insuranceService';
-import { PublicInsuranceSection } from '@/components/about/PublicInsuranceSection';
+import { PageHero } from '@/components/layout/PageHero';
 
 export const metadata: Metadata = {
-  title: 'About',
+  title: 'About Strovyn Painting Co. | Adelaide Painters',
   description:
-    'Learn about our dedication to architectural coatings, Level 5 surface preparation, and the philosophy of quiet luxury in contemporary finishes.',
+    'Learn about Strovyn Painting Co. in Adelaide, South Australia — patient surface preparation, tidy worksites, and lasting interior, exterior, and heritage painting.',
 };
 
-export default async function AboutPage() {
-  const insuranceStatus = await getPublicInsuranceStatus();
+export default function AboutPage() {
 
   return (
     <main className="w-full min-h-screen bg-ivory text-charcoal">
-      {/* Editorial Hero Header */}
-      <section className="relative pt-36 pb-20 md:pt-44 md:pb-28 border-b border-warm-grey/30 px-6 sm:px-8 lg:px-12 max-w-7xl mx-auto">
-        <span className="font-sans text-xs uppercase tracking-[0.2em] text-bronze font-medium block mb-4">
-          [ 01 / PHILOSOPHY & CRAFTSMANSHIP ]
-        </span>
-        <h1 className="type-page-title text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-charcoal max-w-4xl mb-8">
-          Quiet luxury achieved through unrelenting surface discipline.
-        </h1>
-        <p className="font-sans text-lg sm:text-xl text-charcoal/80 max-w-2xl leading-relaxed">
-          At Strovyn Painting Co., we reject the concept of paint as merely cosmetic. Coatings are the definitive tactile skin that defines architectural light, edge sharpness, and spatial perception.
-        </p>
-      </section>
+      <PageHero
+        eyebrow="Philosophy & Craftsmanship"
+        title="Patient preparation and crisp painting finishes across Adelaide."
+        description="At Strovyn Painting Co., we treat every wall, ceiling, and timber frame with care — combining clean surface preparation, reliable scheduling, and durable paints suited to South Australian homes."
+        breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'About' }]}
+      />
 
       {/* Split Editorial Story */}
       <section className="py-20 md:py-28 px-6 sm:px-8 lg:px-12 max-w-7xl mx-auto border-b border-warm-grey/30">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
           <div className="lg:col-span-5">
-            <span className="font-sans text-xs uppercase tracking-[0.2em] text-bronze font-medium block mb-3">
-              [ THE FOUNDATION ]
+            <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#A70401] dark:text-[#F43125] block mb-3">
+              The Foundation
             </span>
             <h2 className="type-section-title text-3xl sm:text-4xl text-charcoal mb-6">
               Where construction tolerances end, our precision begins.
@@ -73,8 +65,8 @@ export default async function AboutPage() {
       {/* The 4-Stage Surface Protocol */}
       <section className="py-20 md:py-28 px-6 sm:px-8 lg:px-12 max-w-7xl mx-auto border-b border-warm-grey/30">
         <div className="mb-14">
-          <span className="font-sans text-xs uppercase tracking-[0.2em] text-bronze font-medium block mb-3">
-            [ 02 / EXECUTION PROTOCOL ]
+          <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#A70401] dark:text-[#F43125] block mb-3">
+            Execution Protocol
           </span>
           <h2 className="type-section-title text-3xl sm:text-4xl text-charcoal">
             The 4-Stage Architectural Protocol
@@ -136,15 +128,12 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      {/* Public Liability Insurance Enquiries & Incident Reporting */}
-      <PublicInsuranceSection status={insuranceStatus} />
-
       {/* For Architects & Trade Partners */}
       <section className="py-20 md:py-28 px-6 sm:px-8 lg:px-12 max-w-7xl mx-auto">
         <div className="bg-charcoal text-white p-8 sm:p-12 lg:p-16 border border-charcoal">
           <div className="max-w-3xl">
-            <span className="font-sans text-xs uppercase tracking-[0.2em] text-bronze font-medium block mb-4">
-              [ 04 / TRADE COLLABORATION ]
+            <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#F43125] block mb-4">
+              Trade Collaboration
             </span>
             <h2 className="type-section-title text-3xl sm:text-4xl lg:text-5xl mb-6">
               Partnering with architects, interior designers, and master builders.

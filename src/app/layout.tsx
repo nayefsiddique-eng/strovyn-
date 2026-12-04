@@ -1,10 +1,13 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import { inter, anton } from '@/styles/fonts';
+import { plusJakartaSans, anton, spaceMono } from '@/styles/fonts';
 import { Header, Footer } from '@/components/layout';
 import { PublicConversionWidgets } from '@/components/floating/PublicConversionWidgets';
 import { IntroWrapper } from '@/components/intro';
+import { ThemeProvider } from '@/components/theme/ThemeProvider';
 import './globals.css';
+
+const THEME_INIT_SCRIPT = `(function(){try{var k='strovyn-theme';var s=localStorage.getItem(k);var t=(s==='light'||s==='dark')?s:(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');var r=document.documentElement;r.classList.toggle('dark',t==='dark');r.dataset.theme=t;r.style.colorScheme=t;if(location.pathname==='/'&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){r.dataset.strovynIntroState='eligible';r.classList.add('strovyn-intro-active');var f=function(){if(r.dataset.strovynIntroState==='eligible'){r.dataset.strovynIntroState='timed-out';r.classList.remove('strovyn-intro-active');}};document.addEventListener('DOMContentLoaded',function(){setTimeout(f,4000);},{once:true});setTimeout(f,10000);}}catch(e){document.documentElement.classList.add('dark');}})();`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -14,27 +17,27 @@ export const metadata: Metadata = {
     canonical: '/',
   },
   title: {
-    default: 'Strovyn Painting Co. | Premium Architectural Painting — Adelaide SA',
-    template: '%s | Strovyn Painting Co.',
+    default: 'Strovyn Painting Co. | Adelaide Residential & Commercial Painters',
+    template: '%s | Strovyn Painting Co. Adelaide',
   },
   description:
-    'Strovyn Painting Co. delivers premium architectural painting, heritage restoration and bespoke surface treatments across Adelaide, South Australia. A new standard in innovation.',
+    'Interior, exterior, commercial, and heritage painting across Adelaide, South Australia — delivered with thorough surface preparation, quality paints, and clean finishes.',
   keywords: [
-    'painting services Adelaide',
-    'interior painting',
-    'exterior painting',
-    'architectural finishes',
-    'heritage restoration',
-    'Adelaide painter',
-    'premium painting Adelaide SA',
+    'Adelaide painters',
+    'residential painters Adelaide',
+    'interior painting Adelaide',
+    'exterior painting Adelaide',
+    'heritage home painting Adelaide',
+    'commercial painters Adelaide SA',
+    'house painters Adelaide',
   ],
   openGraph: {
     type: 'website',
     siteName: 'Strovyn Painting Co.',
-    title: 'Strovyn Painting Co. | Premium Architectural Painting — Adelaide SA',
+    title: 'Strovyn Painting Co. | Adelaide Residential & Commercial Painters',
     description:
-      'Premium architectural painting, heritage restoration and bespoke surface treatments across Adelaide, South Australia.',
-    images: ['/images/strovyn-logo.png'],
+      'Interior, exterior, commercial, and heritage painting across Adelaide, South Australia.',
+    images: ['/images/painting/hero-painting-craft.jpg'],
   },
 };
 
@@ -45,47 +48,52 @@ export default function RootLayout({
 }) {
   return (
     <html
-      lang="en"
+      lang="en-AU"
       suppressHydrationWarning
-      className={`${inter.variable} ${anton.variable} h-full`}
+      className={`${plusJakartaSans.variable} ${anton.variable} ${spaceMono.variable} h-full`}
     >
-      <head>
-        <script
+      <body className="min-h-full bg-[var(--background)] text-[var(--foreground)] font-sans antialiased flex flex-col transition-colors duration-200">
+        <style
           dangerouslySetInnerHTML={{
-            __html: `(function(){
-              try {
-                var key = 'strovyn-theme';
-                var saved = localStorage.getItem(key);
-                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-                var isDark = saved === 'dark' || (!saved && prefersDark);
-                if (isDark) {
-                  document.documentElement.classList.add('dark');
-                } else {
-                  document.documentElement.classList.remove('dark');
-                }
-                if (window.location.pathname === '/') {
-                  var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                  if (!rm) {
-                    document.documentElement.setAttribute('data-intro-pending', 'true');
-                    setTimeout(function(){
-                      document.documentElement.removeAttribute('data-intro-pending');
-                    }, 1500);
-                  }
-                }
-              } catch(e) {}
-            })();`,
+            __html:
+              'html.strovyn-intro-active{overflow:hidden}html.strovyn-intro-active::after{content:"";position:fixed;inset:0;z-index:9998;background:#F5F3EF;pointer-events:none}html.dark.strovyn-intro-active::after{background:#0A0A0A}',
           }}
         />
-      </head>
-      <body className="min-h-full bg-ivory text-charcoal font-sans antialiased flex flex-col">
-        <React.Suspense fallback={null}>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'PaintingContractor',
+              name: 'Strovyn Painting Co.',
+              url: (process.env.NEXT_PUBLIC_SITE_URL || 'https://strovynpaints.com').replace(/\/+$/, ''),
+              telephone: '+61406646061',
+              areaServed: {
+                '@type': 'City',
+                name: 'Adelaide',
+                containedInPlace: {
+                  '@type': 'State',
+                  name: 'South Australia',
+                },
+              },
+              address: {
+                '@type': 'PostalAddress',
+                addressLocality: 'Adelaide',
+                addressRegion: 'SA',
+                addressCountry: 'AU',
+              },
+            }),
+          }}
+        />
+        <ThemeProvider>
           <Header />
-        </React.Suspense>
-        <div className="flex-1">
-          <IntroWrapper>{children}</IntroWrapper>
-        </div>
-        <Footer />
-        <PublicConversionWidgets />
+          <div className="flex-1">
+            <IntroWrapper>{children}</IntroWrapper>
+          </div>
+          <Footer />
+          <PublicConversionWidgets />
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -1,7 +1,10 @@
 import React, { Suspense } from 'react';
 import { connection } from 'next/server';
 import { resolveAdminPageGate } from '@/lib/cms/adminServerGate';
-import { listQuoteRequestsForAdmin } from '@/lib/cms/submissionsService';
+import {
+  listActiveStaffForAssignment,
+  listQuoteRequestsForAdmin,
+} from '@/lib/cms/submissionsService';
 import { AdminSubmissionsWorkspace } from '@/components/cms/AdminSubmissionsWorkspace';
 import { AdminWorkspaceShell } from '@/components/cms/AdminWorkspaceShell';
 import {
@@ -25,10 +28,13 @@ async function AdminQuotesContent() {
     );
   }
 
-  const pageData = await listQuoteRequestsForAdmin(gate.staff, {
-    page: 1,
-    pageSize: 20,
-  });
+  const [pageData, staffDirectory] = await Promise.all([
+    listQuoteRequestsForAdmin(gate.staff, {
+      page: 1,
+      pageSize: 20,
+    }),
+    listActiveStaffForAssignment(gate.staff),
+  ]);
   const viewerIdentity = {
     id: gate.staff.id,
     email: gate.staff.email,
@@ -38,7 +44,11 @@ async function AdminQuotesContent() {
 
   return (
     <AdminWorkspaceShell staff={viewerIdentity} activeModule="quote-requests">
-      <AdminSubmissionsWorkspace mode="quotes" initialPageData={pageData} />
+      <AdminSubmissionsWorkspace
+        mode="quotes"
+        initialPageData={pageData}
+        staffDirectory={staffDirectory}
+      />
     </AdminWorkspaceShell>
   );
 }

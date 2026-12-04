@@ -21,31 +21,31 @@ interface StandardPillar {
 const standardPillars: StandardPillar[] = [
   {
     number: '01',
-    title: 'Substrate Diagnostics',
-    specification: 'Laser Moisture & Planar Tolerances',
+    title: 'Careful Surface Prep',
+    specification: 'Thorough Patching & Priming',
     description:
-      'Rigorous pre-coating diagnostic testing. Substrates are tested for moisture equilibrium (<12% WME), alkalinity, and structural integrity before any pigment touches the surface.',
+      'Every lasting paint job starts before the first coat. We check for dampness, repair cracks and dents properly, and apply the right sealer or primer for each surface.',
   },
   {
     number: '02',
-    title: 'Level 5 Surface Finish',
-    specification: 'AS/NZS 2311 & ASTM Calibrated',
+    title: 'Smooth, Even Walls',
+    specification: 'Clean Sanding & Skim Coating',
     description:
-      'Seamless multi-stage skim coating and dust-controlled machine-sand finish designed specifically to withstand harsh raking sunlight across expansive walls and ceilings.',
+      'Multi-stage filling and dust-controlled sanding ensure walls and ceilings look smooth and even—even in bright Adelaide morning and afternoon sunlight.',
   },
   {
     number: '03',
-    title: 'Mineral & Silicate Formulations',
-    specification: 'Zero-VOC & Micro-Crystalline Bond',
+    title: 'Trusted Trade Coatings',
+    specification: 'Low-VOC & Weather-Tested Paints',
     description:
-      'We curate pure potassium silicates, artisanal slaked limes, and catalyzed 2K polyurethanes that fuse chemically with architectural envelopes rather than sitting as a synthetic skin.',
+      'We specify proven low-VOC interior paints, hard-wearing trim enamels, and UV-resistant exterior systems chosen for South Australian homes and conditions.',
   },
   {
     number: '04',
-    title: 'Architectural Light Response',
-    specification: 'Spectrophotometric Calibration',
+    title: 'Natural Daylight Check',
+    specification: 'On-Site Colour & Finish Review',
     description:
-      'Pigments and gloss levels are calibrated on-site against natural northern and southern diurnal light transitions to preserve depth throughout changing hours.',
+      'We test colour samples and sheen levels in your home’s actual lighting so whites, warm neutrals, and deep tones look right from morning to evening.',
   },
 ];
 
@@ -72,7 +72,7 @@ export const CompanyIntro: React.FC<CompanyIntroProps> = ({ className }) => {
             [ 01 / CRAFTSMANSHIP &amp; STANDARDS ]
           </span>
           <span className="font-mono text-[11px] text-warm-grey-dark uppercase tracking-widest hidden sm:inline-block">
-            ARCHITECTURAL SPECIFICATION // LEVEL 5 FINISHES
+            ADELAIDE HOUSE &amp; COMMERCIAL PAINTERS
           </span>
         </motion.div>
 
@@ -85,10 +85,10 @@ export const CompanyIntro: React.FC<CompanyIntroProps> = ({ className }) => {
           className="max-w-4xl mb-14 md:mb-20"
         >
           <h2 className="type-section-title text-3xl sm:text-5xl md:text-6xl text-charcoal mb-6">
-            Surface perfection achieved through architectural precision.
+            Clean preparation and crisp finishes built to last.
           </h2>
           <p className="font-sans text-lg sm:text-xl text-charcoal-muted leading-relaxed font-light">
-            At Strovyn Painting Co., we treat architectural coatings not as cosmetic coverage, but as the critical tactile skin of a built environment. Our work begins where construction tolerances end.
+            At Strovyn Painting Co., we combine patient surface preparation, tidy worksites, and proven trade coatings to deliver finishes that hold up beautifully across Adelaide homes.
           </p>
         </motion.div>
 
@@ -104,8 +104,8 @@ export const CompanyIntro: React.FC<CompanyIntroProps> = ({ className }) => {
           >
             <div className="relative aspect-[3/4] w-full overflow-hidden bg-charcoal border border-warm-grey/40 group">
               <Image
-                src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=85"
-                alt="Architectural interior illuminated by raking daylight across Level 5 surface"
+                src="/images/painting/brushwork-trim-craftsmanship.jpg"
+                alt="Painter cutting a crisp white satin enamel line on a timber window frame in Adelaide"
                 fill
                 sizes="(max-width: 1024px) 100vw, 42vw"
                 className="object-cover object-center filter contrast-[1.04] transition-transform duration-1000 ease-out group-hover:scale-105"
@@ -114,10 +114,10 @@ export const CompanyIntro: React.FC<CompanyIntroProps> = ({ className }) => {
               
               <div className="absolute bottom-6 left-6 right-6 text-white font-mono text-xs flex items-center justify-between">
                 <span className="uppercase tracking-widest text-[11px] font-semibold">
-                  RAKING LIGHT TOLERANCE
+                  CRISP CUT LINES &amp; TRIM
                 </span>
                 <span className="border border-white/30 px-2 py-0.5 text-[10px] bg-black/40">
-                  AS/NZS 2311
+                  ADELAIDE CRAFT
                 </span>
               </div>
             </div>

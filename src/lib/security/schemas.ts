@@ -58,6 +58,13 @@ export const quoteRequestSchema = z
     budgetRange: z.string().trim().max(100).optional(),
     description: z.string().trim().min(10, 'Scope description must be at least 10 characters').max(3000),
     preferredContact: z.enum(['email', 'phone', 'whatsapp']).default('email'),
+    leadSource: z.string().trim().max(80).optional(),
+    siteVisitRequested: z.boolean().optional(),
+    preferredVisitDate: z
+      .string()
+      .trim()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, 'Preferred visit date must be YYYY-MM-DD')
+      .optional(),
     attachmentUrl: buildCustomerFileRefSchema('documents'),
     attachmentToken: optionalUploadClaimToken,
   })

@@ -17,7 +17,7 @@ export const FinalContact: React.FC<FinalContactProps> = ({
     <section
       id="contact-section"
       aria-label="Commence an Architectural Project"
-      className={`relative w-full bg-brand-red text-white py-20 md:py-28 overflow-hidden ${className}`}
+      className={`relative w-full bg-[#A70401] text-white py-20 md:py-28 overflow-hidden ${className}`}
     >
       <div className="relative z-10 max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
@@ -69,16 +69,6 @@ export const FinalContact: React.FC<FinalContactProps> = ({
                 </svg>
                 <span>Serving greater Adelaide, South Australia</span>
               </div>
-
-              <Link
-                href="/about#public-liability-insurance"
-                className="flex items-center gap-3 text-white/85 hover:text-white transition-colors pt-1 text-xs font-mono uppercase tracking-[0.14em]"
-              >
-                <svg className="w-4 h-4 text-white/85 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                </svg>
-                <span>Public Liability Insurance &amp; Incident Enquiries &rarr;</span>
-              </Link>
             </div>
           </motion.div>
 
@@ -153,9 +143,9 @@ export const FinalContact: React.FC<FinalContactProps> = ({
               <div className="pt-2">
                 <button
                   type="submit"
-                  className="w-full bg-[#111110] hover:bg-black text-white py-4 font-mono text-xs uppercase tracking-[0.24em] font-medium transition-colors"
+                  className="w-full bg-[#161413] hover:bg-[#A70401] text-white py-4 font-mono text-xs uppercase tracking-[0.24em] font-medium transition-colors cursor-pointer"
                 >
-                  SUBMIT SPECIFICATION
+                  Submit Specification &rarr;
                 </button>
               </div>
 

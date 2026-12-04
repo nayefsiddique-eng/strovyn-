@@ -1,18 +1,23 @@
 import localFont from 'next/font/local';
 
-// Inter — variable font, weights 100–900, latin subset
-// Source: @fontsource-variable/inter v5.1.1 (SIL OFL 1.1)
-export const inter = localFont({
+// Plus Jakarta Sans — variable font, weights 300–700 + italic, latin subset
+// Source: Google Fonts / tokotype/PlusJakartaSans (SIL OFL 1.1)
+export const plusJakartaSans = localFont({
   src: [
     {
-      path: '../../public/fonts/inter-latin-variable-normal.woff2',
+      path: '../../public/fonts/plus-jakarta-sans-latin-variable-normal.woff2',
       style: 'normal',
+      weight: '300 700',
+    },
+    {
+      path: '../../public/fonts/plus-jakarta-sans-latin-400-italic.woff2',
+      style: 'italic',
+      weight: '400',
     },
   ],
-  variable: '--font-sans',
+  variable: '--font-next-sans',
   display: 'swap',
-  weight: '100 900',
-  fallback: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+  fallback: ['system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
 });
 
 // Anton — condensed heavy architectural display face, single black-weight cut (400), latin subset
@@ -25,8 +30,28 @@ export const anton = localFont({
       weight: '400',
     },
   ],
-  variable: '--font-display',
+  variable: '--font-next-display',
   display: 'swap',
   weight: '400',
-  fallback: ['Impact', 'Arial Narrow', 'sans-serif'],
+  fallback: ['Arial Narrow', 'Impact', 'sans-serif'],
+});
+
+// Space Mono — technical architectural monospace face, weights 400 & 700, latin subset
+// Source: Google Fonts / googlefonts/spacemono (SIL OFL 1.1)
+export const spaceMono = localFont({
+  src: [
+    {
+      path: '../../public/fonts/space-mono-latin-400-normal.woff2',
+      style: 'normal',
+      weight: '400',
+    },
+    {
+      path: '../../public/fonts/space-mono-latin-700-normal.woff2',
+      style: 'normal',
+      weight: '700',
+    },
+  ],
+  variable: '--font-next-mono',
+  display: 'swap',
+  fallback: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
 });

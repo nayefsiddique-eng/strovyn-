@@ -133,7 +133,7 @@ export const ClientExperiencesCarousel: React.FC<ClientExperiencesCarouselProps>
       aria-roledescription="carousel"
       aria-label="Client Experiences and Verified Testimonials"
       className={cn(
-        'relative w-full bg-ivory text-charcoal border-b border-warm-grey/30 py-20 md:py-28 lg:py-36 overflow-hidden',
+        'relative w-full bg-ivory text-charcoal border-b border-warm-grey/30 py-20 md:py-28 overflow-hidden',
         className
       )}
     >
@@ -141,10 +141,10 @@ export const ClientExperiencesCarousel: React.FC<ClientExperiencesCarouselProps>
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between border-b border-warm-grey/30 pb-6 mb-12 md:mb-16 gap-6">
           <div>
-            <span className="font-sans text-xs sm:text-sm uppercase tracking-[0.2em] text-bronze font-medium block mb-3">
-              [ 04 / CLIENT EXPERIENCES ]
+            <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#A70401] dark:text-[#F43125] block mb-3">
+              Word of Mouth
             </span>
-            <h2 className="type-section-title text-3xl sm:text-4xl md:text-5xl text-charcoal max-w-2xl">
+            <h2 className="type-section-title text-4xl sm:text-5xl text-[#161413] dark:text-[#F5F3EF] max-w-2xl uppercase">
               The Finish Speaks. So Do Our Clients.
             </h2>
           </div>
@@ -209,7 +209,7 @@ export const ClientExperiencesCarousel: React.FC<ClientExperiencesCarouselProps>
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Link
                   href="/projects"
-                  className="inline-flex items-center justify-center gap-2 bg-charcoal hover:bg-black text-white px-5 py-3 font-mono text-xs uppercase tracking-[0.16em] transition-colors"
+                  className="inline-flex items-center justify-center gap-2 bg-[#CC0000] hover:bg-[#0A0A0A] text-white px-5 py-3 font-mono text-xs uppercase tracking-[0.16em] transition-colors"
                 >
                   <span>Explore Completed Projects</span>
                   <span aria-hidden="true">&rarr;</span>

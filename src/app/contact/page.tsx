@@ -6,6 +6,11 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
 import { Select } from '@/components/ui/Select';
+import { PageHero } from '@/components/layout/PageHero';
+import {
+  DESIGN_PREVIEW_FORM_NOTICE,
+  IS_CLIENT_DESIGN_PREVIEW,
+} from '@/lib/previewClient';
 
 const INITIAL_FORM_STATE = {
   fullName: '',
@@ -26,11 +31,7 @@ const SERVICE_QUERY_MAP: Record<string, { service: string; scopeNote?: string }>
   cabinetry: { service: 'Cabinet Refinishing & Spraying' },
   'surface-restoration': {
     service: 'Interior Precision Painting',
-    scopeNote: 'Requested focus: Architectural Surface Restoration',
-  },
-  plaster: {
-    service: 'Interior Precision Painting',
-    scopeNote: 'Requested focus: Bespoke Artisan Plasters',
+    scopeNote: 'Requested focus: Interior Surface Preparation & Painting',
   },
   commercial: { service: 'Commercial & Heritage Painting' },
 };
@@ -44,6 +45,7 @@ function ContactFormContent() {
   useEffect(() => {
     const finishParam = searchParams.get('finish')?.trim();
     const hexParam = searchParams.get('hex')?.trim();
+    const projectTitleParam = searchParams.get('projectTitle')?.trim();
     const nameParam = searchParams.get('name')?.trim();
     const emailParam = searchParams.get('email')?.trim();
     const phoneParam = searchParams.get('phone')?.trim();
@@ -54,6 +56,7 @@ function ContactFormContent() {
 
     if (
       !finishParam &&
+      !projectTitleParam &&
       !nameParam &&
       !emailParam &&
       !phoneParam &&
@@ -85,6 +88,12 @@ function ContactFormContent() {
       }
 
       const prefillLines: string[] = [];
+      if (projectTitleParam) {
+        const projLine = `Requesting a similar finish to project: ${projectTitleParam}`;
+        if (!prev.description.includes(projectTitleParam)) {
+          prefillLines.push(projLine);
+        }
+      }
       if (finishParam) {
         const hexSuffix = hexParam ? ` (${hexParam})` : '';
         const finishLine = `Enquiry regarding finish: ${finishParam}${hexSuffix}`;
@@ -132,6 +141,11 @@ function ContactFormContent() {
       return;
     }
 
+    if (IS_CLIENT_DESIGN_PREVIEW) {
+      setErrorMsg(DESIGN_PREVIEW_FORM_NOTICE);
+      return;
+    }
+
     setLoading(true);
     if (!idempotencyKeyRef.current) {
       idempotencyKeyRef.current =
@@ -141,8 +155,14 @@ function ContactFormContent() {
     }
 
     try {
+      const leadSource = searchParams.get('project') || searchParams.get('projectTitle')
+        ? 'project_case_study'
+        : searchParams.get('finish')
+          ? 'visualiser'
+          : 'contact_page';
       const payload = {
         ...formState,
+        leadSource,
         attachmentUrl: formState.attachmentUrl || undefined,
         attachmentToken: formState.attachmentToken || undefined,
       };
@@ -172,18 +192,12 @@ function ContactFormContent() {
 
   return (
     <main className="w-full min-h-screen bg-ivory text-charcoal">
-      {/* Header */}
-      <section className="relative pt-36 pb-16 md:pt-44 md:pb-24 border-b border-warm-grey/30 px-6 sm:px-8 lg:px-12 max-w-7xl mx-auto">
-        <span className="font-sans text-xs uppercase tracking-[0.2em] text-bronze font-medium block mb-4">
-          [ 01 / SPECIFICATION &amp; CONSULTATION ]
-        </span>
-        <h1 className="type-page-title text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-charcoal max-w-4xl mb-8">
-          Request a Quotation &amp; Site Assessment
-        </h1>
-        <p className="font-sans text-lg sm:text-xl text-charcoal/80 max-w-2xl leading-relaxed">
-          Initiate a dialogue regarding your architectural plans, color schedule, or surface restoration requirements.
-        </p>
-      </section>
+      <PageHero
+        eyebrow="Specification & Consultation"
+        title="Request a Quotation & Site Assessment"
+        description="Initiate a dialogue regarding your architectural plans, colour schedule, or surface restoration requirements."
+        breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Contact' }]}
+      />
 
       {/* Main Grid: Info + Form */}
       <section className="py-20 px-6 sm:px-8 lg:px-12 max-w-7xl mx-auto">
@@ -262,20 +276,40 @@ function ContactFormContent() {
                   <p className="font-sans text-sm text-charcoal/80 max-w-md mx-auto">
                     Your project details have been successfully recorded in our management queue. An estimating director will review your requirements and reach out via your preferred contact method.
                   </p>
-                  <Button
-                    onClick={() => {
-                      setSubmitted(false);
-                      setAttachmentName('');
-                      setFormState(INITIAL_FORM_STATE);
-                    }}
-                    variant="outline"
-                    size="sm"
-                  >
-                    Submit Another Inquiry
-                  </Button>
+                  <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                    <a
+                      href={`https://wa.me/61406646061?text=${encodeURIComponent(
+                        `Hello Strovyn Painting Co. I just submitted a quote enquiry for ${formState.serviceRequired} (${formState.propertyType}) in ${formState.projectLocation || 'Adelaide'}.`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-mono text-xs uppercase tracking-wider transition-colors"
+                    >
+                      Continue on WhatsApp
+                    </a>
+                    <Button
+                      onClick={() => {
+                        setSubmitted(false);
+                        setAttachmentName('');
+                        setFormState(INITIAL_FORM_STATE);
+                      }}
+                      variant="outline"
+                      size="sm"
+                    >
+                      Submit Another Inquiry
+                    </Button>
+                  </div>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-6">
+                  {IS_CLIENT_DESIGN_PREVIEW && (
+                    <div
+                      role="note"
+                      className="p-3.5 bg-ivory-dark/60 dark:bg-[#222320] border border-warm-grey/40 dark:border-white/15 font-mono text-[11px] uppercase tracking-[0.14em] text-charcoal/80 dark:text-[#E5E2DC]"
+                    >
+                      {DESIGN_PREVIEW_FORM_NOTICE}
+                    </div>
+                  )}
                   {errorMsg && (
                     <div role="alert" className="p-4 bg-red-50 border border-red-300 text-xs text-red-800">
                       {errorMsg}
@@ -395,6 +429,10 @@ function ContactFormContent() {
                       onChange={async (e) => {
                         const file = e.target.files?.[0];
                         if (!file) return;
+                        if (IS_CLIENT_DESIGN_PREVIEW) {
+                          setErrorMsg(DESIGN_PREVIEW_FORM_NOTICE);
+                          return;
+                        }
                         setUploading(true);
                         setErrorMsg('');
                         const fd = new FormData();
@@ -424,7 +462,7 @@ function ContactFormContent() {
                           setUploading(false);
                         }
                       }}
-                      className="text-xs file:mr-3 file:py-1.5 file:px-3 file:border-0 file:bg-charcoal file:text-white file:text-xs file:font-sans file:cursor-pointer"
+                      className="w-full max-w-full min-w-0 text-xs file:mr-3 file:py-1.5 file:px-3 file:border-0 file:bg-[#161413] file:text-white dark:file:bg-[#2F2D27] dark:file:text-[#F5F3EF] file:text-xs file:font-sans file:cursor-pointer"
                     />
                     {uploading && <span className="text-xs text-bronze animate-pulse block">Uploading document...</span>}
                     {attachmentName && (

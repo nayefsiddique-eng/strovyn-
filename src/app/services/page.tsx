@@ -4,28 +4,23 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { SERVICES_DATA } from '@/data/servicesData';
 import { Button } from '@/components/ui/Button';
+import { PageHero } from '@/components/layout/PageHero';
 
 export const metadata: Metadata = {
-  title: 'Services & Finishes',
+  title: 'Painting Services Adelaide',
   description:
-    'Comprehensive architectural painting, Level 5 interior coatings, exterior facade restoration, artisanal Venetian plasters, and fine millwork lacquering.',
+    'Interior house painting, exterior facade painting, cabinetry and trim finishes, feature plasters, heritage home restoration, and commercial painting across Adelaide SA.',
 };
 
 export default function ServicesPage() {
   return (
     <main className="w-full min-h-screen bg-ivory text-charcoal">
-      {/* Hero Header */}
-      <section className="relative pt-36 pb-20 md:pt-44 md:pb-28 border-b border-warm-grey/30 px-6 sm:px-8 lg:px-12 max-w-7xl mx-auto">
-        <span className="font-sans text-xs uppercase tracking-[0.2em] text-bronze font-medium block mb-4">
-          [ ARCHITECTURAL CAPABILITIES ]
-        </span>
-        <h1 className="type-page-title text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-charcoal max-w-4xl mb-8">
-          Architectural Finishing Disciplines
-        </h1>
-        <p className="font-sans text-lg sm:text-xl text-charcoal/80 max-w-2xl leading-relaxed">
-          From micro-calibrated Level 5 spray applications to hand-burnished Venetian plasters, our six specialized disciplines are engineered to satisfy the most demanding architectural tolerances.
-        </p>
-      </section>
+      <PageHero
+        eyebrow="Architectural Capabilities"
+        title="Adelaide Painting Services"
+        description="Interior house painting, exterior facade coatings, cabinetry and trim enamels, feature plasters, heritage home restoration, and commercial painting across greater Adelaide."
+        breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Services' }]}
+      />
 
       {/* Services Grid */}
       <section className="py-20 md:py-28 px-6 sm:px-8 lg:px-12 max-w-7xl mx-auto">
@@ -46,7 +41,7 @@ export default function ServicesPage() {
                   className="object-cover transition-transform duration-700 hover:scale-105"
                   sizes="(max-width: 1024px) 100vw, 40vw"
                 />
-                <span className="absolute top-4 left-4 font-mono text-xs bg-charcoal text-white px-3 py-1 tracking-widest">
+                <span className="absolute top-4 left-4 font-mono text-xs bg-[#0A0A0A]/90 border border-white/15 text-white px-3 py-1 tracking-widest">
                   DISCIPLINE {service.number}
                 </span>
               </div>
@@ -103,8 +98,8 @@ export default function ServicesPage() {
       {/* Bottom CTA */}
       <section className="py-20 bg-charcoal text-white px-6 sm:px-8 lg:px-12 border-t border-charcoal">
         <div className="max-w-4xl mx-auto text-center">
-          <span className="font-sans text-xs uppercase tracking-[0.2em] text-bronze font-medium block mb-4">
-            [ BESPOKE SPECIFICATIONS ]
+          <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#FF5A4E] block mb-4">
+            Bespoke Specifications
           </span>
           <h2 className="type-section-title text-3xl sm:text-4xl md:text-5xl mb-6">
             Need custom chemistry or on-site drawdown samples?

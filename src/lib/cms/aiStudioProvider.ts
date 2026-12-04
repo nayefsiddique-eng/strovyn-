@@ -559,9 +559,6 @@ function selectServiceRoute(categoryOrService: string): ApprovedInternalRoute {
   if (c.includes('cabinet') || c.includes('joinery') || c.includes('millwork')) {
     return '/services/fine-cabinetry-millwork';
   }
-  if (c.includes('lime') || c.includes('plaster')) {
-    return '/services/artisanal-plasters-lime-washes';
-  }
   if (c.includes('heritage') || c.includes('historic') || c.includes('conservation')) {
     return '/services/historic-heritage-conservation';
   }
