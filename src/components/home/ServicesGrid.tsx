@@ -87,12 +87,13 @@ export const ServicesGrid: React.FC = () => {
             <Link
               key={service.slug}
               href={`/services/${service.slug}`}
-              className={`${service.span} group relative min-h-[340px] sm:min-h-[420px] rounded-xl overflow-hidden border border-black/10 dark:border-white/10 hover:border-[#CC0000]/60 bg-[#141414] flex flex-col justify-end p-6 sm:p-8 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CC0000]`}
+              className={`${service.span} group relative aspect-[4/3] sm:aspect-auto sm:min-h-[400px] rounded-xl overflow-hidden border border-black/10 dark:border-white/10 hover:border-[#CC0000]/60 bg-[#141414] flex flex-col justify-end p-6 sm:p-8 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CC0000]`}
             >
               <Image
                 src={service.image}
                 alt={service.alt}
                 fill
+                quality={85}
                 sizes="(max-width: 1024px) 100vw, 55vw"
                 className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
               />

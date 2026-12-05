@@ -86,15 +86,20 @@ function ProjectDetailBody({
       </section>
 
       {/* Hero Image */}
-      <section className="w-full h-[60vh] relative bg-charcoal border-b border-warm-grey/30">
-        <Image
-          src={project.heroImage}
-          alt={project.title}
-          fill
-          priority
-          className="object-cover"
-          sizes="100vw"
-        />
+      <section className="w-full border-b border-warm-grey/30 bg-ivory dark:bg-[#0A0A0A]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-8">
+          <div className="relative w-full aspect-[16/9] max-h-[540px] bg-charcoal overflow-hidden border border-warm-grey/30">
+            <Image
+              src={project.heroImage}
+              alt={project.title}
+              fill
+              priority
+              quality={88}
+              className="object-cover"
+              sizes="(max-width: 1280px) 100vw, 1184px"
+            />
+          </div>
+        </div>
       </section>
 
       {/* Metadata & Narrative */}

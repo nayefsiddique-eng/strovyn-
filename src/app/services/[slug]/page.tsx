@@ -65,23 +65,28 @@ export default async function ServiceDetailPage({ params }: Props) {
       </section>
 
       {/* Hero Image Showcase */}
-      <section className="w-full h-[50vh] sm:h-[60vh] relative bg-charcoal border-b border-warm-grey/30">
-        <Image
-          src={service.heroImage}
-          alt={service.title}
-          fill
-          priority
-          className="object-cover opacity-90"
-          sizes="100vw"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-charcoal/60 via-transparent to-transparent" />
-        <div className="absolute bottom-8 left-6 sm:left-12 max-w-xl text-white">
-          <span className="font-mono text-xs uppercase tracking-widest text-bronze-light block mb-1">
-            ARCHITECTURAL SPECIFICATION
-          </span>
-          <p className="font-sans text-sm sm:text-base text-warm-grey-light">
-            {service.shortDescription}
-          </p>
+      <section className="w-full border-b border-warm-grey/30 bg-ivory dark:bg-[#0A0A0A]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-8">
+          <div className="relative w-full aspect-[16/9] max-h-[540px] bg-charcoal overflow-hidden border border-warm-grey/30">
+            <Image
+              src={service.heroImage}
+              alt={service.title}
+              fill
+              priority
+              quality={88}
+              className="object-cover opacity-90"
+              sizes="(max-width: 1280px) 100vw, 1184px"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-charcoal/75 via-transparent to-transparent" />
+            <div className="absolute bottom-6 left-6 sm:bottom-8 sm:left-8 max-w-xl text-white">
+              <span className="font-mono text-xs uppercase tracking-widest text-bronze-light block mb-1">
+                ARCHITECTURAL SPECIFICATION
+              </span>
+              <p className="font-sans text-sm sm:text-base text-warm-grey-light">
+                {service.shortDescription}
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 

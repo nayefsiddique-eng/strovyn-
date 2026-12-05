@@ -70,7 +70,7 @@ export const BeforeAfterSection: React.FC<BeforeAfterSectionProps> = ({
           </p>
         </div>
 
-        <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+        <div className="max-w-3xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
           {items.map((card, index) => (
             <motion.article
               key={card.id}

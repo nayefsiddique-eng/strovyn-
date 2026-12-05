@@ -469,6 +469,21 @@ export function AdminMediaManager({
         )}
       </section>
 
+      {/* Photography Quality & Aspect Ratio Guidance */}
+      <div className="bg-ivory-light border border-warm-grey/50 px-4 py-3 text-xs font-sans text-charcoal/80 flex flex-wrap items-center justify-between gap-2">
+        <span>
+          <strong className="font-mono text-[10px] uppercase tracking-wider text-charcoal">
+            Recommended Sizes:
+          </strong>{' '}
+          Hero / Banners <strong>1920×1080 (16:9)</strong> &middot; Service &amp; Project Cards{' '}
+          <strong>1200×800 (3:2)</strong> &middot; Community Portraits/Logos{' '}
+          <strong>800×800 (1:1)</strong>
+        </span>
+        <span className="font-mono text-[10px] uppercase tracking-wider text-warm-grey-dark">
+          Originals preserved (max 10 MB) &middot; AVIF/WebP auto-served
+        </span>
+      </div>
+
       {/* Category Navigation Tabs */}
       <nav
         aria-label="Media categories"

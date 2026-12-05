@@ -86,8 +86,9 @@ export const ProjectTransformationComparison: React.FC<
         src={matchingAfterImage!}
         alt={matchingAfterAlt || `${projectTitle} after painting`}
         fill
+        quality={88}
         sizes="(max-width: 1024px) 100vw, 68vw"
-        className="object-cover object-center pointer-events-none"
+        className="object-contain object-center pointer-events-none"
       />
 
       {/* Before Image (Clipped Foreground) */}
@@ -99,8 +100,9 @@ export const ProjectTransformationComparison: React.FC<
           src={matchingBeforeImage!}
           alt={matchingBeforeAlt || `${projectTitle} before painting`}
           fill
+          quality={88}
           sizes="(max-width: 1024px) 100vw, 68vw"
-          className="object-cover object-center"
+          className="object-contain object-center"
         />
       </div>
 

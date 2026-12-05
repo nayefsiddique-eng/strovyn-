@@ -17,7 +17,7 @@ export const Hero: React.FC<HeroProps> = ({
   return (
     <section
       aria-label="Strovyn Painting Co. Hero"
-      className={`relative w-full min-h-[92vh] sm:min-h-screen bg-[#F5F3EF] dark:bg-[#0A0A0A] text-[#20211F] dark:text-white flex flex-col justify-between pt-24 sm:pt-28 pb-8 sm:pb-10 border-b border-black/10 dark:border-white/10 overflow-hidden transition-colors duration-200 ${className}`}
+      className={`relative w-full min-h-[78vh] sm:min-h-[92vh] lg:min-h-screen bg-[#F5F3EF] dark:bg-[#0A0A0A] text-[#20211F] dark:text-white flex flex-col justify-between pt-24 sm:pt-28 pb-8 sm:pb-10 border-b border-black/10 dark:border-white/10 overflow-hidden transition-colors duration-200 ${className}`}
     >
       {/* Delicate Architectural Grid */}
       <div
@@ -37,8 +37,9 @@ export const Hero: React.FC<HeroProps> = ({
           alt="Master painter cutting a crisp crimson edge against matte plaster wall in Adelaide"
           fill
           priority
+          quality={90}
           sizes="100vw"
-          className="object-cover object-[72%_center] opacity-85 sm:opacity-95 lg:opacity-100 dark:opacity-45 dark:sm:opacity-55 dark:lg:opacity-65 transition-opacity duration-300"
+          className="object-cover object-[68%_center] sm:object-[72%_center] opacity-85 sm:opacity-95 lg:opacity-100 dark:opacity-45 dark:sm:opacity-55 dark:lg:opacity-65 transition-opacity duration-300"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#F5F3EF]/98 via-[#F5F3EF]/85 sm:via-[#F5F3EF]/70 via-55% sm:via-40% to-[#F5F3EF]/15 sm:to-transparent dark:from-[#0A0A0A] dark:via-[#0A0A0A]/82 dark:to-[#0A0A0A]/30" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#F5F3EF]/75 via-transparent to-[#F5F3EF]/20 dark:from-[#0A0A0A] dark:via-transparent dark:to-[#0A0A0A]/65" />
