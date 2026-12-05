@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import Image from 'next/image';
+import { CraftsmanshipReel } from './CraftsmanshipReel';
 
 const chapters = [
   {
@@ -58,19 +58,7 @@ export const CraftManifesto: React.FC = () => {
               </p>
             </div>
 
-            <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden border border-black/10 dark:border-white/10 bg-[#141414]">
-              <Image
-                src="/images/painting/brushwork-trim-craftsmanship.jpg"
-                alt="Painter cutting a crisp white satin enamel edge along a timber window frame"
-                fill
-                sizes="(max-width: 1024px) 100vw, 40vw"
-                className="object-cover object-center"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
-              <span className="absolute bottom-4 left-4 font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-200">
-                Hand-Cut Precision &mdash; Adelaide, SA
-              </span>
-            </div>
+            <CraftsmanshipReel />
           </div>
 
           {/* Right 4-Chapter Craft Column */}

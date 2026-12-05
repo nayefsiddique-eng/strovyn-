@@ -310,7 +310,7 @@ export function AdminConnectionsWorkspace({
           className="inline-flex items-center gap-2 bg-charcoal text-ivory hover:bg-brand-red px-4 py-2.5 font-mono text-xs uppercase tracking-wider cursor-pointer"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
-          <span>Add Profile</span>
+          <span>Add Feature</span>
         </button>
       </section>
 
@@ -754,28 +754,35 @@ export function AdminConnectionsWorkspace({
               </div>
               <p className="font-sans text-sm text-charcoal/80 leading-relaxed">{description}</p>
               {workImages.length > 0 && (
-                <div className="grid grid-cols-3 gap-2">
-                  {workImages.slice(0, 3).map((wUrl, idx) => (
+                <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                  {workImages.slice(0, 6).map((wUrl, idx) => (
                     /* eslint-disable-next-line @next/next/no-img-element */
-                    <img key={`prev-work-${idx}`} src={wUrl} alt={`Work ${idx + 1}`} className="w-full h-16 object-cover border border-black/10" />
+                    <img key={`prev-work-${idx}`} src={wUrl} alt={`Work ${idx + 1}`} className="w-full h-14 object-cover border border-black/10" />
                   ))}
                 </div>
               )}
-              <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-black/10 text-xs font-mono uppercase">
-                {websiteUrl && (
-                  <span className="inline-flex items-center gap-1 text-charcoal">
-                    Website <ExternalLink className="w-3 h-3" />
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-black/10 text-xs font-mono uppercase">
+                <div className="flex flex-wrap items-center gap-3">
+                  {websiteUrl && (
+                    <span className="inline-flex items-center gap-1 text-charcoal">
+                      Website <ExternalLink className="w-3 h-3" />
+                    </span>
+                  )}
+                  {socialUrl && (
+                    <span className="inline-flex items-center gap-1 text-charcoal">
+                      Social <ExternalLink className="w-3 h-3" />
+                    </span>
+                  )}
+                  {linkedProjectTitle && (
+                    <Link href={`/projects`} className="text-bronze underline">
+                      Project: {linkedProjectTitle}
+                    </Link>
+                  )}
+                </div>
+                {(websiteUrl || socialUrl || linkedProjectTitle) && (
+                  <span className="inline-flex items-center gap-1 bg-charcoal text-ivory px-3 py-1.5 text-[10px]">
+                    Explore Their Work <ExternalLink className="w-3 h-3" />
                   </span>
-                )}
-                {socialUrl && (
-                  <span className="inline-flex items-center gap-1 text-charcoal">
-                    Social <ExternalLink className="w-3 h-3" />
-                  </span>
-                )}
-                {linkedProjectTitle && (
-                  <Link href={`/projects`} className="text-bronze underline">
-                    Project: {linkedProjectTitle}
-                  </Link>
                 )}
               </div>
             </article>
