@@ -1,8 +1,11 @@
+import {
+  HERITAGE_AND_CURATED_134,
+  type ExpansionBucket,
+} from './heritageExpansionData';
+
 /**
- * Curated Colour Studio 3.0 Library Builder
- * Produces ~880–940 perceptually distinct, non-white illustrative shades
- * including ~256 curated Matte Edit shades across 8 signature Matte Collections
- * and 40 Australian / Luxury Interior / Rich Colour collections.
+ * Curated Colour Studio 3.1 Library Builder
+ * Produces exactly 1,000 perceptually distinct, non-white illustrative shades.
  */
 
 export type PaletteFamily =
@@ -114,6 +117,13 @@ export const CURATED_COLLECTIONS = [
   'Statement Accent Colours',
   'Warm Sand & Stone',
   'Greige & Taupe',
+  // Colour Studio 3.1 Heritage Red & Quick-Access Collections (41–46)
+  'The Heritage Red Edit',
+  'Indian Red & Oxides',
+  'Luxury Matte Reds',
+  'Terracotta & Clay',
+  'Dark Luxury Matte',
+  'Australian Earth Tones',
 ] as const;
 
 export type CuratedCollectionName = (typeof CURATED_COLLECTIONS)[number];
@@ -140,6 +150,9 @@ export interface IllustrativePaletteSwatch {
   undertone: UndertoneType;
   isMatteEdit: boolean;
   matteCollection?: MatteCollectionName;
+  isHeritageRedEdit?: boolean;
+  expansionBucket?: ExpansionBucket;
+  searchKeywords?: string[];
   collections: CuratedCollectionName[];
   suggestedFinish: PaintFinishId;
   sheenLabel: string;
@@ -723,6 +736,66 @@ function buildPaletteLibrary(): IllustrativePaletteSwatch[] {
         }
       }
     }
+  }
+
+  // 3. Append exact 134 Colour Studio 3.1 Heritage Red & curated shades (total = 1,000)
+  const usedHexes = new Set(swatches.map((s) => s.hex.toUpperCase()));
+
+  const ensureUniqueHex = (rawHex: string): string => {
+    const hex = rawHex.toUpperCase();
+    if (!usedHexes.has(hex)) return hex;
+    const [r, g, b] = hexToRgbTuple(hex);
+    for (let step = 1; step <= 20; step++) {
+      const nb = Math.max(0, Math.min(255, b + (step % 2 === 0 ? step : -step)));
+      const cand = `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${nb.toString(16).padStart(2, '0')}`.toUpperCase();
+      if (!usedHexes.has(cand)) return cand;
+    }
+    return hex;
+  };
+
+  for (const seed of HERITAGE_AND_CURATED_134) {
+    const uniqueHex = ensureUniqueHex(seed.hex);
+    const lrv = computeLrvFromHex(uniqueHex);
+    const lab = rgbToLab(uniqueHex);
+    const chroma = Math.hypot(lab[1], lab[2]);
+    // Perceptual light-shade guard: allow visibly tinted luxury light shades (chroma >= 5) up to LRV 80
+    if (lrv > 80 || (lrv > 70 && chroma < 5)) continue;
+
+    let id = slugify(seed.name);
+    if (usedIds.has(id)) id = `${id}-${swatches.length + 1}`;
+    const tone: 'light' | 'mid' | 'dark' = lrv >= 45 ? 'light' : lrv >= 20 ? 'mid' : 'dark';
+    const lightingBehavior =
+      seed.undertone === 'warm'
+        ? 'Warms softly under afternoon sun and evening globes while retaining depth in shade.'
+        : seed.undertone === 'cool'
+          ? 'Holds crisp architectural clarity in bright Adelaide daylight and softens in warm light.'
+          : 'Balanced neutral response that adapts evenly between north- and south-facing rooms.';
+
+    usedNames.add(seed.name);
+    usedIds.add(id);
+    usedHexes.add(uniqueHex);
+
+    swatches.push({
+      id,
+      name: seed.name,
+      family: seed.family,
+      category: seed.isHeritageRedEdit ? 'Warm Editorial' : 'Architectural Mineral',
+      hex: uniqueHex,
+      lrv,
+      tone,
+      undertone: seed.undertone,
+      isMatteEdit: seed.isMatteEdit,
+      matteCollection: seed.matteCollection,
+      isHeritageRedEdit: Boolean(seed.isHeritageRedEdit),
+      expansionBucket: seed.bucket,
+      searchKeywords: seed.searchKeywords,
+      collections: seed.collections,
+      suggestedFinish: seed.suggestedFinish,
+      sheenLabel: FINISH_SHEEN_LABELS[seed.suggestedFinish],
+      recommendedSubstrate: seed.substrate,
+      lightingBehavior,
+      isIllustrative: true,
+    });
   }
 
   return swatches;

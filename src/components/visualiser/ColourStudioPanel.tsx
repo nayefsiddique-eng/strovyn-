@@ -57,9 +57,19 @@ export interface ColourStudioPanelProps {
   whatsappUrl: string;
 }
 
-type StudioTab = 'browse' | 'matte' | 'harmony' | 'palettes';
+type StudioTab = 'matte' | 'heritage' | 'browse' | 'harmony' | 'palettes';
 type ToneFilter = 'all' | 'light' | 'mid' | 'dark';
 type UndertoneFilter = 'all' | UndertoneType;
+
+const HERITAGE_QUICK_FILTERS: Array<{ label: string; collection: 'All' | CuratedCollectionName }> = [
+  { label: 'The Heritage Red Edit', collection: 'All' },
+  { label: 'Indian Red & Oxides', collection: 'Indian Red & Oxides' },
+  { label: 'Luxury Matte Reds', collection: 'Luxury Matte Reds' },
+  { label: 'Burgundy & Wine', collection: 'Burgundy & Wine' },
+  { label: 'Terracotta & Clay', collection: 'Terracotta & Clay' },
+  { label: 'Dark Luxury Matte', collection: 'Dark Luxury Matte' },
+  { label: 'Australian Earth Tones', collection: 'Australian Earth Tones' },
+];
 
 export const ColourStudioPanel: React.FC<ColourStudioPanelProps> = ({
   activeRegionId,
@@ -88,6 +98,7 @@ export const ColourStudioPanel: React.FC<ColourStudioPanelProps> = ({
   const [activeFamily, setActiveFamily] = useState<'All' | 'Favourites' | PaletteFamily>('All');
   const [activeCollection, setActiveCollection] = useState<'All' | CuratedCollectionName>('All');
   const [activeMatteCollection, setActiveMatteCollection] = useState<'All' | MatteCollectionName>('All');
+  const [activeHeritageFilter, setActiveHeritageFilter] = useState<'All' | CuratedCollectionName>('All');
   const [toneFilter, setToneFilter] = useState<ToneFilter>('all');
   const [undertoneFilter, setUndertoneFilter] = useState<UndertoneFilter>('all');
   const [colourSearch, setColourSearch] = useState('');
@@ -101,6 +112,10 @@ export const ColourStudioPanel: React.FC<ColourStudioPanelProps> = ({
     () => ILLUSTRATIVE_PALETTE.filter((s) => s.isMatteEdit).length,
     []
   );
+  const heritageRedCount = useMemo(
+    () => ILLUSTRATIVE_PALETTE.filter((s) => s.isHeritageRedEdit).length,
+    []
+  );
 
   const filteredSwatches = useMemo(() => {
     const q = colourSearch.trim().toLowerCase();
@@ -108,6 +123,12 @@ export const ColourStudioPanel: React.FC<ColourStudioPanelProps> = ({
       if (studioTab === 'matte') {
         if (!s.isMatteEdit) return false;
         if (activeMatteCollection !== 'All' && s.matteCollection !== activeMatteCollection) {
+          return false;
+        }
+      } else if (studioTab === 'heritage') {
+        if (activeHeritageFilter === 'All') {
+          if (!s.isHeritageRedEdit) return false;
+        } else if (!s.collections.includes(activeHeritageFilter)) {
           return false;
         }
       } else {
@@ -131,6 +152,7 @@ export const ColourStudioPanel: React.FC<ColourStudioPanelProps> = ({
           s.hex.toLowerCase().includes(q) ||
           s.family.toLowerCase().includes(q) ||
           (s.matteCollection && s.matteCollection.toLowerCase().includes(q)) ||
+          (s.searchKeywords && s.searchKeywords.some((kw) => kw.toLowerCase().includes(q))) ||
           s.collections.some((c) => c.toLowerCase().includes(q));
         if (!hit) return false;
       }
@@ -139,6 +161,7 @@ export const ColourStudioPanel: React.FC<ColourStudioPanelProps> = ({
   }, [
     studioTab,
     activeMatteCollection,
+    activeHeritageFilter,
     activeFamily,
     activeCollection,
     favouriteIds,
@@ -334,11 +357,12 @@ export const ColourStudioPanel: React.FC<ColourStudioPanelProps> = ({
       </div>
 
       {/* Studio Navigation Tabs */}
-      <div className="grid grid-cols-4 gap-1 border-t border-warm-grey/30 dark:border-white/10 pt-3">
+      <div className="grid grid-cols-5 gap-1 border-t border-warm-grey/30 dark:border-white/10 pt-3">
         {(
           [
             { id: 'matte', label: 'Matte Edit' },
-            { id: 'browse', label: 'All 866' },
+            { id: 'heritage', label: 'Heritage Red' },
+            { id: 'browse', label: `All ${ILLUSTRATIVE_PALETTE.length}` },
             { id: 'harmony', label: 'Harmony' },
             { id: 'palettes', label: 'Palettes' },
           ] as const
@@ -348,13 +372,16 @@ export const ColourStudioPanel: React.FC<ColourStudioPanelProps> = ({
             <button
               key={tab.id}
               type="button"
+              data-testid={`studio-tab-${tab.id}`}
               onClick={() => {
                 setStudioTab(tab.id);
                 setVisibleLimit(48);
               }}
-              className={`py-2 px-1 border font-mono text-[10px] uppercase tracking-wider cursor-pointer transition-colors ${
+              className={`py-2 px-1 border font-mono text-[9px] uppercase tracking-wider cursor-pointer transition-colors ${
                 active
-                  ? 'bg-[#20211F] dark:bg-[#F5F3EF] text-[#F5F3EF] dark:text-[#0A0A0A] border-[#20211F] dark:border-[#F5F3EF] font-semibold'
+                  ? tab.id === 'heritage'
+                    ? 'bg-[#8F383C] text-white border-[#8F383C] font-semibold'
+                    : 'bg-[#20211F] dark:bg-[#F5F3EF] text-[#F5F3EF] dark:text-[#0A0A0A] border-[#20211F] dark:border-[#F5F3EF] font-semibold'
                   : 'bg-[#FAF8F4] dark:bg-[#141414] text-[#20211F] dark:text-zinc-300 border-black/15 dark:border-white/15'
               }`}
             >
@@ -364,9 +391,40 @@ export const ColourStudioPanel: React.FC<ColourStudioPanelProps> = ({
         })}
       </div>
 
-      {/* TAB: THE MATTE EDIT & ALL BROWSE */}
-      {(studioTab === 'matte' || studioTab === 'browse') && (
+      {/* TAB: THE MATTE EDIT, HERITAGE RED EDIT & ALL BROWSE */}
+      {(studioTab === 'matte' || studioTab === 'heritage' || studioTab === 'browse') && (
         <div className="space-y-3">
+          {studioTab === 'heritage' && (
+            <div className="p-3 bg-[#4B1D26] text-[#F5F3EF] border border-[#CD5C5C]/40 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#E8A598]">
+                  THE HERITAGE RED EDIT ({heritageRedCount} SHADES)
+                </span>
+              </div>
+              <p className="font-sans text-[11px] text-rose-100/90 italic">
+                Earth. Pigment. Heritage. Depth.
+              </p>
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                {HERITAGE_QUICK_FILTERS.map((hf) => (
+                  <button
+                    key={hf.label}
+                    type="button"
+                    onClick={() => {
+                      setActiveHeritageFilter(hf.collection);
+                      setVisibleLimit(48);
+                    }}
+                    className={`px-2 py-1 border font-mono text-[9px] uppercase tracking-wider whitespace-nowrap cursor-pointer ${
+                      activeHeritageFilter === hf.collection
+                        ? 'bg-[#CD5C5C] text-white border-[#CD5C5C]'
+                        : 'border-white/25 text-rose-100 hover:border-white/60'
+                    }`}
+                  >
+                    {hf.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           {studioTab === 'matte' && (
             <div className="p-3 bg-[#1D1D1B] text-[#F5F3EF] border border-white/10 space-y-2">
               <div className="flex items-center justify-between gap-2">
