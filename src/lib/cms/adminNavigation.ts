@@ -61,12 +61,12 @@ export const ADMIN_NAVIGATION_ITEMS: readonly AdminNavItem[] = [
   },
   {
     id: 'featured-connections',
-    label: 'Featured Connections',
+    label: 'Community Spotlight',
     href: '/admin/connections',
     group: 'core',
     status: 'live',
     phaseLabel: 'STROVYN 2.0',
-    description: 'People & Partners We Value showcase cards, approvals, and display ordering.',
+    description: 'People Behind Great Work — spotlight builders, trades, and collaborators on the homepage.',
     allowedRoles: ['editor', 'publisher', 'admin'],
   },
   {

@@ -28,8 +28,10 @@ export async function POST(req: Request, context: RouteContext) {
     if (!(file instanceof File)) {
       throw new EditorialHttpError(400, 'BAD_REQUEST', 'Missing image file.');
     }
+    const rawKind = formData.get('kind');
+    const kind = rawKind === 'work' ? 'work' : 'profile';
 
-    const connection = await uploadFeaturedConnectionImage(staff, parsed.data, file);
+    const connection = await uploadFeaturedConnectionImage(staff, parsed.data, file, kind);
     revalidatePath('/');
     return NextResponse.json({ success: true, connection }, { status: 201 });
   } catch (err) {

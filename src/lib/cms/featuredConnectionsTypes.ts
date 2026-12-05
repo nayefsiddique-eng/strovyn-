@@ -25,8 +25,10 @@ export interface FeaturedConnectionRecord {
   connection_type: ConnectionType;
   relationship_description: string;
   website_url: string | null;
+  social_url: string | null;
   image_url: string | null;
   image_storage_path: string | null;
+  work_images: string[];
   linked_project_id: string | null;
   linked_project_slug: string | null;
   linked_project_title: string | null;
@@ -45,7 +47,9 @@ export interface PublicFeaturedConnection {
   connection_type: ConnectionType;
   relationship_description: string;
   website_url: string | null;
+  social_url: string | null;
   image_url: string | null;
+  work_images: string[];
   linked_project_slug: string | null;
   linked_project_title: string | null;
 }

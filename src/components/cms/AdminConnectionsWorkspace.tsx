@@ -56,6 +56,8 @@ export function AdminConnectionsWorkspace({
   const [connectionType, setConnectionType] = useState<ConnectionType>('Builder');
   const [description, setDescription] = useState('');
   const [websiteUrl, setWebsiteUrl] = useState('');
+  const [socialUrl, setSocialUrl] = useState('');
+  const [workImages, setWorkImages] = useState<string[]>([]);
   const [linkedProjectId, setLinkedProjectId] = useState('');
   const [publishAt, setPublishAt] = useState('');
   const [unpublishAt, setUnpublishAt] = useState('');
@@ -76,6 +78,8 @@ export function AdminConnectionsWorkspace({
       setConnectionType('Builder');
       setDescription('');
       setWebsiteUrl('');
+      setSocialUrl('');
+      setWorkImages([]);
       setLinkedProjectId('');
       setPublishAt('');
       setUnpublishAt('');
@@ -88,6 +92,8 @@ export function AdminConnectionsWorkspace({
     setConnectionType(selected.connection_type);
     setDescription(selected.relationship_description);
     setWebsiteUrl(selected.website_url ?? '');
+    setSocialUrl(selected.social_url ?? '');
+    setWorkImages(selected.work_images ?? []);
     setLinkedProjectId(selected.linked_project_id ?? '');
     setPublishAt(toDatetimeLocalValue(selected.publish_at));
     setUnpublishAt(toDatetimeLocalValue(selected.unpublish_at));
@@ -115,6 +121,8 @@ export function AdminConnectionsWorkspace({
         connection_type: connectionType,
         relationship_description: description.trim(),
         website_url: websiteUrl.trim() || null,
+        social_url: socialUrl.trim() || null,
+        work_images: workImages,
         linked_project_id: linkedProjectId || null,
         publish_at: publishAt ? new Date(publishAt).toISOString() : null,
         unpublish_at: unpublishAt ? new Date(unpublishAt).toISOString() : null,
@@ -194,7 +202,7 @@ export function AdminConnectionsWorkspace({
     }
   };
 
-  const handleImageUpload = async (file: File | null) => {
+  const handleImageUpload = async (file: File | null, kind: 'profile' | 'work' = 'profile') => {
     if (!file || !selected || uploading) return;
     setUploading(true);
     setErrorMsg(null);
@@ -202,6 +210,7 @@ export function AdminConnectionsWorkspace({
     try {
       const fd = new FormData();
       fd.append('file', file);
+      fd.append('kind', kind);
       const res = await fetch(`/api/admin/connections/${selected.id}/image`, {
         method: 'POST',
         body: fd,
@@ -212,7 +221,8 @@ export function AdminConnectionsWorkspace({
       }
       const updated = json.connection as FeaturedConnectionRecord;
       setConnections((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
-      setNotice('Photo / logo uploaded and saved.');
+      setWorkImages(updated.work_images ?? []);
+      setNotice(kind === 'work' ? 'Work photograph uploaded and added.' : 'Photo / logo uploaded and saved.');
       router.refresh();
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : 'Image upload failed.');
@@ -280,14 +290,14 @@ export function AdminConnectionsWorkspace({
       <section className="bg-white border border-warm-grey/60 p-6 flex flex-wrap items-start justify-between gap-4">
         <div>
           <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-bronze block mb-1">
-            [ PEOPLE &amp; PARTNERS WE VALUE ]
+            [ STROVYN COMMUNITY — PEOPLE BEHIND GREAT WORK ]
           </span>
           <h1 className="type-section-title text-2xl sm:text-3xl text-charcoal">
-            Featured Connections
+            Community Spotlight
           </h1>
           <p className="font-sans text-xs sm:text-sm text-charcoal/75 mt-1 max-w-2xl">
-            Feature approved builders, architects, suppliers, and collaborators on the homepage.
-            Only published records with partner approval appear publicly.
+            Feature approved builders, craftspeople, professionals, and businesses on the homepage.
+            Only published profiles with confirmation appear publicly.
           </p>
         </div>
         <button
@@ -300,7 +310,7 @@ export function AdminConnectionsWorkspace({
           className="inline-flex items-center gap-2 bg-charcoal text-ivory hover:bg-brand-red px-4 py-2.5 font-mono text-xs uppercase tracking-wider cursor-pointer"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
-          <span>Add Connection</span>
+          <span>Add Profile</span>
         </button>
       </section>
 
@@ -411,40 +421,86 @@ export function AdminConnectionsWorkspace({
           </div>
 
           {!isCreating && selected && (
-            <div className="border border-warm-grey/40 bg-ivory/60 p-4 flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-4">
-                {selected.image_url ? (
-                  /* eslint-disable-next-line @next/next/no-img-element */
-                  <img
-                    src={selected.image_url}
-                    alt={selected.display_name}
-                    className="w-16 h-16 object-cover border border-warm-grey/50 bg-white"
+            <div className="space-y-3">
+              <div className="border border-warm-grey/40 bg-ivory/60 p-4 flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-4">
+                  {selected.image_url ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={selected.image_url}
+                      alt={selected.display_name}
+                      className="w-16 h-16 object-cover border border-warm-grey/50 bg-white"
+                    />
+                  ) : (
+                    <div className="w-16 h-16 border border-dashed border-warm-grey flex items-center justify-center font-mono text-[10px] text-warm-grey-dark">
+                      No Photo
+                    </div>
+                  )}
+                  <div>
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-charcoal font-semibold">
+                      Photo or Approved Company Logo
+                    </p>
+                    <p className="font-sans text-xs text-warm-grey-dark">
+                      JPG, PNG, or WebP (max 10 MB).
+                    </p>
+                  </div>
+                </div>
+                <label className="inline-flex items-center gap-2 px-3.5 py-2 border border-charcoal bg-white text-charcoal font-mono text-[10px] uppercase tracking-wider hover:bg-charcoal hover:text-ivory cursor-pointer">
+                  <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{uploading ? 'Uploading...' : 'Upload Photo / Logo'}</span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="sr-only"
+                    disabled={uploading}
+                    onChange={(e) => void handleImageUpload(e.target.files?.[0] ?? null, 'profile')}
                   />
-                ) : (
-                  <div className="w-16 h-16 border border-dashed border-warm-grey flex items-center justify-center font-mono text-[10px] text-warm-grey-dark">
-                    No Photo
+                </label>
+              </div>
+
+              <div className="border border-warm-grey/40 bg-ivory/40 p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-charcoal font-semibold">
+                      Work Photographs ({workImages.length}/6)
+                    </p>
+                    <p className="font-sans text-xs text-warm-grey-dark">
+                      Optional project or craft photos displayed on the spotlight card.
+                    </p>
+                  </div>
+                  {workImages.length < 6 && (
+                    <label className="inline-flex items-center gap-2 px-3 py-1.5 border border-charcoal bg-white text-charcoal font-mono text-[10px] uppercase tracking-wider hover:bg-charcoal hover:text-ivory cursor-pointer">
+                      <Upload className="w-3 h-3" aria-hidden="true" />
+                      <span>Upload Work Photo</span>
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        className="sr-only"
+                        disabled={uploading}
+                        onChange={(e) => void handleImageUpload(e.target.files?.[0] ?? null, 'work')}
+                      />
+                    </label>
+                  )}
+                </div>
+                {workImages.length > 0 && (
+                  <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                    {workImages.map((url, idx) => (
+                      <div key={`${url}-${idx}`} className="relative group border border-warm-grey/50 bg-white">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={url} alt={`Work photo ${idx + 1}`} className="w-full h-16 object-cover" />
+                        <button
+                          type="button"
+                          onClick={() => setWorkImages((prev) => prev.filter((_, i) => i !== idx))}
+                          aria-label={`Remove work photo ${idx + 1}`}
+                          className="absolute top-1 right-1 bg-black/75 text-white p-0.5 text-[10px] cursor-pointer"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ))}
                   </div>
                 )}
-                <div>
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-charcoal font-semibold">
-                    Photo or Approved Company Logo
-                  </p>
-                  <p className="font-sans text-xs text-warm-grey-dark">
-                    JPG, PNG, or WebP (max 10 MB).
-                  </p>
-                </div>
               </div>
-              <label className="inline-flex items-center gap-2 px-3.5 py-2 border border-charcoal bg-white text-charcoal font-mono text-[10px] uppercase tracking-wider hover:bg-charcoal hover:text-ivory cursor-pointer">
-                <Upload className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{uploading ? 'Uploading...' : 'Upload Photo / Logo'}</span>
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  className="sr-only"
-                  disabled={uploading}
-                  onChange={(e) => void handleImageUpload(e.target.files?.[0] ?? null)}
-                />
-              </label>
             </div>
           )}
 
@@ -509,6 +565,18 @@ export function AdminConnectionsWorkspace({
                 />
               </label>
               <label className="block">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-warm-grey-dark block mb-1">
+                  Social Link (Optional)
+                </span>
+                <input
+                  type="url"
+                  value={socialUrl}
+                  onChange={(e) => setSocialUrl(e.target.value)}
+                  placeholder="https://instagram.com/..."
+                  className="w-full border border-warm-grey/60 bg-ivory px-3 py-2 text-sm"
+                />
+              </label>
+              <label className="block sm:col-span-2">
                 <span className="font-mono text-[10px] uppercase tracking-wider text-warm-grey-dark block mb-1">
                   Linked Project (Optional)
                 </span>
@@ -685,10 +753,23 @@ export function AdminConnectionsWorkspace({
                 </div>
               </div>
               <p className="font-sans text-sm text-charcoal/80 leading-relaxed">{description}</p>
+              {workImages.length > 0 && (
+                <div className="grid grid-cols-3 gap-2">
+                  {workImages.slice(0, 3).map((wUrl, idx) => (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img key={`prev-work-${idx}`} src={wUrl} alt={`Work ${idx + 1}`} className="w-full h-16 object-cover border border-black/10" />
+                  ))}
+                </div>
+              )}
               <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-black/10 text-xs font-mono uppercase">
                 {websiteUrl && (
                   <span className="inline-flex items-center gap-1 text-charcoal">
-                    Visit Website <ExternalLink className="w-3 h-3" />
+                    Website <ExternalLink className="w-3 h-3" />
+                  </span>
+                )}
+                {socialUrl && (
+                  <span className="inline-flex items-center gap-1 text-charcoal">
+                    Social <ExternalLink className="w-3 h-3" />
                   </span>
                 )}
                 {linkedProjectTitle && (

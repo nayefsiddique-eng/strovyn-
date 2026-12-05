@@ -109,13 +109,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 1B. CMS-MANAGED FEATURED CONNECTIONS ("People & Partners We Value") */}
-      <div className="cv-section">
-        <Suspense fallback={null}>
-          <FeaturedConnectionsSection />
-        </Suspense>
-      </div>
-
       {/* 2. PAINTING SERVICES */}
       <div className="cv-section">
         <ServicesGrid />
@@ -138,7 +131,14 @@ export default function HomePage() {
         <BeforeAfterSection />
       </div>
 
-      {/* 4B. PUBLIC LIABILITY INSURANCE & TRUST */}
+      {/* 4B. COMMUNITY SPOTLIGHT ("People Behind Great Work.") */}
+      <div className="cv-section">
+        <Suspense fallback={null}>
+          <FeaturedConnectionsSection />
+        </Suspense>
+      </div>
+
+      {/* 4C. PUBLIC LIABILITY INSURANCE & TRUST */}
       <div className="cv-section">
         <InsuranceTrustSection isVerified />
       </div>

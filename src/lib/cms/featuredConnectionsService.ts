@@ -61,6 +61,9 @@ export const CreateConnectionSchema = z.object({
     .min(10, 'Relationship description must be at least 10 characters.')
     .max(400),
   website_url: OptionalHttpUrlSchema.optional(),
+  social_url: OptionalHttpUrlSchema.optional(),
+  image_url: OptionalHttpUrlSchema.optional(),
+  work_images: z.array(z.string().url()).max(6).optional(),
   linked_project_id: z.union([z.string().uuid(), z.literal(''), z.null(), z.undefined()]).transform((v) => (v ? v : null)),
   publish_at: OptionalIsoDateSchema.optional(),
   unpublish_at: OptionalIsoDateSchema.optional(),
@@ -143,8 +146,12 @@ async function mapRowsWithProjects(
       connection_type: r.connection_type as ConnectionType,
       relationship_description: String(r.relationship_description),
       website_url: (r.website_url as string | null) ?? null,
+      social_url: (r.social_url as string | null) ?? null,
       image_url: (r.image_url as string | null) ?? null,
       image_storage_path: (r.image_storage_path as string | null) ?? null,
+      work_images: Array.isArray(r.work_images)
+        ? (r.work_images as unknown[]).filter((u): u is string => typeof u === 'string')
+        : [],
       linked_project_id: pid,
       linked_project_slug: linked?.slug ?? null,
       linked_project_title: linked?.title ?? null,
@@ -247,6 +254,9 @@ export async function createFeaturedConnection(
       connection_type: input.connection_type,
       relationship_description: input.relationship_description,
       website_url: input.website_url ?? null,
+      social_url: input.social_url ?? null,
+      image_url: input.image_url ?? null,
+      work_images: input.work_images ?? [],
       linked_project_id: input.linked_project_id ?? null,
       publish_at: input.publish_at ?? null,
       unpublish_at: input.unpublish_at ?? null,
@@ -333,6 +343,9 @@ export async function updateFeaturedConnection(
     patch.relationship_description = input.relationship_description;
   }
   if (input.website_url !== undefined) patch.website_url = input.website_url;
+  if (input.social_url !== undefined) patch.social_url = input.social_url;
+  if (input.image_url !== undefined) patch.image_url = input.image_url;
+  if (input.work_images !== undefined) patch.work_images = input.work_images;
   if (input.linked_project_id !== undefined) patch.linked_project_id = input.linked_project_id;
   if (input.publish_at !== undefined) patch.publish_at = input.publish_at;
   if (input.unpublish_at !== undefined) patch.unpublish_at = input.unpublish_at;
@@ -364,14 +377,15 @@ export async function updateFeaturedConnection(
 export async function uploadFeaturedConnectionImage(
   staff: StaffProfile,
   id: string,
-  file: File
+  file: File,
+  kind: 'profile' | 'work' = 'profile'
 ): Promise<FeaturedConnectionRecord> {
   assertCanReadAdmin(staff);
   const client = createServiceRoleClient();
 
   const { data: existing } = await client
     .from('featured_connections')
-    .select('id, status, image_storage_path')
+    .select('id, status, image_storage_path, work_images')
     .eq('id', id)
     .maybeSingle();
 
@@ -408,18 +422,32 @@ export async function uploadFeaturedConnectionImage(
 
   const { data: pubData } = client.storage.from('project-photos').getPublicUrl(upData.path);
 
-  const oldStoragePath = (existing as { image_storage_path?: string | null }).image_storage_path;
-  if (oldStoragePath) {
-    await client.storage.from('project-photos').remove([oldStoragePath]).catch(() => {});
+  let updatePayload: Record<string, unknown>;
+  if (kind === 'work') {
+    const existingWork = Array.isArray((existing as { work_images?: unknown }).work_images)
+      ? ((existing as { work_images: unknown[] }).work_images).filter(
+          (u): u is string => typeof u === 'string'
+        )
+      : [];
+    updatePayload = {
+      work_images: [...existingWork, pubData.publicUrl].slice(0, 6),
+      updated_by: staff.id,
+    };
+  } else {
+    const oldStoragePath = (existing as { image_storage_path?: string | null }).image_storage_path;
+    if (oldStoragePath) {
+      await client.storage.from('project-photos').remove([oldStoragePath]).catch(() => {});
+    }
+    updatePayload = {
+      image_url: pubData.publicUrl,
+      image_storage_path: upData.path,
+      updated_by: staff.id,
+    };
   }
 
   const { data: updated, error: updErr } = await client
     .from('featured_connections')
-    .update({
-      image_url: pubData.publicUrl,
-      image_storage_path: upData.path,
-      updated_by: staff.id,
-    })
+    .update(updatePayload)
     .eq('id', id)
     .select('*')
     .single();
@@ -531,7 +559,11 @@ export async function listPublishedFeaturedConnections(): Promise<PublicFeatured
         connection_type: r.connection_type as ConnectionType,
         relationship_description: String(r.relationship_description),
         website_url: (r.website_url as string | null) ?? null,
+        social_url: (r.social_url as string | null) ?? null,
         image_url: (r.image_url as string | null) ?? null,
+        work_images: Array.isArray(r.work_images)
+          ? (r.work_images as unknown[]).filter((u): u is string => typeof u === 'string')
+          : [],
         linked_project_slug: linked?.slug ?? null,
         linked_project_title: linked?.title ?? null,
       };
