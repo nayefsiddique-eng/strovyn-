@@ -13,6 +13,12 @@ export interface DecodedRoomImage {
 export interface RegionRenderConfig {
   hex: string;
   specBoost: number;
+  diffuseSoftness?: number;
+}
+
+export interface LightingSimulationConfig {
+  tempShift?: number;
+  exposureScale?: number;
 }
 
 const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -349,7 +355,8 @@ export function renderMultiRegionComposite(
   height: number,
   regionConfigs: Record<number, RegionRenderConfig>,
   outPixels: Uint8ClampedArray,
-  showMaskOverlay = false
+  showMaskOverlay = false,
+  lighting?: LightingSimulationConfig
 ): void {
   const total = width * height;
   const lumSum = new Float64Array(5);
@@ -367,7 +374,17 @@ export function renderMultiRegionComposite(
     lumCount[rid]++;
   }
 
-  const parsedTargets: Record<number, { h: number; s: number; l: number; specBoost: number; meanLum: number }> = {};
+  const parsedTargets: Record<
+    number,
+    {
+      h: number;
+      s: number;
+      l: number;
+      specBoost: number;
+      diffuseSoftness: number;
+      meanLum: number;
+    }
+  > = {};
   for (const key of Object.keys(regionConfigs)) {
     const rid = Number(key);
     const cfg = regionConfigs[rid];
@@ -378,9 +395,13 @@ export function renderMultiRegionComposite(
       s,
       l,
       specBoost: cfg.specBoost,
+      diffuseSoftness: cfg.diffuseSoftness ?? 0,
       meanLum: lumCount[rid] > 0 ? lumSum[rid] / lumCount[rid] : 0.55,
     };
   }
+
+  const tempShift = lighting?.tempShift ?? 0;
+  const exposureScale = lighting?.exposureScale ?? 1;
 
   for (let y = 0; y < height; y++) {
     const row = y * width;
@@ -389,33 +410,41 @@ export function renderMultiRegionComposite(
       const p = idx * 4;
       const rawId = mask[idx];
 
-      // Check 3x3 neighborhood for soft boundary feathering
+      // Weighted 3x3 neighborhood for soft anti-aliased boundary feathering
       let alpha = rawId > 0 ? 1 : 0;
       let activeRid = rawId === 255 ? 1 : rawId;
 
       if (x > 0 && x < width - 1 && y > 0 && y < height - 1) {
-        let nonZero = 0;
+        let weighted = rawId > 0 ? 2 : 0;
         let fallbackRid = activeRid;
         for (let dy = -1; dy <= 1; dy++) {
           const nRow = (y + dy) * width;
           for (let dx = -1; dx <= 1; dx++) {
             const v = mask[nRow + x + dx];
             if (v > 0) {
-              nonZero++;
+              weighted++;
               if (fallbackRid === 0) fallbackRid = v === 255 ? 1 : v;
             }
           }
         }
-        if (nonZero > 0 && nonZero < 9) {
-          alpha = nonZero / 9;
+        if (weighted > 0 && weighted < 11) {
+          alpha = weighted / 11;
           if (activeRid === 0) activeRid = fallbackRid;
         }
       }
 
       if (alpha === 0 || !parsedTargets[activeRid]) {
-        outPixels[p] = originalPixels[p];
-        outPixels[p + 1] = originalPixels[p + 1];
-        outPixels[p + 2] = originalPixels[p + 2];
+        let rOut = originalPixels[p] * exposureScale;
+        let gOut = originalPixels[p + 1] * exposureScale;
+        let bOut = originalPixels[p + 2] * exposureScale;
+        if (tempShift !== 0) {
+          rOut += tempShift * 140;
+          gOut += tempShift * 40;
+          bOut -= tempShift * 130;
+        }
+        outPixels[p] = Math.max(0, Math.min(255, Math.round(rOut)));
+        outPixels[p + 1] = Math.max(0, Math.min(255, Math.round(gOut)));
+        outPixels[p + 2] = Math.max(0, Math.min(255, Math.round(bOut)));
         outPixels[p + 3] = 255;
         continue;
       }
@@ -427,9 +456,10 @@ export function renderMultiRegionComposite(
       const l0 = (Math.max(r0, g0, b0) + Math.min(r0, g0, b0)) * 0.5;
 
       const shadingDelta = l0 - target.meanLum;
-      // Scale contrast gently so dark walls painted light stay realistic and light walls painted dark retain shadows
-      const shadowScale = target.l < 0.35 ? 0.52 : 0.78;
-      const highlightScale = target.l > 0.7 ? 0.55 : 0.68;
+      // Rich dark-pigment & matte-diffusion luminance preservation
+      const shadowScale = target.l < 0.35 ? 0.56 : 0.78;
+      const highlightScale =
+        (target.l > 0.7 ? 0.55 : 0.68) * (1 - target.diffuseSoftness);
       const deltaScaled =
         shadingDelta < 0 ? shadingDelta * shadowScale : shadingDelta * highlightScale;
 
@@ -438,14 +468,24 @@ export function renderMultiRegionComposite(
           ? Math.min(0.2, (shadingDelta - 0.035) * target.specBoost * 4.2)
           : 0;
 
-      const lOut = Math.max(0.03, Math.min(0.97, target.l + deltaScaled + sheenLift));
+      const lOut = Math.max(
+        0.03,
+        Math.min(0.97, (target.l + deltaScaled + sheenLift) * exposureScale)
+      );
       const [tr, tg, tb] = hslToRgb(target.h, target.s, lOut);
 
-      // Blend with 94% paint opacity so fine plaster grain remains naturally visible
-      const paintAlpha = alpha * 0.94;
-      let outR = originalPixels[p] * (1 - paintAlpha) + tr * paintAlpha;
-      let outG = originalPixels[p + 1] * (1 - paintAlpha) + tg * paintAlpha;
-      let outB = originalPixels[p + 2] * (1 - paintAlpha) + tb * paintAlpha;
+      // Preserve fine plaster grain naturally without washing out dark pigments
+      const grainRetention = target.l < 0.28 ? 0.96 : 0.94;
+      const paintAlpha = alpha * grainRetention;
+      let outR = originalPixels[p] * exposureScale * (1 - paintAlpha) + tr * paintAlpha;
+      let outG = originalPixels[p + 1] * exposureScale * (1 - paintAlpha) + tg * paintAlpha;
+      let outB = originalPixels[p + 2] * exposureScale * (1 - paintAlpha) + tb * paintAlpha;
+
+      if (tempShift !== 0) {
+        outR += tempShift * 140;
+        outG += tempShift * 40;
+        outB -= tempShift * 130;
+      }
 
       if (showMaskOverlay) {
         const oc = REGION_OVERLAY_COLORS[activeRid] || REGION_OVERLAY_COLORS[1];
@@ -454,9 +494,9 @@ export function renderMultiRegionComposite(
         outB = outB * 0.68 + oc[2] * 0.32;
       }
 
-      outPixels[p] = Math.round(outR);
-      outPixels[p + 1] = Math.round(outG);
-      outPixels[p + 2] = Math.round(outB);
+      outPixels[p] = Math.max(0, Math.min(255, Math.round(outR)));
+      outPixels[p + 1] = Math.max(0, Math.min(255, Math.round(outG)));
+      outPixels[p + 2] = Math.max(0, Math.min(255, Math.round(outB)));
       outPixels[p + 3] = 255;
     }
   }

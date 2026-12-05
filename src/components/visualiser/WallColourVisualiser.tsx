@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import {
   Camera,
@@ -15,11 +14,9 @@ import {
   Trash2,
   Download,
   Eye,
-  MessageCircle,
-  FileText,
   AlertTriangle,
   ShieldCheck,
-  Heart,
+  Sun,
 } from 'lucide-react';
 import { WHATSAPP_DETAILS } from '@/lib/constants';
 import {
@@ -33,17 +30,20 @@ import {
 } from '@/lib/visualiser/imageProcessing';
 import {
   ILLUSTRATIVE_PALETTE,
-  PALETTE_FAMILIES,
   PAINT_FINISHES,
+  LIGHTING_MODES,
   resolvePaletteSwatch,
   resolvePaintFinish,
   type IllustrativePaletteSwatch,
-  type PaletteFamily,
   type PaintFinishSpec,
+  type LightingModeId,
 } from './palette';
+import {
+  ColourStudioPanel,
+  type SavedDesignerPalette,
+} from './ColourStudioPanel';
 
 type ToolMode = 'smart-fill' | 'brush' | 'eraser';
-type ToneFilter = 'all' | 'light' | 'mid' | 'dark';
 type WallRegionId = 1 | 2 | 3 | 4;
 
 interface RegionAssignment {
@@ -56,6 +56,7 @@ const SAMPLE_IMAGE_URL = '/images/projects/adelaide-luxury-residence/living-dini
 const MAX_HISTORY = 12;
 const RECENTS_STORAGE_KEY = 'strovyn_visualiser_recents_v1';
 const FAVS_STORAGE_KEY = 'strovyn_visualiser_favs_v1';
+const PALETTES_STORAGE_KEY = 'strovyn_visualiser_palettes_v1';
 
 export const WallColourVisualiser: React.FC = () => {
   const searchParams = useSearchParams();
@@ -76,11 +77,15 @@ export const WallColourVisualiser: React.FC = () => {
 
   const [smartFillMode, setSmartFillMode] = useState<'add' | 'subtract'>('add');
   const [mobilePaletteOpen, setMobilePaletteOpen] = useState<boolean>(true);
-  const [activeFamily, setActiveFamily] = useState<'All' | 'Favourites' | PaletteFamily>('All');
-  const [toneFilter, setToneFilter] = useState<ToneFilter>('all');
-  const [colourSearch, setColourSearch] = useState<string>('');
   const [recentSwatches, setRecentSwatches] = useState<IllustrativePaletteSwatch[]>([initialSwatch]);
   const [favouriteIds, setFavouriteIds] = useState<string[]>([]);
+  const [savedPalettes, setSavedPalettes] = useState<SavedDesignerPalette[]>([]);
+  const [lightingMode, setLightingMode] = useState<LightingModeId>('original');
+  const [compareLooksEnabled, setCompareLooksEnabled] = useState<boolean>(false);
+  const [compareSwatch, setCompareSwatch] = useState<IllustrativePaletteSwatch>(
+    ILLUSTRATIVE_PALETTE[8] ?? ILLUSTRATIVE_PALETTE[1]
+  );
+  const [compareFinish, setCompareFinish] = useState<PaintFinishSpec>(PAINT_FINISHES[1]);
   const [activeTool, setActiveTool] = useState<ToolMode>('smart-fill');
   const [brushRadius, setBrushRadius] = useState<number>(22);
   const [fillTolerance, setFillTolerance] = useState<number>(26);
@@ -154,14 +159,11 @@ export const WallColourVisualiser: React.FC = () => {
       if (!room || !mask || !origCanvas || !tintCanvas) return;
 
       const { width, height, originalPixels } = room;
+      const lightingSpec = LIGHTING_MODES.find((l) => l.id === lightingMode) ?? LIGHTING_MODES[0];
 
       if (origCanvas.width !== width || origCanvas.height !== height) {
         origCanvas.width = width;
         origCanvas.height = height;
-        const oCtx = origCanvas.getContext('2d');
-        if (oCtx) {
-          oCtx.putImageData(new ImageData(new Uint8ClampedArray(originalPixels), width, height), 0, 0);
-        }
       }
 
       if (tintCanvas.width !== width || tintCanvas.height !== height) {
@@ -174,32 +176,81 @@ export const WallColourVisualiser: React.FC = () => {
       }
 
       const activeMap = assignmentsOverride || regionAssignments;
-      const renderMap: Record<number, { hex: string; specBoost: number }> = {
-        1: { hex: activeMap[1].swatch.hex, specBoost: activeMap[1].finish.specBoost },
-        2: { hex: activeMap[2].swatch.hex, specBoost: activeMap[2].finish.specBoost },
-        3: { hex: activeMap[3].swatch.hex, specBoost: activeMap[3].finish.specBoost },
-        4: { hex: activeMap[4].swatch.hex, specBoost: activeMap[4].finish.specBoost },
+      const renderMap: Record<number, { hex: string; specBoost: number; diffuseSoftness: number }> = {
+        1: { hex: activeMap[1].swatch.hex, specBoost: activeMap[1].finish.specBoost, diffuseSoftness: activeMap[1].finish.diffuseSoftness },
+        2: { hex: activeMap[2].swatch.hex, specBoost: activeMap[2].finish.specBoost, diffuseSoftness: activeMap[2].finish.diffuseSoftness },
+        3: { hex: activeMap[3].swatch.hex, specBoost: activeMap[3].finish.specBoost, diffuseSoftness: activeMap[3].finish.diffuseSoftness },
+        4: { hex: activeMap[4].swatch.hex, specBoost: activeMap[4].finish.specBoost, diffuseSoftness: activeMap[4].finish.diffuseSoftness },
       };
 
-      renderMultiRegionComposite(
-        originalPixels,
-        mask,
-        width,
-        height,
-        renderMap,
-        tintedPixelsRef.current,
-        maskOverlay
-      );
+      const oCtx = origCanvas.getContext('2d');
+      if (compareLooksEnabled && !holdingOriginal) {
+        const leftPixels = new Uint8ClampedArray(originalPixels.length);
+        renderMultiRegionComposite(
+          originalPixels,
+          mask,
+          width,
+          height,
+          renderMap,
+          leftPixels,
+          maskOverlay,
+          lightingSpec
+        );
+        if (oCtx) {
+          oCtx.putImageData(new ImageData(leftPixels, width, height), 0, 0);
+        }
+
+        const rightMap = {
+          ...renderMap,
+          [activeRegionId]: {
+            hex: compareSwatch.hex,
+            specBoost: compareFinish.specBoost,
+            diffuseSoftness: compareFinish.diffuseSoftness,
+          },
+        };
+        renderMultiRegionComposite(
+          originalPixels,
+          mask,
+          width,
+          height,
+          rightMap,
+          tintedPixelsRef.current,
+          maskOverlay,
+          lightingSpec
+        );
+      } else {
+        if (oCtx) {
+          oCtx.putImageData(new ImageData(new Uint8ClampedArray(originalPixels), width, height), 0, 0);
+        }
+        renderMultiRegionComposite(
+          originalPixels,
+          mask,
+          width,
+          height,
+          renderMap,
+          tintedPixelsRef.current,
+          maskOverlay,
+          lightingSpec
+        );
+      }
 
       const tCtx = tintCanvas.getContext('2d');
       if (tCtx) {
         tCtx.putImageData(new ImageData(new Uint8ClampedArray(tintedPixelsRef.current), width, height), 0, 0);
       }
     },
-    [regionAssignments]
+    [regionAssignments, lightingMode, compareLooksEnabled, compareSwatch, compareFinish, holdingOriginal, activeRegionId]
   );
 
-  // Load persisted recent colours & favourites safely on client
+  // Re-render smoothly via requestAnimationFrame when finishes, lighting, or compare mode changes
+  useEffect(() => {
+    const rafId = requestAnimationFrame(() => {
+      redrawCanvases(regionAssignments, showMaskOverlay);
+    });
+    return () => cancelAnimationFrame(rafId);
+  }, [redrawCanvases, regionAssignments, showMaskOverlay]);
+
+  // Load persisted recent colours, favourites & designer palettes safely on client
   useEffect(() => {
     try {
       const rawFavs = window.localStorage.getItem(FAVS_STORAGE_KEY);
@@ -222,6 +273,13 @@ export const WallColourVisualiser: React.FC = () => {
               ...restored.filter((s) => s.id !== initialSwatch.id),
             ].slice(0, 8));
           }
+        }
+      }
+      const rawPalettes = window.localStorage.getItem(PALETTES_STORAGE_KEY);
+      if (rawPalettes) {
+        const parsed = JSON.parse(rawPalettes);
+        if (Array.isArray(parsed)) {
+          setSavedPalettes(parsed);
         }
       }
     } catch {
@@ -526,11 +584,61 @@ export const WallColourVisualiser: React.FC = () => {
     }, 'image/png');
   };
 
+  const persistPalettes = useCallback((next: SavedDesignerPalette[]) => {
+    setSavedPalettes(next);
+    try {
+      window.localStorage.setItem(PALETTES_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const handleSavePalette = useCallback(
+    (name: string, swatchIds: string[]) => {
+      const next: SavedDesignerPalette[] = [
+        { id: `pal-${Date.now()}`, name, swatchIds: swatchIds.slice(0, 5), isFavourite: false },
+        ...savedPalettes,
+      ];
+      persistPalettes(next);
+    },
+    [savedPalettes, persistPalettes]
+  );
+
+  const handleApplyPalette = useCallback((swatchIds: string[]) => {
+    setRegionAssignments((prev) => {
+      const next = { ...prev };
+      WALL_REGION_IDS.forEach((rid, idx) => {
+        const sw = ILLUSTRATIVE_PALETTE.find((s) => s.id === swatchIds[idx % swatchIds.length]);
+        if (sw) next[rid] = { ...next[rid], swatch: sw };
+      });
+      return next;
+    });
+  }, []);
+
+  const handleTogglePaletteFavourite = useCallback(
+    (paletteId: string) => {
+      persistPalettes(
+        savedPalettes.map((p) => (p.id === paletteId ? { ...p, isFavourite: !p.isFavourite } : p))
+      );
+    },
+    [savedPalettes, persistPalettes]
+  );
+
+  const handleDeletePalette = useCallback(
+    (paletteId: string) => {
+      persistPalettes(savedPalettes.filter((p) => p.id !== paletteId));
+    },
+    [savedPalettes, persistPalettes]
+  );
+
   const whatsappText = encodeURIComponent(
-    `Hello Strovyn Painting Co. I previewed "${selectedSwatch.name}" (${selectedSwatch.hex}, Illustrative Palette) in the Wall Colour Visualiser and would like to discuss my Adelaide project.`
+    `Hello Strovyn Painting Co. I previewed "${selectedSwatch.name}" (${selectedSwatch.hex}, ${selectedFinish.label} — Illustrative Colour Studio) in the Wall Colour Visualiser and would like to discuss my Adelaide project.`
   );
   const whatsappUrl = `${WHATSAPP_DETAILS.chatUrl}?text=${whatsappText}`;
-  const quoteHref = `/contact?finish=${encodeURIComponent(selectedSwatch.name)}&hex=${encodeURIComponent(selectedSwatch.hex)}`;
+  const regionSummary = WALL_REGION_IDS.map(
+    (rid) => `Wall ${rid}: ${regionAssignments[rid].swatch.name} (${regionAssignments[rid].swatch.hex}, ${regionAssignments[rid].finish.label})`
+  ).join(' | ');
+  const quoteHref = `/contact?finish=${encodeURIComponent(`${selectedSwatch.name} · ${selectedFinish.label}`)}&hex=${encodeURIComponent(selectedSwatch.hex)}&scope=${encodeURIComponent(`Colour Studio 3.0 selection — ${regionSummary}`)}`;
 
   const effectiveSplit = holdingOriginal ? 100 : compareSplit;
 
@@ -869,10 +977,10 @@ export const WallColourVisualiser: React.FC = () => {
                     style={{ left: `${effectiveSplit}%` }}
                   >
                     <span className="absolute top-3 right-2 bg-[#141414]/90 text-white font-mono text-[10px] uppercase tracking-widest px-2 py-0.5 whitespace-nowrap">
-                      Before (Original)
+                      {compareLooksEnabled ? `Look A (${selectedSwatch.name})` : 'Before (Original)'}
                     </span>
                     <span className="absolute top-3 left-2 bg-bronze/95 text-white font-mono text-[10px] uppercase tracking-widest px-2 py-0.5 whitespace-nowrap">
-                      After ({selectedSwatch.name})
+                      {compareLooksEnabled ? `Look B (${compareSwatch.name})` : `After (${selectedSwatch.name})`}
                     </span>
                   </div>
                 )}
@@ -945,305 +1053,79 @@ export const WallColourVisualiser: React.FC = () => {
                 </button>
               </div>
             </div>
-          </div>
-        </div>
 
-        {/* Right 4 Cols: Illustrative Palette, Specs & Enquiry Handoff */}
-        <div className="lg:col-span-4 space-y-5 bg-white dark:bg-[#242523] border border-warm-grey/40 dark:border-white/15 p-5 sm:p-6">
-          <div className="flex items-center justify-between lg:hidden pb-2 border-b border-black/10 dark:border-white/10">
-            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#67645F] dark:text-zinc-300">
-              Wall {activeRegionId} Colour &amp; Palette
-            </span>
-            <button
-              type="button"
-              onClick={() => setMobilePaletteOpen((v) => !v)}
-              className="px-3 py-1 border border-black/20 dark:border-white/20 font-mono text-[10px] uppercase tracking-wider text-[#20211F] dark:text-white"
-            >
-              {mobilePaletteOpen ? 'Collapse Palette' : 'Choose Colour'}
-            </button>
-          </div>
-
-          <div className={mobilePaletteOpen ? 'space-y-5' : 'hidden lg:block space-y-5'}>
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-bronze dark:text-[#C9B28F] font-semibold block mb-1">
-                WALL {activeRegionId} &middot; ILLUSTRATIVE PALETTE ({ILLUSTRATIVE_PALETTE.length} COLOURS)
-              </span>
-              <h2 className="type-card-title text-2xl sm:text-3xl text-charcoal dark:text-white">
-                {selectedSwatch.name}
-              </h2>
-              <p className="font-mono text-xs text-warm-grey-dark dark:text-[#B5B2AA] mt-1">
-                {selectedSwatch.family} &middot; {selectedSwatch.hex} &middot; LRV {selectedSwatch.lrv}%
-              </p>
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => toggleFavourite(selectedSwatch.id)}
-                aria-label={
-                  favouriteIds.includes(selectedSwatch.id)
-                    ? `Remove ${selectedSwatch.name} from favourites`
-                    : `Save ${selectedSwatch.name} to favourites`
-                }
-                aria-pressed={favouriteIds.includes(selectedSwatch.id)}
-                className={`p-2 border transition-colors cursor-pointer ${
-                  favouriteIds.includes(selectedSwatch.id)
-                    ? 'border-[#CC0000] bg-[#CC0000]/15 text-[#CC0000]'
-                    : 'border-black/20 dark:border-white/20 text-[#67645F] dark:text-zinc-400 hover:text-[#20211F] dark:hover:text-white hover:border-black/40 dark:hover:border-white/40'
-                }`}
-              >
-                <Heart
-                  size={15}
-                  fill={favouriteIds.includes(selectedSwatch.id) ? 'currentColor' : 'none'}
-                  aria-hidden="true"
-                />
-              </button>
-              <span
-                className="w-10 h-10 shrink-0 border border-warm-grey/60 dark:border-white/25"
-                style={{ backgroundColor: selectedSwatch.hex }}
-                aria-hidden="true"
-              />
-            </div>
-          </div>
-
-          {/* Finish Sheen Selector */}
-          <div>
-            <span className="font-mono text-[10px] uppercase tracking-widest text-warm-grey-dark dark:text-[#B5B2AA] block mb-2">
-              Finish Sheen ({selectedFinish.sheenRange}):
-            </span>
-            <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-3 gap-1.5" role="radiogroup" aria-label="Paint finish sheen">
-              {PAINT_FINISHES.map((fin) => {
-                const active = fin.id === selectedFinish.id;
-                return (
-                  <button
-                    key={fin.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    onClick={() => selectFinishForActiveRegion(fin)}
-                    className={`px-2 py-1.5 border text-[11px] font-mono uppercase tracking-wider cursor-pointer transition-colors ${
-                      active
-                        ? 'bg-[#CC0000] text-white border-[#CC0000] font-semibold'
-                        : 'bg-[#FAF8F4] dark:bg-[#141414] text-[#20211F] dark:text-zinc-200 border-black/15 dark:border-white/15 hover:border-black/40 dark:hover:border-white/40'
-                    }`}
-                  >
-                    {fin.label}
-                  </button>
-                );
-              })}
-            </div>
-            <p className="text-[11px] font-sans text-warm-grey-dark dark:text-[#B5B2AA] mt-1.5 leading-snug">
-              {selectedFinish.summary}
-            </p>
-          </div>
-
-          {/* Search, Category Dropdown & Tone Filters */}
-          <div className="space-y-3 pt-2 border-t border-warm-grey/30 dark:border-white/10">
-            <label htmlFor="visualiser-colour-search" className="sr-only">
-              Search illustrative paint colours by name or hex
-            </label>
-            <input
-              id="visualiser-colour-search"
-              type="search"
-              value={colourSearch}
-              onChange={(e) => setColourSearch(e.target.value)}
-              placeholder={`Search ${ILLUSTRATIVE_PALETTE.length} colours by name or HEX...`}
-              className="w-full bg-ivory-light dark:bg-[#1A1B19] border border-warm-grey/60 dark:border-white/20 px-3 py-2 text-xs font-sans text-charcoal dark:text-[#F4F1EA] placeholder:text-charcoal/50 dark:placeholder:text-[#A8A59E]"
-            />
-
-            <div className="grid grid-cols-1 gap-2">
-              <div>
-                <label htmlFor="visualiser-category-select" className="sr-only">
-                  Filter by colour category
-                </label>
-                <select
-                  id="visualiser-category-select"
-                  value={activeFamily}
-                  onChange={(e) =>
-                    setActiveFamily(e.target.value as 'All' | 'Favourites' | PaletteFamily)
-                  }
-                  className="w-full bg-[#FAF8F4] dark:bg-[#1A1B19] border border-black/20 dark:border-white/20 px-2.5 py-2 text-[11px] font-mono uppercase tracking-wider text-[#20211F] dark:text-white"
-                >
-                  <option value="All">All Categories ({ILLUSTRATIVE_PALETTE.length})</option>
-                  <option value="Favourites">Favourites ({favouriteIds.length})</option>
-                  {PALETTE_FAMILIES.map((fam) => {
-                    const count = ILLUSTRATIVE_PALETTE.filter((s) => s.family === fam).length;
-                    return (
-                      <option key={fam} value={fam}>
-                        {fam} ({count})
-                      </option>
-                    );
-                  })}
-                </select>
+            {/* Illustrative Lighting Preview Bar */}
+            <div className="bg-[#FAF8F4] dark:bg-[#181917] border-t border-warm-grey/40 dark:border-white/15 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-warm-grey-dark dark:text-[#B5B2AA]">
+                <Sun className="w-3.5 h-3.5 text-bronze dark:text-[#C9B28F]" aria-hidden="true" />
+                <span>Lighting Simulation:</span>
               </div>
-
-              <div className="flex items-center gap-1" role="group" aria-label="Tone filter">
-                {(['all', 'light', 'mid', 'dark'] as const).map((t) => {
-                  const active = toneFilter === t;
+              <div className="flex flex-wrap items-center gap-1" role="radiogroup" aria-label="Lighting preview simulation">
+                {LIGHTING_MODES.map((lm) => {
+                  const active = lightingMode === lm.id;
                   return (
                     <button
-                      key={t}
+                      key={lm.id}
                       type="button"
-                      aria-pressed={active}
-                      onClick={() => setToneFilter(t)}
-                      className={`flex-1 py-2 border text-[10px] font-mono uppercase tracking-wider cursor-pointer transition-colors ${
+                      role="radio"
+                      aria-checked={active}
+                      title={lm.description}
+                      data-testid={`lighting-${lm.id}`}
+                      onClick={() => setLightingMode(lm.id)}
+                      className={`px-2 py-1 border text-[10px] font-mono uppercase tracking-wider cursor-pointer transition-colors ${
                         active
-                          ? 'bg-[#CC0000] text-white border-[#CC0000]'
-                          : 'bg-[#FAF8F4] dark:bg-[#1A1B19] text-[#20211F] dark:text-zinc-300 border-black/15 dark:border-white/15 hover:border-black/40 dark:hover:border-white/40'
+                          ? 'bg-[#20211F] dark:bg-[#F5F3EF] text-[#F5F3EF] dark:text-[#0A0A0A] border-[#20211F]'
+                          : 'bg-white dark:bg-[#242523] text-[#20211F] dark:text-zinc-300 border-black/15 dark:border-white/15'
                       }`}
                     >
-                      {t}
+                      {lm.label}
                     </button>
                   );
                 })}
               </div>
             </div>
-
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Colour family quick filter">
-              {(['All', 'Favourites', ...PALETTE_FAMILIES] as const).map((fam) => {
-                const active = activeFamily === fam;
-                const count =
-                  fam === 'All'
-                    ? ILLUSTRATIVE_PALETTE.length
-                    : fam === 'Favourites'
-                      ? favouriteIds.length
-                      : ILLUSTRATIVE_PALETTE.filter((s) => s.family === fam).length;
-                return (
-                  <button
-                    key={fam}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setActiveFamily(fam)}
-                    className={`px-2.5 py-1 border text-[10px] font-mono uppercase tracking-wider whitespace-nowrap cursor-pointer transition-colors ${
-                      active
-                        ? 'bg-[#CC0000] text-white border-[#CC0000]'
-                        : 'bg-[#FAF8F4] dark:bg-[#1A1B19] text-[#20211F] dark:text-zinc-200 border-black/15 dark:border-white/15 hover:border-black/40 dark:hover:border-white/40'
-                    }`}
-                  >
-                    {fam} ({count})
-                  </button>
-                );
-              })}
-            </div>
           </div>
+        </div>
 
-          {/* Recently Selected Swatches */}
-          {recentSwatches.length > 1 && (
-            <div>
-              <span className="font-mono text-[10px] uppercase tracking-widest text-warm-grey-dark dark:text-[#B5B2AA] block mb-1.5">
-                Recently Previewed:
-              </span>
-              <div className="flex flex-wrap gap-1.5">
-                {recentSwatches.map((rs) => (
-                  <button
-                    key={rs.id}
-                    type="button"
-                    title={`${rs.name} (${rs.hex})`}
-                    aria-label={`Select recent colour ${rs.name}`}
-                    onClick={() => selectSwatch(rs)}
-                    className={`w-6 h-6 border cursor-pointer ${
-                      rs.id === selectedSwatch.id
-                        ? 'ring-2 ring-bronze border-charcoal dark:border-white'
-                        : 'border-black/25 dark:border-white/25'
-                    }`}
-                    style={{ backgroundColor: rs.hex }}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Swatch Selector Grid */}
-          <div>
-            <span className="font-mono text-[10px] uppercase tracking-widest text-warm-grey-dark dark:text-[#B5B2AA] block mb-2">
-              Select Illustrative Colour:
+        {/* Right 4 Cols: Colour Studio 3.0 Panel */}
+        <div className="lg:col-span-4 space-y-5 bg-white dark:bg-[#242523] border border-warm-grey/40 dark:border-white/15 p-5 sm:p-6">
+          <div className="flex items-center justify-between lg:hidden pb-2 border-b border-black/10 dark:border-white/10">
+            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#67645F] dark:text-zinc-300">
+              Wall {activeRegionId} &middot; {selectedSwatch.name}
             </span>
-            <div className="grid grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-1">
-              {ILLUSTRATIVE_PALETTE.filter((s) => {
-                const matchesFam =
-                  activeFamily === 'All'
-                    ? true
-                    : activeFamily === 'Favourites'
-                      ? favouriteIds.includes(s.id)
-                      : s.family === activeFamily;
-                const matchesTone = toneFilter === 'all' || s.tone === toneFilter;
-                const q = colourSearch.trim().toLowerCase();
-                const matchesQuery =
-                  !q ||
-                  s.name.toLowerCase().includes(q) ||
-                  s.hex.toLowerCase().includes(q) ||
-                  s.family.toLowerCase().includes(q);
-                return matchesFam && matchesTone && matchesQuery;
-              }).map((swatch) => {
-                const isSelected = swatch.id === selectedSwatch.id;
-                return (
-                  <button
-                    key={swatch.id}
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => selectSwatch(swatch)}
-                    className={`flex items-center gap-2 p-2 border text-left text-xs transition-colors cursor-pointer ${
-                      isSelected
-                        ? 'bg-[#CC0000] text-white border-[#CC0000]'
-                        : 'bg-[#FAF8F4] dark:bg-[#141414] text-[#20211F] dark:text-zinc-200 border-black/15 dark:border-white/15 hover:border-black/40 dark:hover:border-white/40'
-                    }`}
-                  >
-                    <span className="w-4 h-4 shrink-0 border border-black/20 dark:border-white/20" style={{ backgroundColor: swatch.hex }} aria-hidden="true" />
-                    <span className="font-sans text-[11px] font-medium leading-tight truncate">
-                      {swatch.name}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Substrate & Lighting Notes */}
-          <div className="space-y-3 pt-2 border-t border-warm-grey/30 dark:border-white/10 text-xs">
-            <div className="p-3 bg-ivory dark:bg-[#1A1B19] border border-warm-grey/30 dark:border-white/10">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-bronze dark:text-[#C9B28F] block mb-1 font-semibold">
-                Target Substrate
-              </span>
-              <p className="text-charcoal/85 dark:text-[#F4F1EA]/85 leading-relaxed">
-                {selectedSwatch.recommendedSubstrate}
-              </p>
-            </div>
-            <div className="p-3 bg-ivory dark:bg-[#1A1B19] border border-warm-grey/30 dark:border-white/10">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-bronze dark:text-[#C9B28F] block mb-1 font-semibold">
-                Daylight Behaviour
-              </span>
-              <p className="text-charcoal/85 dark:text-[#F4F1EA]/85 leading-relaxed">
-                {selectedSwatch.lightingBehavior}
-              </p>
-            </div>
-          </div>
-
-          {/* Enquiry Integration */}
-          <div className="space-y-2.5 pt-2 border-t border-warm-grey/30 dark:border-white/10">
-            <Link
-              href={quoteHref}
-              className="w-full py-3 px-4 bg-bronze hover:bg-bronze-hover text-white font-mono text-xs uppercase tracking-[0.16em] flex items-center justify-center gap-2 transition-colors"
+            <button
+              type="button"
+              onClick={() => setMobilePaletteOpen((v) => !v)}
+              className="px-3 py-1.5 border border-black/20 dark:border-white/20 font-mono text-[10px] uppercase tracking-wider text-[#20211F] dark:text-white cursor-pointer"
             >
-              <FileText size={14} aria-hidden="true" />
-              <span>Get a Quote for This Look</span>
-            </Link>
-
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full py-3 px-4 bg-[#1B7A43] hover:bg-[#156336] text-white font-mono text-xs uppercase tracking-[0.16em] flex items-center justify-center gap-2 transition-colors"
-            >
-              <MessageCircle size={14} aria-hidden="true" />
-              <span>Discuss via WhatsApp</span>
-            </a>
+              {mobilePaletteOpen ? 'Collapse Studio' : 'Open Colour Studio'}
+            </button>
           </div>
 
-          {/* Accuracy Disclaimer */}
-          <p className="text-[11px] text-warm-grey-dark dark:text-[#B5B2AA] leading-relaxed italic pt-1">
-            Digital colour previews are illustrative. Final colour and sheen should be confirmed using physical samples under your property&apos;s lighting.
-          </p>
+          <div className={mobilePaletteOpen ? 'block' : 'hidden lg:block'}>
+            <ColourStudioPanel
+              activeRegionId={activeRegionId}
+              selectedSwatch={selectedSwatch}
+              selectedFinish={selectedFinish}
+              recentSwatches={recentSwatches}
+              favouriteIds={favouriteIds}
+              savedPalettes={savedPalettes}
+              compareLooksEnabled={compareLooksEnabled}
+              compareSwatch={compareSwatch}
+              compareFinish={compareFinish}
+              onToggleCompareLooks={() => setCompareLooksEnabled((v) => !v)}
+              onSelectCompareSwatch={setCompareSwatch}
+              onSelectCompareFinish={setCompareFinish}
+              onSelectSwatch={selectSwatch}
+              onSelectFinish={selectFinishForActiveRegion}
+              onToggleFavourite={toggleFavourite}
+              onSavePalette={handleSavePalette}
+              onApplyPalette={handleApplyPalette}
+              onTogglePaletteFavourite={handleTogglePaletteFavourite}
+              onDeletePalette={handleDeletePalette}
+              quoteHref={quoteHref}
+              whatsappUrl={whatsappUrl}
+            />
           </div>
         </div>
       </div>
