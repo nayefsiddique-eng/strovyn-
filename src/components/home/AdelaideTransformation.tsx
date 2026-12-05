@@ -271,15 +271,16 @@ export const AdelaideTransformation: React.FC<AdelaideTransformationProps> = ({
                     {pair.stageLabel}
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="max-w-3xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* Before Photo */}
                     <figure className="border border-[#E2DFDA] dark:border-[#2F2D27] bg-white dark:bg-[#1B1A18]">
-                      <div className="relative aspect-[3/4] w-full max-h-[460px] bg-[#EEEBE7] dark:bg-[#1B1A18] overflow-hidden">
+                      <div className="relative aspect-[3/4] w-full bg-[#EEEBE7] dark:bg-[#1B1A18] overflow-hidden">
                         <Image
                           src={pair.before.src}
                           alt={pair.before.alt}
                           fill
-                          sizes="(max-width: 768px) 100vw, 45vw"
+                          quality={88}
+                          sizes="(max-width: 767px) 92vw, 360px"
                           className="object-cover object-center"
                         />
                         <span className="absolute top-3 left-3 bg-[#161413]/90 text-white font-mono text-[10px] uppercase tracking-[0.18em] px-2.5 py-1">
@@ -293,12 +294,13 @@ export const AdelaideTransformation: React.FC<AdelaideTransformationProps> = ({
 
                     {/* After Photo */}
                     <figure className="border border-[#E2DFDA] dark:border-[#2F2D27] bg-white dark:bg-[#1B1A18]">
-                      <div className="relative aspect-[3/4] w-full max-h-[460px] bg-[#EEEBE7] dark:bg-[#1B1A18] overflow-hidden">
+                      <div className="relative aspect-[3/4] w-full bg-[#EEEBE7] dark:bg-[#1B1A18] overflow-hidden">
                         <Image
                           src={pair.after.src}
                           alt={pair.after.alt}
                           fill
-                          sizes="(max-width: 768px) 100vw, 45vw"
+                          quality={88}
+                          sizes="(max-width: 767px) 92vw, 360px"
                           className="object-cover object-center"
                         />
                         <span className="absolute top-3 left-3 bg-[#A70401] text-white font-mono text-[10px] uppercase tracking-[0.18em] px-2.5 py-1">

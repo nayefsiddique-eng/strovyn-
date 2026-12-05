@@ -35,7 +35,15 @@ const showcaseStudies = [
 
 const ADELAIDE_RESIDENCE_STAGES: GalleryStageItem[] = [
   {
-    label: '01 · Preparation & Masking',
+    label: '01 · Completed Living Room',
+    tag: 'Completed Finish',
+    src: '/images/projects/adelaide-luxury-residence/living-dining-2.jpg',
+    alt: 'Completed North Adelaide residence living room under natural daylight',
+    caption:
+      'Glare-free architectural finish inspected under natural Adelaide afternoon light.',
+  },
+  {
+    label: '02 · Preparation & Masking',
     tag: 'Preparation Stage',
     src: '/images/projects/adelaide-luxury-residence/transformation/before-1-preparation.png',
     alt: 'North Adelaide residence during surface preparation with drop sheets and masking',
@@ -43,7 +51,7 @@ const ADELAIDE_RESIDENCE_STAGES: GalleryStageItem[] = [
       'Floor protection, taped architraves, and full substrate sanding prior to finish coats.',
   },
   {
-    label: '02 · Primed Living Plane',
+    label: '03 · Primed Living Plane',
     tag: 'Preparation Stage',
     src: '/images/projects/adelaide-luxury-residence/transformation/before-2-primed-space.png',
     alt: 'North Adelaide residence primed wall planes before final finish coats',
@@ -51,20 +59,12 @@ const ADELAIDE_RESIDENCE_STAGES: GalleryStageItem[] = [
       'Uniform undercoat sealing across living room and hallway planes for even sheen.',
   },
   {
-    label: '03 · Completed Kitchen',
+    label: '04 · Completed Kitchen',
     tag: 'Completed Finish',
     src: '/images/projects/adelaide-luxury-residence/transformation/after-1-kitchen-dining.png',
     alt: 'Completed North Adelaide residence kitchen and dining space after painting',
     caption:
       'Crisp low-sheen walls paired with durable satin trim and cabinetry surrounds.',
-  },
-  {
-    label: '04 · Completed Living Room',
-    tag: 'Completed Finish',
-    src: '/images/projects/adelaide-luxury-residence/living-dining-2.jpg',
-    alt: 'Completed North Adelaide residence living room under natural daylight',
-    caption:
-      'Glare-free architectural finish inspected under natural Adelaide afternoon light.',
   },
 ];
 

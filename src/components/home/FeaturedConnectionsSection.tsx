@@ -1,7 +1,22 @@
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { ArrowUpRight } from 'lucide-react';
 import { listPublishedFeaturedConnections } from '@/lib/cms/featuredConnectionsService';
+
+function isNextOptimizableUrl(url: string): boolean {
+  if (url.startsWith('/')) return true;
+  try {
+    const parsed = new URL(url);
+    return (
+      parsed.protocol === 'https:' &&
+      (parsed.hostname.endsWith('.supabase.co') ||
+        parsed.hostname === 'images.unsplash.com')
+    );
+  } catch {
+    return false;
+  }
+}
 
 export async function FeaturedConnectionsSection() {
   const connections = await listPublishedFeaturedConnections();
@@ -76,12 +91,24 @@ export async function FeaturedConnectionsSection() {
                 <div className="space-y-4">
                   <div className="flex items-center gap-4">
                     {item.image_url ? (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img
-                        src={item.image_url}
-                        alt={item.display_name}
-                        className="w-16 h-16 object-cover border border-black/10 dark:border-white/15 bg-[#F5F3EF] dark:bg-zinc-900 shrink-0"
-                      />
+                      isNextOptimizableUrl(item.image_url) ? (
+                        <Image
+                          src={item.image_url}
+                          alt={item.display_name}
+                          width={64}
+                          height={64}
+                          quality={85}
+                          sizes="64px"
+                          className="w-16 h-16 object-cover border border-black/10 dark:border-white/15 bg-[#F5F3EF] dark:bg-zinc-900 shrink-0"
+                        />
+                      ) : (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={item.image_url}
+                          alt={item.display_name}
+                          className="w-16 h-16 object-cover border border-black/10 dark:border-white/15 bg-[#F5F3EF] dark:bg-zinc-900 shrink-0"
+                        />
+                      )
                     ) : (
                       <div
                         aria-hidden="true"
@@ -106,15 +133,31 @@ export async function FeaturedConnectionsSection() {
 
                   {item.work_images && item.work_images.length > 0 && (
                     <div className="grid grid-cols-3 gap-2 pt-1">
-                      {item.work_images.slice(0, 3).map((workUrl, idx) => (
-                        /* eslint-disable-next-line @next/next/no-img-element */
-                        <img
-                          key={`${item.id}-work-${idx}`}
-                          src={workUrl}
-                          alt={`${item.display_name} work example ${idx + 1}`}
-                          className="w-full h-20 object-cover border border-black/10 dark:border-white/15 bg-[#F5F3EF] dark:bg-zinc-900"
-                        />
-                      ))}
+                      {item.work_images.slice(0, 3).map((workUrl, idx) =>
+                        isNextOptimizableUrl(workUrl) ? (
+                          <div
+                            key={`${item.id}-work-${idx}`}
+                            className="relative w-full h-20 border border-black/10 dark:border-white/15 bg-[#F5F3EF] dark:bg-zinc-900 overflow-hidden"
+                          >
+                            <Image
+                              src={workUrl}
+                              alt={`${item.display_name} work example ${idx + 1}`}
+                              fill
+                              quality={85}
+                              sizes="128px"
+                              className="object-cover"
+                            />
+                          </div>
+                        ) : (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            key={`${item.id}-work-${idx}`}
+                            src={workUrl}
+                            alt={`${item.display_name} work example ${idx + 1}`}
+                            className="w-full h-20 object-cover border border-black/10 dark:border-white/15 bg-[#F5F3EF] dark:bg-zinc-900"
+                          />
+                        )
+                      )}
                     </div>
                   )}
                 </div>

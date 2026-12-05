@@ -79,7 +79,7 @@ export const ProjectTransformationComparison: React.FC<
       onPointerCancel={() => {
         isDraggingRef.current = false;
       }}
-      className="relative w-full h-[380px] sm:h-[500px] lg:h-[580px] bg-[#0A0A0A] select-none overflow-hidden touch-pan-y cursor-ew-resize"
+      className="relative w-full max-w-[380px] mx-auto aspect-[3/4] bg-[#0A0A0A] select-none overflow-hidden touch-pan-y cursor-ew-resize"
     >
       {/* After Image (Full Background) */}
       <Image
@@ -87,8 +87,8 @@ export const ProjectTransformationComparison: React.FC<
         alt={matchingAfterAlt || `${projectTitle} after painting`}
         fill
         quality={88}
-        sizes="(max-width: 1024px) 100vw, 68vw"
-        className="object-contain object-center pointer-events-none"
+        sizes="(max-width: 640px) 92vw, 380px"
+        className="object-cover object-center pointer-events-none"
       />
 
       {/* Before Image (Clipped Foreground) */}
@@ -101,8 +101,8 @@ export const ProjectTransformationComparison: React.FC<
           alt={matchingBeforeAlt || `${projectTitle} before painting`}
           fill
           quality={88}
-          sizes="(max-width: 1024px) 100vw, 68vw"
-          className="object-contain object-center"
+          sizes="(max-width: 640px) 92vw, 380px"
+          className="object-cover object-center"
         />
       </div>
 
@@ -163,14 +163,28 @@ export const ProjectTransformationComparison: React.FC<
       data-testid="transformation-gallery"
       className="flex flex-col bg-[#0A0A0A]"
     >
-      <div className="relative w-full h-[380px] sm:h-[500px] lg:h-[560px] overflow-hidden">
-        <Image
-          src={currentStage.src}
-          alt={currentStage.alt}
-          fill
-          sizes="(max-width: 1024px) 100vw, 68vw"
-          className="object-cover object-center transition-opacity duration-300"
-        />
+      <div className="relative w-full h-[380px] sm:h-[480px] lg:h-[520px] overflow-hidden bg-[#0A0A0A] flex items-center justify-center">
+        {currentStage.src.includes('/transformation/') ? (
+          <div className="relative w-full max-w-[364px] h-full max-h-[482px]">
+            <Image
+              src={currentStage.src}
+              alt={currentStage.alt}
+              fill
+              quality={88}
+              sizes="(max-width: 640px) 92vw, 364px"
+              className="object-contain object-center transition-opacity duration-300"
+            />
+          </div>
+        ) : (
+          <Image
+            src={currentStage.src}
+            alt={currentStage.alt}
+            fill
+            quality={88}
+            sizes="(max-width: 1024px) 100vw, 68vw"
+            className="object-cover object-center transition-opacity duration-300"
+          />
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30 pointer-events-none" />
 
         <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-3">
