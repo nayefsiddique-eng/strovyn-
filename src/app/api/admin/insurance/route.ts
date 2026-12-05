@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import {
   assertSameOriginCsrf,
   EditorialHttpError,
@@ -53,6 +54,8 @@ export async function POST(req: Request) {
 
     const body = (bodyResult.data ?? {}) as UpdateInsuranceInput;
     const record = await saveAdminInsuranceRecord(staff, body);
+    revalidatePath('/');
+    revalidatePath('/insurance');
 
     return NextResponse.json(
       { success: true, insurance: record },

@@ -8,6 +8,7 @@ export interface InsuranceTrustSectionProps {
    * exists in the Insurance Compliance CMS (never inferred from ABN alone).
    */
   isVerified?: boolean;
+  statement?: string;
   className?: string;
 }
 
@@ -20,6 +21,7 @@ const INSURANCE_WHATSAPP_MESSAGE =
  */
 export const InsuranceTrustSection: React.FC<InsuranceTrustSectionProps> = ({
   isVerified = false,
+  statement,
   className = '',
 }) => {
   if (!isVerified) {
@@ -48,8 +50,8 @@ export const InsuranceTrustSection: React.FC<InsuranceTrustSectionProps> = ({
               Public Liability Insured
             </h2>
             <p className="font-sans text-sm sm:text-base text-[#20211F] dark:text-zinc-200 leading-relaxed max-w-2xl">
-              STROVYN Painting Co. maintains public liability insurance for its painting operations,
-              providing clients with additional peace of mind.
+              {statement ||
+                'STROVYN Painting Co. maintains public liability insurance for its painting operations, providing clients with additional peace of mind.'}
             </p>
             <p className="mt-2.5 font-mono text-[11px] sm:text-xs uppercase tracking-[0.14em] text-[#67645F] dark:text-zinc-400">
               ABN: 50 847 246 528

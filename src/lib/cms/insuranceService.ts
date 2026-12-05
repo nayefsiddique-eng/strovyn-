@@ -1085,12 +1085,14 @@ export async function getPublicInsuranceStatus(
     const supabase = getClient(clientOverride);
     const { data, error } = await supabase
       .from('public_liability_insurance')
-      .select('is_published, public_statement, policy_expiry_date, verified_at, updated_at')
+      .select(
+        'is_published, public_statement, policy_expiry_date, certificate_storage_path, verified_at, updated_at'
+      )
       .order('updated_at', { ascending: false })
       .limit(1)
       .maybeSingle();
 
-    if (error || !data || !data.is_published) {
+    if (error || !data || !data.is_published || !data.certificate_storage_path) {
       return { isPublished: false };
     }
 

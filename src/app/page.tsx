@@ -6,12 +6,12 @@ import {
   ServicesGrid,
   CraftManifesto,
   SelectedWorkShowcase,
-  InsuranceTrustSection,
   ConfidenceInEveryCoat,
   VisualiserBanner,
   ServiceAreasBand,
   InsightsArticles,
 } from '@/components/home';
+import { HomeInsuranceSection } from '@/components/home/HomeInsuranceSection';
 import { ClientExperiencesCarousel } from '@/components/home/ClientExperiencesCarousel';
 import { HomeClientExperiencesSection } from '@/components/home/HomeClientExperiencesSection';
 import { HomeProjectsSection } from '@/components/home/HomeProjectsSection';
@@ -138,9 +138,11 @@ export default function HomePage() {
         </Suspense>
       </div>
 
-      {/* 4C. PUBLIC LIABILITY INSURANCE & TRUST */}
+      {/* 4C. PUBLIC LIABILITY INSURANCE & TRUST (CMS-verified only) */}
       <div className="cv-section">
-        <InsuranceTrustSection isVerified />
+        <Suspense fallback={null}>
+          <HomeInsuranceSection />
+        </Suspense>
       </div>
 
       {/* 4C. GENUINE CLIENT TESTIMONIALS (CMS-backed, moved higher) */}
