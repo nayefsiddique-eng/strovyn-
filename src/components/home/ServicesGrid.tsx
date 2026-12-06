@@ -77,7 +77,7 @@ export const ServicesGrid: React.FC = () => {
             href="/services"
             className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-[#20211F] dark:text-zinc-300 hover:text-[#CC0000] dark:hover:text-white border-b border-black/20 dark:border-white/20 hover:border-[#CC0000] pb-1.5 self-start md:self-end transition-colors"
           >
-            <span>All 6 Painting Services</span>
+            <span>All Painting Services</span>
             <span aria-hidden="true">&rarr;</span>
           </Link>
         </div>

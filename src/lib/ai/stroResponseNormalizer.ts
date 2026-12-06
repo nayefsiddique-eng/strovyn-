@@ -40,7 +40,6 @@ const APPROVED_STATIC_INTERNAL_ROUTES = new Set<string>([
   '/services',
   '/services/interior-architectural-painting',
   '/services/exterior-facade-restoration',
-  '/services/fine-cabinetry-millwork',
   '/services/artisanal-plasters-lime-washes',
   '/services/historic-heritage-conservation',
   '/services/commercial-hospitality-finishes',

@@ -14,7 +14,7 @@ export default function ProjectsPage() {
     <Suspense
       fallback={
         <main className="w-full min-h-screen bg-ivory text-charcoal flex items-center justify-center px-6 py-24 font-mono text-xs uppercase tracking-widest">
-          Loading Architectural Portfolio...
+          Loading Painting Portfolio...
         </main>
       }
     >

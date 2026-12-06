@@ -46,9 +46,9 @@ const FAQ_DATA: FAQItem[] = [
   },
   {
     category: 'Paints & Finishes',
-    question: 'Can you repaint kitchen cabinetry, doors, and timber trim?',
+    question: 'Do you paint interior doors, skirtings, and timber trim?',
     answer:
-      'Yes. We finish doors, skirtings, window architraves, and cabinetry using durable satin or semi-gloss enamels and fine spray or hand-cut techniques.',
+      'Yes. We finish doors, skirtings, window architraves, and interior timber trim using durable satin or semi-gloss waterborne enamels and fine brush or spray techniques.',
   },
   {
     category: 'Adelaide Service',

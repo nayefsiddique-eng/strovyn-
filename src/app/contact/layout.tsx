@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Request a Quotation & Adelaide Consultation | Strovyn Painting Co.',
     description:
-      'Initiate a project consultation or upload architectural plans for an on-site Adelaide assessment with Strovyn Painting Co.',
+      'Initiate a project consultation or upload floor plans and room photos for an on-site Adelaide assessment with Strovyn Painting Co.',
     images: ['/images/strovyn-logo.png'],
   },
 };

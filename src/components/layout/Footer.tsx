@@ -12,9 +12,9 @@ export interface FooterProps {
 const servicesLinks = [
   { label: "Interior Painting", href: "/services/interior-architectural-painting" },
   { label: "Exterior Painting", href: "/services/exterior-facade-restoration" },
-  { label: "Cabinetry & Trim", href: "/services/fine-cabinetry-millwork" },
   { label: "Heritage Homes", href: "/services/historic-heritage-conservation" },
   { label: "Commercial Painting", href: "/services/commercial-hospitality-finishes" },
+  { label: "All Services", href: "/services" },
   { label: "Wall Colour Visualiser", href: "/visualiser" },
 ];
 

@@ -5,7 +5,7 @@ import { WallColourVisualiser } from '@/components/visualiser/WallColourVisualis
 export const metadata: Metadata = {
   title: 'Wall Colour Visualiser (Preview)',
   description:
-    'Preview illustrative architectural paint finishes on your own room photographs locally in your browser.',
+    'Preview illustrative interior paint finishes on your own room photographs locally in your browser.',
 };
 
 export default function VisualiserPage() {

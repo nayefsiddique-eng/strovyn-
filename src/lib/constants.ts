@@ -69,9 +69,9 @@ export const NAV_ITEMS: NavigationItem[] = [
  * Core Disciplines
  */
 export const SERVICE_CATEGORIES = [
-  'Interior Precision',
-  'Exterior Cladding',
+  'Interior Painting',
+  'Exterior Painting',
   'Commercial & Heritage',
-  'Cabinet Refinishing',
-  'Woodwork & Joinery',
+  'Decorative & Specialty Finishes',
+  'Surface Preparation & Repainting',
 ] as const;

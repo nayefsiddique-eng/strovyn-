@@ -117,7 +117,7 @@ export function PublicCareersClient({
     <main className="w-full min-h-screen bg-ivory text-charcoal">
       <PageHero
         eyebrow="The Guild of Master Finishers"
-        title="Careers in Architectural Craftsmanship"
+        title="Careers in Painting Craftsmanship"
         description="We operate not as high-volume commodity painters, but as a disciplined finishing guild. We respect the trade, invest in surgical tooling, and reward uncompromising quality."
         breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Careers' }]}
       />

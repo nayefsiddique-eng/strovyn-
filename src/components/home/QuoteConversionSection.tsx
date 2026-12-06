@@ -291,9 +291,9 @@ export const QuoteConversionSection: React.FC = () => {
                         onChange={(e) => setServiceRequired(e.target.value)}
                         className="w-full bg-[#FAF8F4] dark:bg-[#0A0A0A] border border-black/15 dark:border-white/15 px-3.5 py-2.5 text-sm text-[#20211F] dark:text-white focus:outline-none focus:border-[#CC0000]"
                       >
-                        <option value="Interior Precision Painting">Interior Residential &amp; Commercial Painting</option>
-                        <option value="Exterior Cladding & Facade Protection">Exterior House &amp; Building Painting</option>
-                        <option value="Cabinet Refinishing & Spraying">Fine Cabinetry &amp; Millwork Spraying</option>
+                        <option value="Interior Residential Painting">Interior Residential Painting</option>
+                        <option value="Exterior House & Facade Painting">Exterior House &amp; Building Painting</option>
+                        <option value="Surface Preparation & Repainting">Surface Preparation &amp; Repainting</option>
                         <option value="Commercial & Heritage Painting">Heritage &amp; Commercial Painting</option>
                       </select>
                     </div>

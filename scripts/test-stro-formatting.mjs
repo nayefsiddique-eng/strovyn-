@@ -241,7 +241,7 @@ async function main() {
 
   // --- Scenario 12: Markdown Bold, Lists, Safe Internal Links & XSS/External Link Neutralization ---
   const mdSample = [
-    'Explore our [Cabinetry Service](/services/fine-cabinetry-millwork) or preview colours in /visualiser.',
+    'Explore our [Heritage Painting](/services/historic-heritage-conservation) or preview colours in /visualiser.',
     '',
     '- **Safe Link:** [YourHome Guide](https://www.yourhome.gov.au/passive-design)',
     '- **Untrusted Link:** [Click Here](https://untrusted-phishing.example.com/steal)',
@@ -252,7 +252,8 @@ async function main() {
   assert.ok(!normMd.content.includes('<script>'), 'Script tags stripped during normalization');
   const mdBlocks = parseStroRichTextBlocks(normMd.content);
   const serializedAst = JSON.stringify(mdBlocks);
-  assert.ok(serializedAst.includes('"/services/fine-cabinetry-millwork"'));
+  assert.ok(serializedAst.includes('"/services/historic-heritage-conservation"'));
+  assert.equal(isApprovedStroInternalRoute('/services/fine-cabinetry-millwork'), false, 'Retired cabinetry route blocked');
   assert.ok(serializedAst.includes('"/visualiser"'));
   assert.ok(serializedAst.includes('"https://www.yourhome.gov.au/passive-design"'));
   assert.ok(!serializedAst.includes('untrusted-phishing.example.com'), 'Untrusted external URL stripped');

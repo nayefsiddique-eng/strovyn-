@@ -25,7 +25,7 @@ export const servicesData: ServiceItem[] = [
   {
     id: 'interior',
     number: '01',
-    title: 'Interior Residential & Architectural Painting',
+    title: 'Interior Residential Painting',
     slug: 'interior-architectural-painting',
     shortDescription:
       'Smooth walls, crisp cut lines, and refined matte or satin finishes across Adelaide homes.',
@@ -61,28 +61,9 @@ export const servicesData: ServiceItem[] = [
     tag: 'Adelaide Exteriors',
   },
   {
-    id: 'millwork',
-    number: '03',
-    title: 'Cabinetry, Doors & Timber Trim',
-    slug: 'fine-cabinetry-millwork',
-    shortDescription:
-      'Smooth, hard-wearing enamel and spray finishes for kitchens, wardrobes, and doors.',
-    fullDescription:
-      'Fine brush, roller, and spray finishes for kitchen cabinetry, built-in joinery, doors, skirtings, and window architraves. Properly sanded and primed between coats for a smooth, durable finish.',
-    specifications: [
-      'Hard-Wearing Waterborne & 2K Enamel Systems',
-      'Fine Spray & Hand-Cut Trim Precision',
-      'Flat, Satin, & Semi-Gloss Sheen Options',
-      'Full Hardware Masking & Clean Work Zones',
-    ],
-    substrates: 'Kitchen cabinetry, MDF, solid timber doors, skirtings, architraves',
-    image: '/images/painting/brushwork-trim-craftsmanship.jpg',
-    tag: 'Doors & Joinery',
-  },
-  {
     id: 'plasters',
-    number: '04',
-    title: 'Feature Walls & Artisanal Finishes',
+    number: '03',
+    title: 'Feature Walls & Decorative Finishes',
     slug: 'artisanal-plasters-lime-washes',
     shortDescription:
       'Hand-trowelled Venetian plaster, lime wash, and soft mineral wall textures.',
@@ -100,7 +81,7 @@ export const servicesData: ServiceItem[] = [
   },
   {
     id: 'heritage',
-    number: '05',
+    number: '04',
     title: 'Heritage & Character Home Painting',
     slug: 'historic-heritage-conservation',
     shortDescription:
@@ -119,7 +100,7 @@ export const servicesData: ServiceItem[] = [
   },
   {
     id: 'commercial',
-    number: '06',
+    number: '05',
     title: 'Commercial & Boutique Fit-Outs',
     slug: 'commercial-hospitality-finishes',
     shortDescription:

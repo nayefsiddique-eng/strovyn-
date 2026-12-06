@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { SERVICES_DATA } from '@/data/servicesData';
@@ -29,6 +29,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ServiceDetailPage({ params }: Props) {
   const { slug } = await params;
+  if (slug === 'fine-cabinetry-millwork') {
+    permanentRedirect('/services');
+  }
   const service = SERVICES_DATA.find((s) => s.slug === slug);
 
   if (!service) {

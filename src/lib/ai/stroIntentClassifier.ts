@@ -27,10 +27,9 @@ interface HistoryTurn {
 
 function inferServiceFromText(text: string): string | undefined {
   const t = text.toLowerCase();
-  if (/\b(cabinet|joinery|millwork|lacquer)\b/.test(t)) return 'Cabinet Refinishing & Spraying';
-  if (/\b(exterior|facade|outside|render|masonry|cladding)\b/.test(t)) return 'Exterior Cladding & Facade Protection';
+  if (/\b(exterior|facade|outside|render|masonry|cladding)\b/.test(t)) return 'Exterior House & Facade Painting';
   if (/\b(commercial|heritage|hospitality|retail|office|villa|restor)\b/.test(t)) return 'Commercial & Heritage Painting';
-  if (/\b(interior|wall|ceiling|room|bedroom|living|kitchen|plaster|paint)\b/.test(t)) return 'Interior Precision Painting';
+  if (/\b(interior|wall|ceiling|room|bedroom|living|kitchen|plaster|paint)\b/.test(t)) return 'Interior Residential Painting';
   return undefined;
 }
 
@@ -131,12 +130,12 @@ export function classifyStroIntent(
 
   // 5. Request a Quote / Project Enquiry intent
   if (/\b(quote\w*|enquir\w*|consult\w*|start a project|book.*visit|site visit|inspect\w*|assessment|help me plan|organi[sz]\w*)\b/.test(q)) {
-    const hasScope = /\b(interior|exterior|cabinet|joinery|plaster|commercial|heritage|room|bedroom|house|facade|wall|ceiling|kitchen|villa)\b/.test(q);
+    const hasScope = /\b(interior|exterior|plaster|commercial|heritage|room|bedroom|house|facade|wall|ceiling|kitchen|villa)\b/.test(q);
     if (!hasScope) {
       return {
         intent: 'quote',
         message:
-          'I can help organise your project enquiry right here before sending it to our Adelaide team. To start, is your project interior painting, exterior facade work, cabinetry/joinery, or artisanal plaster—and which Greater Adelaide suburb is it in?',
+          'I can help organise your project enquiry right here before sending it to our Adelaide team. To start, is your project interior painting, exterior painting, heritage restoration, or commercial painting—and which Greater Adelaide suburb is it in?',
         actions: [
           { type: 'open_quote_builder', label: 'Start Guided Quote Brief' },
           { type: 'link', label: 'Go to Full Form (/contact)', href: '/contact' },
@@ -165,7 +164,7 @@ export function classifyStroIntent(
     return {
       intent: 'careers',
       message:
-        'Strovyn welcomes Expressions of Interest from experienced architectural painters and cabinetry spray technicians across Adelaide. You can review current discipline prerequisites and upload your CV securely on /careers.',
+        'Strovyn welcomes Expressions of Interest from experienced residential, commercial, and heritage painters across Adelaide. You can review current prerequisites and upload your CV securely on /careers.',
       actions: [{ type: 'link', label: 'Explore Careers', href: '/careers' }],
     };
   }
@@ -255,33 +254,22 @@ export function classifyStroIntent(
   }
 
   // 10. Painting Services Overview
-  if (/\b(service|services|what do you do|offer|interior|exterior|cabinet|joinery|millwork|commercial|restoration|heritage)\b/.test(q)) {
-    if (/\b(cabinet|joinery|millwork|lacquer)\b/.test(q)) {
-      return {
-        intent: 'services',
-        message:
-          'Our Fine Cabinetry & Millwork service covers degreasing, mechanical key sanding, high-build adhesion priming, and controlled spray application to help minimise brush or roller marks. Are you refinishing existing kitchen joinery or specifying built-in robes?',
-        actions: [
-          { type: 'link', label: 'Cabinetry Service Specs', href: '/services/fine-cabinetry-millwork' },
-          { type: 'open_quote_builder', label: 'Organise Cabinetry Quote', prefillService: 'Cabinet Refinishing & Spraying' },
-        ],
-      };
-    }
+  if (/\b(service|services|what do you do|offer|interior|exterior|commercial|restoration|heritage)\b/.test(q)) {
     if (/\b(exterior|facade|outside|render|masonry|cladding)\b/.test(q)) {
       return {
         intent: 'services',
         message:
-          'Our Exterior Facade Restoration service uses breathable mineral silicates and UV-resilient exterior membranes suited to South Australian conditions. Is your facade rendered masonry, heritage stone, brick, or timber cladding?',
+          'Our Exterior House & Building Painting service uses breathable mineral coatings and UV-resilient exterior membranes suited to South Australian conditions. Is your home rendered masonry, heritage stone, brick, or timber cladding?',
         actions: [
           { type: 'link', label: 'Exterior Service Specs', href: '/services/exterior-facade-restoration' },
-          { type: 'open_quote_builder', label: 'Organise Exterior Quote', prefillService: 'Exterior Cladding & Facade Protection' },
+          { type: 'open_quote_builder', label: 'Organise Exterior Quote', prefillService: 'Exterior House & Facade Painting' },
         ],
       };
     }
     return {
       intent: 'services',
       message:
-        'Strovyn Painting Co. delivers six disciplines across Greater Adelaide: Interior Architectural Painting, Exterior Facade Restoration, Fine Cabinetry & Millwork, Artisanal Plasters & Lime Washes, Historic Heritage Conservation, and Commercial Finishes. Which area matches your project?',
+        'Strovyn Painting Co. delivers interior painting, exterior house and building painting, decorative plaster & limewash finishes, heritage painting & restoration, and commercial painting across Greater Adelaide. Which area matches your project?',
       actions: [
         { type: 'link', label: 'All Services', href: '/services' },
         { type: 'open_quote_builder', label: 'Request a Quote', prefillService: inferredService },

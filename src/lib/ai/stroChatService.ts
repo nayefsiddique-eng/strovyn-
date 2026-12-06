@@ -140,7 +140,7 @@ export function buildStroSystemPrompt(): string {
     '',
     'TECHNICAL STANDARDS & MATERIAL SCIENCE:',
     '- Plasterboard Finishing (AS/NZS 2589): Level 4 (taped joints with three coats of compound) is the standard residential finish for flat and low-sheen wall paints under non-critical light. Level 5 adds a thin skim coat across the entire plasterboard face to equalise paper-to-joint porosity and texture; it is specified where harsh glancing/raking light (floor-to-ceiling glazing, skylights, wall-washing downlights) or satin/gloss wall coatings would highlight joint banding.',
-    '- Joinery & Trim Coatings: Catalysed 2K polyurethane is a two-pack chemically cured finish offering high hardness and grease/chemical resistance for cabinetry; waterborne acrylic-polyurethane enamel gives low-VOC, non-yellowing durability for doors and trim; oil-based alkyds level smoothly but yellow over time and have higher VOCs.',
+    '- Trim & Door Coatings: Waterborne acrylic-polyurethane enamel gives low-VOC, non-yellowing durability for interior doors, skirtings, and window architraves; oil-based alkyds level smoothly but yellow over time and have higher VOCs.',
     '- Moisture, Heritage & Wet Areas: Efflorescence is crystalline salt drawn through masonry by evaporating moisture—fix the moisture source first and mechanically brush off salts before priming. Historic Adelaide sandstone and lime mortar require vapour-permeable mineral silicate or lime wash coatings so trapped damp does not cause stone fretting. Bathroom mould control requires treating spores, moisture-resistant wash-and-wear coatings, and adequate exhaust ventilation.',
     '',
     'STRICT GROUNDING & SECURITY RULES:',
@@ -152,20 +152,17 @@ export function buildStroSystemPrompt(): string {
 
 export function inferServiceCategory(text: string): string | undefined {
   const t = text.toLowerCase();
-  if (/\b(cabinet|joinery|millwork|lacquer|vanit)\b/.test(t)) {
-    return 'Cabinet Refinishing & Spraying';
-  }
   if (/\b(exterior|facade|outside|render|masonry|cladding)\b/.test(t)) {
-    return 'Exterior Cladding & Facade Protection';
+    return 'Exterior House & Facade Painting';
   }
   if (/\b(trim|door|skirting|woodwork|architrave)\b/.test(t)) {
-    return 'Woodwork & Architectural Trim';
+    return 'Surface Preparation & Repainting';
   }
   if (/\b(commercial|heritage|hospitality|retail|office|villa|restor)\b/.test(t)) {
     return 'Commercial & Heritage Painting';
   }
   if (/\b(interior|wall|ceiling|room|bedroom|living|kitchen|apartment|plaster|paint)\b/.test(t)) {
-    return 'Interior Precision Painting';
+    return 'Interior Residential Painting';
   }
   return undefined;
 }
@@ -201,7 +198,7 @@ export function deriveContextualActions(
   if (/price|cost|quote|whatsapp|team|speak|hour|availab|warrant|licen[cs]|insur|stirling|adelaide hills/.test(combined)) {
     actions.push({ type: 'whatsapp', label: 'WhatsApp +61 406 646 061' });
   }
-  if (/service|exterior|cabinet|plaster|heritage|commercial/.test(combined) && actions.length < 2) {
+  if (/service|exterior|plaster|heritage|commercial/.test(combined) && actions.length < 2) {
     actions.push({ type: 'link', label: 'Explore Services', href: '/services' });
   }
   if (/career|job\s+opening|vacanc|apprentice|work\s+for\s+strovyn/.test(combined)) {

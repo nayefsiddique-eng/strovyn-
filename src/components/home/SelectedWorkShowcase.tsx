@@ -64,7 +64,7 @@ const ADELAIDE_RESIDENCE_STAGES: GalleryStageItem[] = [
     src: '/images/projects/adelaide-luxury-residence/transformation/after-1-kitchen-dining.png',
     alt: 'Completed North Adelaide residence kitchen and dining space after painting',
     caption:
-      'Crisp low-sheen walls paired with durable satin trim and cabinetry surrounds.',
+      'Crisp low-sheen walls paired with durable satin doors, skirtings, and timber trim.',
   },
 ];
 

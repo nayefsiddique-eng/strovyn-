@@ -80,10 +80,10 @@ const QUICK_PROMPTS = [
 ];
 
 const SERVICE_OPTIONS = [
-  'Interior Precision Painting',
-  'Exterior Cladding & Facade Protection',
-  'Cabinet Refinishing & Spraying',
-  'Woodwork & Architectural Trim',
+  'Interior Residential Painting',
+  'Exterior House & Facade Painting',
+  'Surface Preparation & Repainting',
+  'Decorative & Specialty Finishes',
   'Commercial & Heritage Painting',
 ];
 
@@ -94,7 +94,7 @@ const INITIAL_ASSISTANT_GREETING: ChatMessage = {
 };
 
 const INITIAL_QUOTE_DRAFT: QuoteDraft = {
-  serviceRequired: 'Interior Precision Painting',
+  serviceRequired: 'Interior Residential Painting',
   projectLocation: '',
   scopeSummary: '',
   fullName: '',

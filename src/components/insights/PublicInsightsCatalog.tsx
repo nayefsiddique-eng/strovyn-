@@ -75,10 +75,10 @@ export function PublicInsightsCatalog({
           Editorial &amp; Material Knowledge
         </span>
         <h1 className="type-page-title text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-charcoal max-w-4xl mb-8">
-          Architectural Insights &amp; Coatings Science
+          Painting Insights &amp; Coatings Science
         </h1>
         <p className="font-sans text-lg sm:text-xl text-charcoal/80 max-w-2xl leading-relaxed">
-          Technical papers, substrate chemistry analyses, and field notes on fine finishing practices for architects, designers, and builders.
+          Technical papers, substrate chemistry analyses, and field notes on fine painting and surface preparation practices for homeowners, builders, and designers.
         </p>
 
         {/* Search & Category Filter */}

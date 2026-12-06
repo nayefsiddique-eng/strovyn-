@@ -69,7 +69,7 @@ export default function AboutPage() {
             Execution Protocol
           </span>
           <h2 className="type-section-title text-3xl sm:text-4xl text-charcoal">
-            The 4-Stage Architectural Protocol
+            The 4-Stage Painting Protocol
           </h2>
         </div>
 
@@ -143,7 +143,7 @@ export default function AboutPage() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
               <Button href="/contact" variant="primary" size="lg">
-                Schedule Architectural Consultation
+                Schedule a Painting Consultation
               </Button>
               <Button href="/projects" variant="outline" size="lg" className="border-white text-white hover:bg-white hover:text-charcoal">
                 Examine Portfolio

@@ -2,13 +2,13 @@ import React from 'react';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Architectural Portfolio & Projects',
+  title: 'Painting Portfolio & Projects',
   description:
-    'Selected residential architectural painting commissions, surface finishing studies, and coating schedules across Greater Adelaide, South Australia.',
+    'Selected Adelaide residential, commercial, and heritage painting projects, surface finishing studies, and coating schedules across Greater Adelaide, South Australia.',
   openGraph: {
-    title: 'Architectural Portfolio & Projects | Strovyn Painting Co.',
+    title: 'Painting Portfolio & Projects | Strovyn Painting Co.',
     description:
-      'Selected residential architectural painting commissions and surface finishing case studies across Greater Adelaide, South Australia.',
+      'Selected Adelaide residential, commercial, and heritage painting projects and surface finishing case studies across Greater Adelaide, South Australia.',
     images: ['/images/strovyn-logo.png'],
   },
 };

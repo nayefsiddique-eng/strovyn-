@@ -73,7 +73,7 @@ export const Hero: React.FC<HeroProps> = ({
 
           {/* 3. Refined Supporting Copy */}
           <p className="font-sans text-[15px] sm:text-base text-[#67645F] dark:text-zinc-300/95 max-w-lg leading-[1.7] mb-8 sm:mb-9">
-            Interior, exterior, heritage and cabinetry finishes across Adelaide &mdash;
+            Interior, exterior, heritage and commercial painting across Adelaide &mdash;
             delivered with patient preparation, trade-grade coatings and clean execution.
           </p>
 

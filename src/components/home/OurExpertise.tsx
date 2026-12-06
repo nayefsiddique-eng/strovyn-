@@ -34,15 +34,6 @@ export const expertiseServices: ExpertiseItem[] = [
   },
   {
     number: '03',
-    title: 'Trim, Doors & Joinery',
-    slug: 'fine-cabinetry-millwork',
-    shortDescription:
-      'Smooth satin and semi-gloss enamel finishes for cabinetry, architraves, timber windows, and interior doors.',
-    spec: 'Fine Brushwork & Satin Enamel Finishes',
-    image: '/images/painting/brushwork-trim-craftsmanship.jpg',
-  },
-  {
-    number: '04',
     title: 'Feature Plasters & Limewash',
     slug: 'artisanal-plasters-lime-washes',
     shortDescription:
@@ -51,7 +42,7 @@ export const expertiseServices: ExpertiseItem[] = [
     image: '/images/architectural-paint-swatch.jpg',
   },
   {
-    number: '05',
+    number: '04',
     title: 'Heritage Home Painting',
     slug: 'historic-heritage-conservation',
     shortDescription:
@@ -60,7 +51,7 @@ export const expertiseServices: ExpertiseItem[] = [
     image: '/images/painting/heritage-plaster-prep.jpg',
   },
   {
-    number: '06',
+    number: '05',
     title: 'Commercial Painting',
     slug: 'commercial-hospitality-finishes',
     shortDescription:

@@ -17,7 +17,7 @@ const INITIAL_FORM_STATE = {
   email: '',
   phone: '',
   projectLocation: '',
-  serviceRequired: 'Interior Precision Painting',
+  serviceRequired: 'Interior Residential Painting',
   propertyType: 'Residential Villa / Home',
   preferredContact: 'email',
   description: '',
@@ -26,12 +26,11 @@ const INITIAL_FORM_STATE = {
 };
 
 const SERVICE_QUERY_MAP: Record<string, { service: string; scopeNote?: string }> = {
-  interior: { service: 'Interior Precision Painting' },
-  exterior: { service: 'Exterior Cladding & Facade Protection' },
-  cabinetry: { service: 'Cabinet Refinishing & Spraying' },
+  interior: { service: 'Interior Residential Painting' },
+  exterior: { service: 'Exterior House & Facade Painting' },
   'surface-restoration': {
-    service: 'Interior Precision Painting',
-    scopeNote: 'Requested focus: Interior Surface Preparation & Painting',
+    service: 'Interior Residential Painting',
+    scopeNote: 'Requested focus: Interior Surface Preparation & Repainting',
   },
   commercial: { service: 'Commercial & Heritage Painting' },
 };
@@ -195,7 +194,7 @@ function ContactFormContent() {
       <PageHero
         eyebrow="Specification & Consultation"
         title="Request a Quotation & Site Assessment"
-        description="Initiate a dialogue regarding your architectural plans, colour schedule, or surface restoration requirements."
+        description="Initiate a dialogue regarding your painting project, colour schedule, or surface restoration requirements."
         breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Contact' }]}
       />
 
@@ -354,29 +353,28 @@ function ContactFormContent() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <Select
-                      label="Primary Discipline Required"
+                      label="Primary Service Required"
                       required
                       value={formState.serviceRequired}
                       onChange={(e) => setFormState({ ...formState, serviceRequired: e.target.value })}
                       options={[
-                        { value: 'Interior Precision Painting', label: 'Interior Precision (Walls, Ceilings, Trim)' },
-                        { value: 'Exterior Cladding & Facade Protection', label: 'Exterior Cladding & Weatherproofing' },
-                        { value: 'Cabinet Refinishing & Spraying', label: 'Cabinet Refinishing & Fine Joinery' },
-                        { value: 'Woodwork & Architectural Trim', label: 'Woodwork & Architectural Timber' },
+                        { value: 'Interior Residential Painting', label: 'Interior Painting (Walls, Ceilings, Trim)' },
+                        { value: 'Exterior House & Facade Painting', label: 'Exterior Painting & Weatherproofing' },
+                        { value: 'Surface Preparation & Repainting', label: 'Surface Preparation & Repainting' },
+                        { value: 'Decorative & Specialty Finishes', label: 'Decorative & Specialty Finishes' },
                         { value: 'Commercial & Heritage Painting', label: 'Commercial & Heritage Restoration' },
                       ]}
                     />
 
                     <Select
-                      label="Property Typology"
+                      label="Property Type"
                       required
                       value={formState.propertyType}
                       onChange={(e) => setFormState({ ...formState, propertyType: e.target.value })}
                       options={[
-                        { value: 'Residential Villa / Home', label: 'Residential Villa / Home' },
+                        { value: 'Residential Villa / Home', label: 'Residential Home / Villa' },
                         { value: 'Heritage Property', label: 'Heritage Landmark / Period Cottage' },
                         { value: 'Commercial Space', label: 'Commercial Space / Hospitality' },
-                        { value: 'Bespoke Joinery Project', label: 'Cabinetry / Joinery Only' },
                       ]}
                     />
                   </div>
@@ -403,7 +401,7 @@ function ContactFormContent() {
                   </div>
 
                   <Textarea
-                    label="Project Scope & Architectural Specifications"
+                    label="Project Scope & Painting Specifications"
                     required
                     rows={5}
                     placeholder="Provide details on ceiling heights, raking light exposures, square meterage, schedule milestones..."
@@ -417,7 +415,7 @@ function ContactFormContent() {
                       htmlFor="quote-attachment-input"
                       className="font-sans text-xs uppercase tracking-wider text-charcoal font-medium block"
                     >
-                      Architectural Plans or Reference Drawings (Optional)
+                      Floor Plans or Reference Photos (Optional)
                     </label>
                     <p className="text-[11px] text-warm-grey-dark">
                       Upload PDF plans, DWG exports, or finish schedule documents (Max 15MB).

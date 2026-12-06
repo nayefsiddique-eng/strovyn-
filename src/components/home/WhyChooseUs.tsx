@@ -35,9 +35,9 @@ const pillars: MethodologyPillar[] = [
     number: '02',
     code: 'PROTOCOL // CHEMISTRY',
     title: 'Precision Material Chemistry',
-    subtitle: 'Mineral Silicates & Catalyzed Finishes',
+    subtitle: 'Mineral Silicates & Premium Enamels',
     description:
-      'We curate professional-grade formulations tailored to substrate dynamics: natural potassium silicates that chemically bind to masonry, pure Italian slaked lime washes, and high-solid 2K polyurethane lacquers for millwork.',
+      'We curate trade-grade formulations tailored to substrate dynamics: natural potassium silicates that bind to masonry, breathable lime washes, and durable low-VOC waterborne enamels for doors and trim.',
     parameters: [
       'Low & Zero-VOC environmental formulations',
       'Vapor-permeable crystalline mineral matrix',
@@ -47,7 +47,7 @@ const pillars: MethodologyPillar[] = [
   {
     number: '03',
     code: 'PROTOCOL // ENVIRONMENT',
-    title: 'Architectural Site Governance',
+    title: 'Clean Site Governance',
     subtitle: 'HEPA Containment & Climate Protocols',
     description:
       'Our teams operate with surgical cleanliness. Active areas are protected through heavy-duty ram board floor shielding, zippered containment barriers, and continuous HEPA dust extraction to preserve air quality.',

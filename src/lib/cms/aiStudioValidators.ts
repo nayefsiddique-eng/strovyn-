@@ -17,7 +17,6 @@ export const APPROVED_INTERNAL_ROUTES = [
   '/services',
   '/services/interior-architectural-painting',
   '/services/exterior-facade-restoration',
-  '/services/fine-cabinetry-millwork',
   '/services/historic-heritage-conservation',
   '/services/commercial-hospitality-finishes',
   '/projects',

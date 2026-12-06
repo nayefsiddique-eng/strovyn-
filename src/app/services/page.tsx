@@ -9,16 +9,16 @@ import { PageHero } from '@/components/layout/PageHero';
 export const metadata: Metadata = {
   title: 'Painting Services Adelaide',
   description:
-    'Interior house painting, exterior facade painting, cabinetry and trim finishes, feature plasters, heritage home restoration, and commercial painting across Adelaide SA.',
+    'Interior house painting, exterior facade painting, decorative finishes, heritage home restoration, and commercial painting across Adelaide SA.',
 };
 
 export default function ServicesPage() {
   return (
     <main className="w-full min-h-screen bg-ivory text-charcoal">
       <PageHero
-        eyebrow="Architectural Capabilities"
+        eyebrow="Painting Capabilities"
         title="Adelaide Painting Services"
-        description="Interior house painting, exterior facade coatings, cabinetry and trim enamels, feature plasters, heritage home restoration, and commercial painting across greater Adelaide."
+        description="Interior house painting, exterior facade coatings, decorative finishes, heritage home restoration, and commercial painting across greater Adelaide."
         breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Services' }]}
       />
 
