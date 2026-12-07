@@ -122,26 +122,31 @@ export function StaffActivateCard() {
               ? `hash:${accessToken.slice(0, 24)}`
               : '';
 
+        let resolvedEmail: string | null = null;
         if (exchangeKey) {
           let pending = inFlightUrlExchanges.get(exchangeKey);
           if (!pending) {
             pending = (async () => {
               // Wait briefly in case createBrowserClient auto-detection already populated the session
               const pre = await supabase.auth.getSession();
-              if (pre.data.session?.user) {
+              if (pre.data.session?.user?.email) {
+                resolvedEmail = pre.data.session.user.email;
                 return;
               }
               if (code) {
-                await supabase.auth.exchangeCodeForSession(code).catch(() => {});
+                const ex = await supabase.auth.exchangeCodeForSession(code).catch(() => null);
+                resolvedEmail = ex?.data?.user?.email ?? ex?.data?.session?.user?.email ?? null;
               } else if (tokenHash) {
-                await supabase.auth.verifyOtp({ token_hash: tokenHash, type: otpType }).catch(() => {});
+                const vo = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: otpType }).catch(() => null);
+                resolvedEmail = vo?.data?.user?.email ?? vo?.data?.session?.user?.email ?? null;
               } else if (accessToken && refreshToken) {
-                await supabase.auth
+                const ss = await supabase.auth
                   .setSession({
                     access_token: accessToken,
                     refresh_token: refreshToken,
                   })
-                  .catch(() => {});
+                  .catch(() => null);
+                resolvedEmail = ss?.data?.user?.email ?? ss?.data?.session?.user?.email ?? null;
               }
             })();
             inFlightUrlExchanges.set(exchangeKey, pending);
@@ -150,14 +155,14 @@ export function StaffActivateCard() {
           await pending;
         }
 
-        // Check both getUser() and getSession() so cookie propagation never causes a false negative
-        let resolvedEmail: string | null = null;
-        const userRes = await supabase.auth.getUser().catch(() => null);
-        resolvedEmail = userRes?.data?.user?.email ?? null;
-
+        // Fallback to local session / getUser only if exchange did not already return email
         if (!resolvedEmail) {
           const sessRes = await supabase.auth.getSession().catch(() => null);
           resolvedEmail = sessRes?.data?.session?.user?.email ?? null;
+        }
+        if (!resolvedEmail) {
+          const userRes = await supabase.auth.getUser().catch(() => null);
+          resolvedEmail = userRes?.data?.user?.email ?? null;
         }
 
         // Scrub sensitive URL tokens only after session initialization completes

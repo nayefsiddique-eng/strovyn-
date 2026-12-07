@@ -41,6 +41,8 @@ export function StaffSignInCard({
   const [authView, setAuthView] = useState<'signin' | 'forgot' | 'check_email' | 'recovery'>('signin');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSendingReset, setIsSendingReset] = useState(false);
+  const [cooldownSeconds, setCooldownSeconds] = useState(0);
+  const sendingResetRef = React.useRef(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -86,21 +88,34 @@ export function StaffSignInCard({
     return () => subscription.unsubscribe();
   }, []);
 
+  useEffect(() => {
+    if (cooldownSeconds <= 0) return;
+    const timer = window.setTimeout(() => {
+      setCooldownSeconds((prev) => Math.max(0, prev - 1));
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [cooldownSeconds]);
+
   const handleSendPasswordReset = async (e?: React.FormEvent) => {
     e?.preventDefault();
+    if (sendingResetRef.current || cooldownSeconds > 0) return;
     const trimmedEmail = email.trim();
     if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
       setErrorMessage('Enter a valid registered staff email address.');
       return;
     }
+    sendingResetRef.current = true;
     setIsSendingReset(true);
     setErrorMessage(null);
     setStatusMessage(null);
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 15000);
     try {
       const res = await fetch('/api/admin/staff/forgot-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: trimmedEmail }),
+        signal: controller.signal,
       });
       const json = (await res.json().catch(() => null)) as
         | { success: true; message?: string }
@@ -117,14 +132,21 @@ export function StaffSignInCard({
         return;
       }
 
+      setCooldownSeconds(45);
       setStatusMessage(
         json.message ||
           'If an account exists for that email address, a password reset link has been sent.'
       );
       setAuthView('check_email');
-    } catch {
-      setErrorMessage('Unable to reach authentication service. Try again shortly.');
+    } catch (err) {
+      setErrorMessage(
+        err instanceof DOMException && err.name === 'AbortError'
+          ? 'The email provider timed out. Please try again shortly.'
+          : 'Unable to reach authentication service. Try again shortly.'
+      );
     } finally {
+      window.clearTimeout(timeoutId);
+      sendingResetRef.current = false;
       setIsSendingReset(false);
     }
   };
@@ -314,10 +336,14 @@ export function StaffSignInCard({
             <button
               type="button"
               onClick={() => handleSendPasswordReset()}
-              disabled={isSendingReset}
-              className="w-full py-3 px-5 border border-charcoal dark:border-[#B8B5AE] text-charcoal dark:text-[#F4F1EA] hover:bg-charcoal hover:text-ivory dark:hover:bg-[#A78B65] dark:hover:text-[#20211F] transition-colors font-mono text-xs uppercase tracking-[0.2em] cursor-pointer disabled:opacity-50"
+              disabled={isSendingReset || cooldownSeconds > 0}
+              className="w-full py-3 px-5 border border-charcoal dark:border-[#B8B5AE] text-charcoal dark:text-[#F4F1EA] hover:bg-charcoal hover:text-ivory dark:hover:bg-[#A78B65] dark:hover:text-[#20211F] transition-colors font-mono text-xs uppercase tracking-[0.2em] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {isSendingReset ? 'Sending...' : 'Resend Reset Link'}
+              {isSendingReset
+                ? 'Sending...'
+                : cooldownSeconds > 0
+                  ? `Resend Available in ${cooldownSeconds}s`
+                  : 'Resend Reset Link'}
             </button>
 
             <button

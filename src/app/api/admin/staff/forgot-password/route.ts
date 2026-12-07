@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import {
   assertSameOriginCsrf,
@@ -9,7 +10,6 @@ import {
 import { resolveTrustedInvitationOrigin } from '@/lib/cms/staffManagementService';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
 import { readJsonBodyWithLimit } from '@/lib/security/requestLimits';
-import { createClient } from '@/lib/supabase/server';
 
 const PRIVATE_NO_STORE = {
   'Cache-Control': 'private, no-store, no-cache, must-revalidate, max-age=0',
@@ -55,17 +55,39 @@ export async function POST(req: Request) {
     const origin = resolveTrustedInvitationOrigin(req.url);
     const redirectTo = `${origin.replace(/\/$/, '')}/admin/activate`;
 
-    const supabase = await createClient();
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+    if (!supabaseUrl || !supabaseAnonKey) {
+      throw new EditorialHttpError(
+        503,
+        'INTERNAL_ERROR',
+        'Authentication service is not configured.'
+      );
+    }
+
+    const supabase = createSupabaseClient(supabaseUrl, supabaseAnonKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
     const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
       redirectTo,
     });
 
-    if (error && (error.status === 429 || /rate|limit/i.test(error.message || ''))) {
-      throw new EditorialHttpError(
-        429,
-        'RATE_LIMITED',
-        'Too many password reset requests. Please wait a few minutes before trying again.'
-      );
+    if (error) {
+      if (error.status === 429 || /rate|limit/i.test(error.message || '')) {
+        throw new EditorialHttpError(
+          429,
+          'RATE_LIMITED',
+          'Too many password reset requests. Please wait a few minutes before trying again.'
+        );
+      }
+      if (/fetch failed|timeout|network|smtp/i.test(error.message || '')) {
+        console.warn('[STROVYN Auth] Reset email provider delay/error:', error.status || 'network');
+        throw new EditorialHttpError(
+          504,
+          'INTERNAL_ERROR',
+          'The email provider took too long to respond. Please try again in a moment.'
+        );
+      }
     }
 
     // Always return a neutral response so account existence is never exposed.
