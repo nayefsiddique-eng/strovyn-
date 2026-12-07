@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { AlertCircle, KeyRound, ShieldCheck } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Eye, EyeOff, KeyRound, ShieldCheck } from 'lucide-react';
 import type { EmailOtpType } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/client';
 
@@ -34,14 +34,24 @@ function classifyAuthUrlError(rawCode: string, rawDesc: string): {
 export function StaffActivateCard() {
   const router = useRouter();
   const [checkingSession, setCheckingSession] = useState(true);
+  const [flowMode, setFlowMode] = useState<'invite' | 'recovery'>('invite');
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [completedKind, setCompletedKind] = useState<'invite' | 'recovery' | null>(null);
+  const [activatedRole, setActivatedRole] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [errorKind, setErrorKind] = useState<ActivationErrorKind>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const submittingRef = useRef(false);
+
+  const hasMinLen = password.length >= 12;
+  const hasMixedCase = /[a-z]/.test(password) && /[A-Z]/.test(password);
+  const hasNumOrSymbol = /[\d!@#$%^&*()_+\-=\[\]{};':"\\|,.<>/?]/.test(password);
+  const isStrongPassword = hasMinLen && hasMixedCase && hasNumOrSymbol;
 
   useEffect(() => {
     let active = true;
@@ -51,6 +61,9 @@ export function StaffActivateCard() {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
       if (!active) return;
+      if (event === 'PASSWORD_RECOVERY') {
+        setFlowMode('recovery');
+      }
       if (
         session?.user?.email &&
         (event === 'SIGNED_IN' ||
@@ -95,6 +108,9 @@ export function StaffActivateCard() {
         const code = url.searchParams.get('code');
         const tokenHash = url.searchParams.get('token_hash');
         const otpType = (url.searchParams.get('type') || hashParams.get('type') || 'invite') as EmailOtpType;
+        if (otpType === 'recovery' && active) {
+          setFlowMode('recovery');
+        }
         const accessToken = hashParams.get('access_token');
         const refreshToken = hashParams.get('refresh_token');
 
@@ -186,8 +202,10 @@ export function StaffActivateCard() {
     setErrorMessage(null);
     setStatusMessage(null);
 
-    if (password.length < 12) {
-      setErrorMessage('Choose a strong password of at least 12 characters.');
+    if (!isStrongPassword) {
+      setErrorMessage(
+        'Use at least 12 characters including uppercase, lowercase, and a number or symbol.'
+      );
       return;
     }
     if (password !== confirmPassword) {
@@ -201,7 +219,21 @@ export function StaffActivateCard() {
       const supabase = createClient();
       const { error: pwErr } = await supabase.auth.updateUser({ password });
       if (pwErr) {
-        setErrorMessage(pwErr.message || 'Unable to set password for this invitation.');
+        setErrorMessage(pwErr.message || 'Unable to update password for this link.');
+        return;
+      }
+
+      if (flowMode === 'recovery') {
+        // Record password change audit for active staff (ignore if non-fatal)
+        await fetch('/api/admin/staff/password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+        }).catch(() => {});
+
+        setPassword('');
+        setConfirmPassword('');
+        setCompletedKind('recovery');
+        setStatusMessage('Your password has been reset successfully.');
         return;
       }
 
@@ -225,13 +257,13 @@ export function StaffActivateCard() {
 
       setPassword('');
       setConfirmPassword('');
+      setActivatedRole(json.staff.role);
+      setCompletedKind('invite');
       setStatusMessage(
-        `Activation complete (${json.staff.role}). Redirecting to Strovyn Business CMS...`
+        `Your staff account is now active (${json.staff.role}).`
       );
-      router.push('/admin');
-      router.refresh();
     } catch {
-      setErrorMessage('Unable to complete account activation right now.');
+      setErrorMessage('Unable to complete your request right now.');
     } finally {
       submittingRef.current = false;
       setSubmitting(false);
@@ -239,26 +271,59 @@ export function StaffActivateCard() {
   };
 
   return (
-    <main className="w-full min-h-screen bg-ivory text-charcoal pt-28 pb-24 px-4 sm:px-6 flex items-center justify-center">
-      <div className="w-full max-w-md bg-white border border-warm-grey/60 p-8 sm:p-10 shadow-sm">
-        <div className="border-b border-warm-grey/40 pb-6 mb-6">
+    <main className="w-full min-h-screen bg-ivory dark:bg-[#141513] text-charcoal dark:text-[#F4F1EA] pt-28 pb-24 px-4 sm:px-6 flex items-center justify-center">
+      <div className="w-full max-w-md bg-white dark:bg-[#20211F] border border-warm-grey/60 dark:border-white/15 p-8 sm:p-10 shadow-sm">
+        <div className="border-b border-warm-grey/40 dark:border-white/15 pb-6 mb-6">
           <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-bronze dark:text-[#C9B28F] mb-3">
             <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Strovyn Staff Onboarding</span>
+            <span>{flowMode === 'recovery' ? 'Strovyn Account Security' : 'Strovyn Staff Onboarding'}</span>
           </div>
           <h1 className="type-section-title text-3xl text-charcoal dark:text-[#F4F1EA]">
-            Activate Your Account
+            {completedKind === 'recovery'
+              ? 'Password Reset Successful'
+              : completedKind === 'invite'
+                ? 'Activation Successful'
+                : flowMode === 'recovery'
+                  ? 'Reset Your Password'
+                  : 'Activate Your Account'}
           </h1>
           <p className="font-sans text-sm text-charcoal/85 dark:text-[#D5D1C8] mt-2 leading-relaxed">
-            Set your personal administrator or editorial password from your single-use Strovyn
-            invitation link.
+            {completedKind
+              ? 'Your credentials are updated and your STROVYN staff account is ready.'
+              : flowMode === 'recovery'
+                ? 'Choose a strong new password for your STROVYN staff account.'
+                : 'Set your personal password to activate your STROVYN staff account.'}
           </p>
         </div>
 
         {checkingSession ? (
           <p className="font-mono text-xs uppercase tracking-widest text-charcoal/80 dark:text-[#D5D1C8] py-6">
-            Verifying invitation session...
+            {flowMode === 'recovery' ? 'Verifying recovery link...' : 'Verifying invitation session...'}
           </p>
+        ) : completedKind ? (
+          <div className="space-y-5">
+            <div className="border border-bronze/50 bg-ivory-light dark:bg-[#1A1B19] p-4 flex items-start gap-3">
+              <CheckCircle2 className="w-5 h-5 text-bronze dark:text-[#C9B28F] shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="space-y-1 text-xs font-sans text-charcoal dark:text-[#F4F1EA] leading-relaxed">
+                <p>{statusMessage}</p>
+                {activatedRole && (
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-bronze dark:text-[#C9B28F]">
+                    Assigned Role: {activatedRole}
+                  </p>
+                )}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                router.push('/admin');
+                router.refresh();
+              }}
+              className="w-full py-3 px-5 bg-charcoal text-ivory hover:bg-bronze transition-colors font-mono text-xs uppercase tracking-[0.2em] cursor-pointer"
+            >
+              Continue to Staff Workspace
+            </button>
+          </div>
         ) : !userEmail ? (
           <div className="space-y-5">
             {errorMessage && (
@@ -272,23 +337,31 @@ export function StaffActivateCard() {
               </div>
             )}
             <div className="border border-warm-grey/60 dark:border-white/20 bg-ivory-light dark:bg-[#1E1F1D] p-4 text-xs font-sans text-charcoal dark:text-[#F4F1EA] leading-relaxed">
-              No active invitation session was detected. Open the single-use invitation link
-              sent to your email inbox by a Strovyn administrator, or return to Staff Sign In if
-              you have already activated your account.
+              No active verification session was detected. Open the secure link from your email
+              inbox, request a new password reset link, or return to Staff Sign In.
             </div>
-            <Link
-              href="/admin"
-              className="block w-full text-center py-3 px-5 bg-charcoal text-ivory hover:bg-bronze transition-colors font-mono text-xs uppercase tracking-[0.2em]"
-            >
-              Return to Staff Sign In
-            </Link>
+            <div className="space-y-3">
+              <Link
+                href="/admin?view=forgot"
+                className="block w-full text-center py-3 px-5 border border-charcoal dark:border-[#B8B5AE] text-charcoal dark:text-[#F4F1EA] hover:bg-charcoal hover:text-ivory dark:hover:bg-[#A78B65] dark:hover:text-[#20211F] transition-colors font-mono text-xs uppercase tracking-[0.2em]"
+              >
+                Request New Reset Link
+              </Link>
+              <Link
+                href="/admin"
+                className="block w-full text-center py-3 px-5 bg-charcoal text-ivory hover:bg-bronze transition-colors font-mono text-xs uppercase tracking-[0.2em]"
+              >
+                Return to Staff Sign In
+              </Link>
+            </div>
           </div>
         ) : (
           <form onSubmit={handleActivate} className="space-y-5" noValidate>
             <div className="border border-warm-grey/60 dark:border-white/20 bg-ivory-light dark:bg-[#1E1F1D] px-3.5 py-2.5 flex items-center gap-2 text-xs font-sans text-charcoal dark:text-[#F4F1EA]">
               <ShieldCheck className="w-4 h-4 text-bronze dark:text-[#C9B28F] shrink-0" aria-hidden="true" />
               <span className="truncate">
-                Verified invitation for <strong className="font-semibold text-charcoal dark:text-white">{userEmail}</strong>
+                Verified {flowMode === 'recovery' ? 'account' : 'invitation'} for{' '}
+                <strong className="font-semibold text-charcoal dark:text-white">{userEmail}</strong>
               </span>
             </div>
 
@@ -297,19 +370,40 @@ export function StaffActivateCard() {
                 htmlFor="activate-password"
                 className="block font-mono text-[11px] uppercase tracking-[0.16em] text-charcoal dark:text-[#E8E4DC] mb-2"
               >
-                Create Strong Password (Min 12 chars)
+                {flowMode === 'recovery' ? 'New Password' : 'Create Initial Password'}
               </label>
-              <input
-                id="activate-password"
-                type="password"
-                autoComplete="new-password"
-                minLength={12}
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Minimum 12 characters"
-                className="w-full bg-ivory-light dark:bg-[#1E1F1D] border border-warm-grey dark:border-white/25 px-3.5 py-2.5 text-sm font-sans text-charcoal dark:text-[#F4F1EA] placeholder:text-charcoal/55 dark:placeholder:text-[#A8A59E] focus-visible:outline-2 focus-visible:outline-bronze"
-              />
+              <div className="relative">
+                <input
+                  id="activate-password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  minLength={12}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Minimum 12 characters"
+                  className="w-full bg-ivory-light dark:bg-[#1E1F1D] border border-warm-grey dark:border-white/25 pl-3.5 pr-11 py-2.5 text-sm font-sans text-charcoal dark:text-[#F4F1EA] placeholder:text-charcoal/55 dark:placeholder:text-[#A8A59E] focus-visible:outline-2 focus-visible:outline-bronze"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute inset-y-0 right-0 px-3 flex items-center justify-center text-charcoal/70 dark:text-[#C9B28F] cursor-pointer"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+              <ul className="mt-2 space-y-1 text-[11px] font-sans text-charcoal/75 dark:text-[#B8B5AE]">
+                <li className={hasMinLen ? 'text-bronze dark:text-[#C9B28F] font-medium' : ''}>
+                  {hasMinLen ? '✓' : '•'} At least 12 characters
+                </li>
+                <li className={hasMixedCase ? 'text-bronze dark:text-[#C9B28F] font-medium' : ''}>
+                  {hasMixedCase ? '✓' : '•'} Uppercase and lowercase letters
+                </li>
+                <li className={hasNumOrSymbol ? 'text-bronze dark:text-[#C9B28F] font-medium' : ''}>
+                  {hasNumOrSymbol ? '✓' : '•'} At least one number or symbol
+                </li>
+              </ul>
             </div>
 
             <div>
@@ -319,17 +413,27 @@ export function StaffActivateCard() {
               >
                 Confirm Password
               </label>
-              <input
-                id="activate-confirm"
-                type="password"
-                autoComplete="new-password"
-                minLength={12}
-                required
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Re-enter your password"
-                className="w-full bg-ivory-light dark:bg-[#1E1F1D] border border-warm-grey dark:border-white/25 px-3.5 py-2.5 text-sm font-sans text-charcoal dark:text-[#F4F1EA] placeholder:text-charcoal/55 dark:placeholder:text-[#A8A59E] focus-visible:outline-2 focus-visible:outline-bronze"
-              />
+              <div className="relative">
+                <input
+                  id="activate-confirm"
+                  type={showConfirm ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  minLength={12}
+                  required
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Re-enter your password"
+                  className="w-full bg-ivory-light dark:bg-[#1E1F1D] border border-warm-grey dark:border-white/25 pl-3.5 pr-11 py-2.5 text-sm font-sans text-charcoal dark:text-[#F4F1EA] placeholder:text-charcoal/55 dark:placeholder:text-[#A8A59E] focus-visible:outline-2 focus-visible:outline-bronze"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirm((prev) => !prev)}
+                  aria-label={showConfirm ? 'Hide confirmation password' : 'Show confirmation password'}
+                  className="absolute inset-y-0 right-0 px-3 flex items-center justify-center text-charcoal/70 dark:text-[#C9B28F] cursor-pointer"
+                >
+                  {showConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
             </div>
 
             {errorMessage && (
@@ -342,22 +446,19 @@ export function StaffActivateCard() {
                 <span>{errorMessage}</span>
               </div>
             )}
-            {statusMessage && (
-              <div
-                role="status"
-                className="border border-bronze/50 dark:border-[#C9B28F]/50 bg-ivory-light dark:bg-[#1E1F1D] px-3.5 py-2.5 text-xs font-sans text-charcoal dark:text-[#F4F1EA] flex items-start gap-2"
-              >
-                <ShieldCheck className="w-4 h-4 text-bronze dark:text-[#C9B28F] shrink-0 mt-0.5" aria-hidden="true" />
-                <span>{statusMessage}</span>
-              </div>
-            )}
 
             <button
               type="submit"
               disabled={submitting}
               className="w-full py-3 px-5 bg-charcoal text-ivory hover:bg-bronze transition-colors font-mono text-xs uppercase tracking-[0.2em] cursor-pointer disabled:opacity-50"
             >
-              {submitting ? 'Activating Account...' : 'Complete Activation & Enter CMS'}
+              {submitting
+                ? flowMode === 'recovery'
+                  ? 'Updating Password...'
+                  : 'Activating Account...'
+                : flowMode === 'recovery'
+                  ? 'Update Password'
+                  : 'Activate Account & Enter CMS'}
             </button>
           </form>
         )}

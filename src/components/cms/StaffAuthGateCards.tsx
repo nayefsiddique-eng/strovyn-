@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Lock, LogOut, ShieldAlert, AlertTriangle, Eye, EyeOff } from 'lucide-react';
+import { Lock, LogOut, ShieldAlert, AlertTriangle, Eye, EyeOff, MailCheck, ArrowLeft } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { sanitizeAdminRedirectPath } from '@/lib/cms/stage1Access';
 import type { EditorialRole } from '@/lib/cms/roles';
@@ -38,7 +38,7 @@ export function StaffSignInCard({
   const [showPassword, setShowPassword] = useState(false);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [isRecoveryMode, setIsRecoveryMode] = useState(false);
+  const [authView, setAuthView] = useState<'signin' | 'forgot' | 'check_email' | 'recovery'>('signin');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSendingReset, setIsSendingReset] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -50,6 +50,10 @@ export function StaffSignInCard({
     try {
       const remembered = window.sessionStorage.getItem('strovyn-staff-email');
       if (remembered) setEmail(remembered);
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('view') === 'forgot') {
+        setAuthView('forgot');
+      }
     } catch {
       // Ignore storage errors in restricted contexts
     }
@@ -74,40 +78,50 @@ export function StaffSignInCard({
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event) => {
       if (event === 'PASSWORD_RECOVERY') {
-        setIsRecoveryMode(true);
+        setAuthView('recovery');
         setErrorMessage(null);
-        setStatusMessage('Enter a strong new administrator password (at least 12 characters).');
+        setStatusMessage('Enter a strong new staff password (at least 12 characters).');
       }
     });
     return () => subscription.unsubscribe();
   }, []);
 
-  const handleSendPasswordReset = async () => {
+  const handleSendPasswordReset = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     const trimmedEmail = email.trim();
-    if (!trimmedEmail) {
-      setErrorMessage('Enter your registered staff email address first.');
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setErrorMessage('Enter a valid registered staff email address.');
       return;
     }
     setIsSendingReset(true);
     setErrorMessage(null);
     setStatusMessage(null);
     try {
-      const supabase = createClient();
-      const { error } = await supabase.auth.resetPasswordForEmail(trimmedEmail, {
-        redirectTo: `${window.location.origin}/admin/activate`,
+      const res = await fetch('/api/admin/staff/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: trimmedEmail }),
       });
-      if (error) {
-        const msg = (error.message || '').toLowerCase();
+      const json = (await res.json().catch(() => null)) as
+        | { success: true; message?: string }
+        | { success: false; error?: string }
+        | null;
+
+      if (!res.ok || !json || !json.success) {
         setErrorMessage(
-          msg.includes('rate') || msg.includes('limit') || error.status === 429
-            ? 'Too many attempts; retry later.'
-            : 'Recovery email unavailable. Try again shortly or contact an administrator.'
+          res.status === 429
+            ? 'Too many password reset requests. Please wait a few minutes before trying again.'
+            : (json && !json.success && json.error) ||
+              'Unable to process reset request right now. Try again shortly.'
         );
         return;
       }
+
       setStatusMessage(
-        `If ${trimmedEmail} is an active or invited staff account, a recovery link has been sent.`
+        json.message ||
+          'If an account exists for that email address, a password reset link has been sent.'
       );
+      setAuthView('check_email');
     } catch {
       setErrorMessage('Unable to reach authentication service. Try again shortly.');
     } finally {
@@ -136,8 +150,8 @@ export function StaffSignInCard({
       }
       setNewPassword('');
       setConfirmPassword('');
-      setIsRecoveryMode(false);
-      setStatusMessage('Password updated. Entering Strovyn Editorial Desk...');
+      setAuthView('signin');
+      setStatusMessage('Password updated. Entering Strovyn Staff Workspace...');
       router.push(safeRedirect);
       router.refresh();
     } catch {
@@ -226,41 +240,151 @@ export function StaffSignInCard({
   };
 
   return (
-    <main className="w-full min-h-screen bg-ivory text-charcoal pt-28 pb-24 px-4 sm:px-6 flex items-center justify-center">
-      <div className="w-full max-w-md bg-white border border-warm-grey/60 p-8 sm:p-10 shadow-sm">
-        <div className="border-b border-warm-grey/40 pb-6 mb-6">
-          <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-bronze mb-3">
+    <main className="w-full min-h-screen bg-ivory dark:bg-[#141513] text-charcoal dark:text-[#F4F1EA] pt-28 pb-24 px-4 sm:px-6 flex items-center justify-center">
+      <div className="w-full max-w-md bg-white dark:bg-[#20211F] border border-warm-grey/60 dark:border-white/15 p-8 sm:p-10 shadow-sm">
+        <div className="border-b border-warm-grey/40 dark:border-white/15 pb-6 mb-6">
+          <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-bronze dark:text-[#C9B28F] mb-3">
             <Lock className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Strovyn Editorial Desk</span>
+            <span>Strovyn Staff Portal</span>
           </div>
-          <h1 className="type-section-title text-3xl text-charcoal">Staff Sign In</h1>
-          <p className="font-sans text-sm text-charcoal/75 mt-2 leading-relaxed">
-            Restricted workspace for invited Strovyn editors, publishers, and administrators.
+          <h1 className="type-section-title text-3xl text-charcoal dark:text-[#F4F1EA]">
+            {authView === 'forgot'
+              ? 'Forgot Password'
+              : authView === 'check_email'
+                ? 'Check Your Email'
+                : authView === 'recovery'
+                  ? 'Reset Password'
+                  : 'Staff Sign In'}
+          </h1>
+          <p className="font-sans text-sm text-charcoal/75 dark:text-[#D5D1C8] mt-2 leading-relaxed">
+            {authView === 'forgot'
+              ? 'Enter your registered email address and we will send a secure password reset link.'
+              : authView === 'check_email'
+                ? 'Follow the secure link in your inbox to choose a new password.'
+                : 'Restricted workspace for invited Strovyn editors, publishers, and administrators.'}
           </p>
         </div>
 
-        {reason === 'expired' && (
+        {reason === 'expired' && authView === 'signin' && (
           <div
             role="status"
             aria-live="polite"
-            className="mb-5 border border-bronze/50 bg-ivory-light px-4 py-3 text-xs font-sans text-charcoal flex items-start gap-2.5"
+            className="mb-5 border border-bronze/50 bg-ivory-light dark:bg-[#1A1B19] px-4 py-3 text-xs font-sans text-charcoal dark:text-[#F4F1EA] flex items-start gap-2.5"
           >
-            <AlertTriangle className="w-4 h-4 text-bronze flex-shrink-0 mt-0.5" aria-hidden="true" />
-            <span>Your editorial session expired. Sign in again to resume viewing the queue.</span>
+            <AlertTriangle className="w-4 h-4 text-bronze dark:text-[#C9B28F] flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <span>Your session expired. Sign in again to resume working in the CMS.</span>
           </div>
         )}
 
-        {statusMessage && (
+        {statusMessage && authView !== 'check_email' && (
           <div
             role="status"
             aria-live="polite"
-            className="mb-5 border border-bronze/50 bg-ivory-light px-4 py-3 text-xs font-sans text-charcoal"
+            className="mb-5 border border-bronze/50 bg-ivory-light dark:bg-[#1A1B19] px-4 py-3 text-xs font-sans text-charcoal dark:text-[#F4F1EA]"
           >
             {statusMessage}
           </div>
         )}
 
-        {isRecoveryMode ? (
+        {authView === 'check_email' ? (
+          <div className="space-y-5">
+            <div className="border border-bronze/50 bg-ivory-light dark:bg-[#1A1B19] p-4 flex items-start gap-3">
+              <MailCheck className="w-5 h-5 text-bronze dark:text-[#C9B28F] shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="space-y-1.5 text-xs font-sans text-charcoal dark:text-[#F4F1EA] leading-relaxed">
+                <p>
+                  {statusMessage ||
+                    'If an account exists for that email address, a password reset link has been sent.'}
+                </p>
+                <p className="text-charcoal/70 dark:text-[#B8B5AE]">
+                  If you do not see the email within a few minutes, check your spam or junk folder.
+                </p>
+              </div>
+            </div>
+
+            {errorMessage && (
+              <div
+                role="alert"
+                aria-live="assertive"
+                className="border border-brand-red/40 bg-brand-red/5 dark:bg-[#2A1818] px-3.5 py-2.5 text-xs font-sans text-brand-red-dark dark:text-[#FCA5A5]"
+              >
+                {errorMessage}
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => handleSendPasswordReset()}
+              disabled={isSendingReset}
+              className="w-full py-3 px-5 border border-charcoal dark:border-[#B8B5AE] text-charcoal dark:text-[#F4F1EA] hover:bg-charcoal hover:text-ivory dark:hover:bg-[#A78B65] dark:hover:text-[#20211F] transition-colors font-mono text-xs uppercase tracking-[0.2em] cursor-pointer disabled:opacity-50"
+            >
+              {isSendingReset ? 'Sending...' : 'Resend Reset Link'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setAuthView('signin');
+                setErrorMessage(null);
+              }}
+              className="w-full inline-flex items-center justify-center gap-2 py-2.5 text-xs font-mono uppercase tracking-wider text-charcoal/80 dark:text-[#D5D1C8] hover:text-bronze cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Back to Sign In</span>
+            </button>
+          </div>
+        ) : authView === 'forgot' ? (
+          <form onSubmit={handleSendPasswordReset} className="space-y-5" noValidate>
+            <div>
+              <label
+                htmlFor="cms-forgot-email"
+                className="block font-mono text-[11px] uppercase tracking-[0.16em] text-charcoal/85 dark:text-[#E8E4DC] mb-2"
+              >
+                Registered Staff Email
+              </label>
+              <input
+                id="cms-forgot-email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => handleEmailChange(e.target.value)}
+                placeholder="name@strovyn.com"
+                className="w-full bg-ivory-light dark:bg-[#1E1F1D] border border-warm-grey dark:border-white/25 px-3.5 py-2.5 text-sm font-sans text-charcoal dark:text-[#F4F1EA] placeholder:text-charcoal/50 dark:placeholder:text-[#A8A59E] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-bronze focus:border-charcoal"
+              />
+            </div>
+
+            {errorMessage && (
+              <div
+                role="alert"
+                aria-live="assertive"
+                className="border border-brand-red/40 bg-brand-red/5 dark:bg-[#2A1818] px-3.5 py-2.5 text-xs font-sans text-brand-red-dark dark:text-[#FCA5A5]"
+              >
+                {errorMessage}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={isSendingReset}
+              className="w-full py-3 px-5 bg-charcoal text-ivory hover:bg-bronze transition-colors font-mono text-xs uppercase tracking-[0.2em] cursor-pointer disabled:opacity-50"
+            >
+              {isSendingReset ? 'Sending Reset Link...' : 'Send Reset Link'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setAuthView('signin');
+                setErrorMessage(null);
+              }}
+              className="w-full inline-flex items-center justify-center gap-2 py-2 text-xs font-mono uppercase tracking-wider text-charcoal/80 dark:text-[#D5D1C8] hover:text-bronze cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Back to Sign In</span>
+            </button>
+          </form>
+        ) : authView === 'recovery' ? (
           <form onSubmit={handleRecoverySubmit} className="space-y-5" noValidate>
             <div>
               <label
@@ -353,11 +477,14 @@ export function StaffSignInCard({
               </label>
               <button
                 type="button"
-                onClick={handleSendPasswordReset}
-                disabled={isSendingReset}
-                className="font-mono text-[10px] uppercase tracking-wider text-bronze dark:text-[#C9B28F] hover:underline cursor-pointer disabled:opacity-50"
+                onClick={() => {
+                  setErrorMessage(null);
+                  setStatusMessage(null);
+                  setAuthView('forgot');
+                }}
+                className="font-mono text-[10px] uppercase tracking-wider text-bronze dark:text-[#C9B28F] hover:underline cursor-pointer"
               >
-                {isSendingReset ? 'Sending...' : 'Forgot Password'}
+                Forgot Password?
               </button>
             </div>
             <div className="relative">
