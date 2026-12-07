@@ -6,7 +6,8 @@ export default function robots(): MetadataRoute.Robots {
   ).replace(/\/+$/, '');
   const isProductionHost =
     process.env.CONTEXT === 'production' &&
-    !siteUrl.includes('netlify.app');
+    !siteUrl.includes('netlify.app') &&
+    !siteUrl.includes('onrender.com');
 
   if (!isProductionHost) {
     return {

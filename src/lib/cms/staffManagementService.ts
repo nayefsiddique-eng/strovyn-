@@ -77,8 +77,17 @@ function assertAdmin(actor: StaffProfile) {
  * from server-configured NEXT_PUBLIC_SITE_URL (never untrusted Host headers).
  */
 export function resolveTrustedInvitationOrigin(requestUrl: string): string {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  const candidate = configured || new URL(requestUrl).origin;
+  const reqParsed = new URL(requestUrl);
+  const reqIsLocal =
+    reqParsed.hostname === 'localhost' || reqParsed.hostname === '127.0.0.1';
+  if (reqIsLocal && reqParsed.protocol === 'http:') {
+    return reqParsed.origin;
+  }
+
+  const configured =
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
+    process.env.RENDER_EXTERNAL_URL?.trim();
+  const candidate = configured || reqParsed.origin;
   const parsed = new URL(candidate);
   const isLocal = parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1';
   if (parsed.protocol !== 'https:' && !(isLocal && parsed.protocol === 'http:')) {
