@@ -86,6 +86,8 @@ export function resolveTrustedInvitationOrigin(requestUrl: string): string {
 
   const configured =
     process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
+    process.env.URL?.trim() ||
+    process.env.DEPLOY_PRIME_URL?.trim() ||
     process.env.RENDER_EXTERNAL_URL?.trim();
   const candidate = configured || reqParsed.origin;
   const parsed = new URL(candidate);

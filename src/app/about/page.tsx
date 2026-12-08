@@ -15,7 +15,7 @@ export default function AboutPage() {
     <main className="w-full min-h-screen bg-ivory text-charcoal">
       <PageHero
         eyebrow="Philosophy & Craftsmanship"
-        title="Patient preparation and crisp painting finishes across Adelaide."
+        title="Patient preparation and refined finishes across Adelaide."
         description="At Strovyn Painting Co., we treat every wall, ceiling, and timber frame with care — combining clean surface preparation, reliable scheduling, and durable paints suited to South Australian homes."
         breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'About' }]}
       />
@@ -69,7 +69,7 @@ export default function AboutPage() {
             Execution Protocol
           </span>
           <h2 className="type-section-title text-3xl sm:text-4xl text-charcoal">
-            The 4-Stage Painting Protocol
+            The 4-Stage Surface Protocol
           </h2>
         </div>
 
@@ -143,7 +143,7 @@ export default function AboutPage() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
               <Button href="/contact" variant="primary" size="lg">
-                Schedule a Painting Consultation
+                Let&rsquo;s Discuss Your Vision
               </Button>
               <Button href="/projects" variant="outline" size="lg" className="border-white text-white hover:bg-white hover:text-charcoal">
                 Examine Portfolio

@@ -16,7 +16,7 @@ export default function ServicesPage() {
   return (
     <main className="w-full min-h-screen bg-ivory text-charcoal">
       <PageHero
-        eyebrow="Painting Capabilities"
+        eyebrow="Our Expertise"
         title="Adelaide Painting Services"
         description="Interior house painting, exterior facade coatings, decorative finishes, heritage home restoration, and commercial painting across greater Adelaide."
         breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Services' }]}

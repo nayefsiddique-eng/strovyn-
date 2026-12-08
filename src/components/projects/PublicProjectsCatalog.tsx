@@ -39,7 +39,7 @@ export function PublicProjectsCatalog({
           Commissions &amp; Case Studies
         </span>
         <h1 className="type-page-title text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-charcoal max-w-4xl mb-8">
-          Painting Portfolio
+          Selected Works
         </h1>
         <p className="font-sans text-lg sm:text-xl text-charcoal/80 max-w-2xl leading-relaxed">
           Selected residential painting projects, heritage restoration work, and decorative surface finishes across greater Adelaide, South Australia.
@@ -196,11 +196,11 @@ export function PublicProjectsCatalog({
               Private Commissions
             </span>
             <h2 className="type-section-title text-3xl sm:text-4xl">
-              Planning a painting or restoration project?
+              Ready to transform your space?
             </h2>
           </div>
           <Button href="/contact" variant="primary" size="lg" className="flex-shrink-0">
-            Submit Plans &amp; Inquire
+            Request a Consultation
           </Button>
         </div>
       </section>

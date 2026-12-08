@@ -121,11 +121,11 @@ export const SelectedWorkShowcase: React.FC<SelectedWorkShowcaseProps> = ({
             <div className="flex items-center gap-3 mb-4">
               <span className="w-5 h-[2px] bg-[#CC0000]" aria-hidden="true" />
               <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#67645F] dark:text-zinc-400">
-                Selected Work &amp; Transformations
+                Selected Works
               </span>
             </div>
             <h2 className="font-display uppercase text-4xl sm:text-5xl lg:text-6xl leading-[0.94] tracking-[-0.02em]">
-              <span className="block text-[#20211F] dark:text-white">Fresh Coats,</span>
+              <span className="block text-[#20211F] dark:text-white">Crafted Spaces,</span>
               <span className="block text-outline">Real Streets</span>
             </h2>
           </div>

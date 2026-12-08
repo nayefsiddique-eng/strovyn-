@@ -18,15 +18,15 @@ const chapters = [
   },
   {
     number: '03',
-    title: 'Paint, Taken Seriously',
+    title: 'Considered Finishes',
     description:
-      'We use proven low-VOC interior acrylics, hard-wearing trim enamels, and weather-tested exterior coatings suited to Adelaide heat, UV, and coastal air — with colour advice in your home’s real light.',
+      'We specify proven low-VOC interior acrylics, hard-wearing trim enamels, and weather-tested exterior coatings suited to Adelaide heat, UV, and coastal air — with colour advice in your home’s real light.',
   },
   {
     number: '04',
     title: 'Prep First, Finish Lasts',
     description:
-      'Most of a paint job’s longevity is won before the first topcoat. We mask cleanly, patch cracks, spot-prime, and sand with HEPA dust extraction so walls look even years after the last brush is cleaned.',
+      'Lasting beauty is won long before the final coat. We mask cleanly, patch cracks, spot-prime, and sand with HEPA dust extraction so walls look even years after completion.',
   },
 ];
 
