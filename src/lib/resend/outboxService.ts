@@ -6,6 +6,8 @@ import {
   isServiceRoleConfigured,
 } from '@/lib/supabase/serviceRole';
 import {
+  resend,
+  resolveSenderAddress,
   sendNotificationEmail,
   type ResendSendClient,
   type SendEmailResult,
@@ -320,6 +322,8 @@ async function buildOutboxEmailForRecord(
 
 export interface EmailOutboxWorkerSummary {
   ok: boolean;
+  paused?: boolean;
+  pausedReason?: string;
   reconciled: number;
   claimed: number;
   sent: number;
@@ -337,6 +341,26 @@ export async function runEmailOutboxWorker(
 ): Promise<EmailOutboxWorkerSummary> {
   if (!deps?.clientOverride && !isServiceRoleConfigured()) {
     return { ok: false, reconciled: 0, claimed: 0, sent: 0, retried: 0, failedPermanent: 0 };
+  }
+
+  // Configuration guard: do not claim rows or consume retry attempts while Resend
+  // credentials or a valid sender address are unavailable in live runtime.
+  if (!(deps && 'resendClient' in deps)) {
+    const sender = resolveSenderAddress();
+    if (!resend || !sender) {
+      return {
+        ok: true,
+        paused: true,
+        pausedReason: !resend
+          ? 'RESEND_API_KEY is not configured.'
+          : 'RESEND_FROM_EMAIL is missing or invalid.',
+        reconciled: 0,
+        claimed: 0,
+        sent: 0,
+        retried: 0,
+        failedPermanent: 0,
+      };
+    }
   }
 
   const client = deps?.clientOverride ?? createServiceRoleClient();

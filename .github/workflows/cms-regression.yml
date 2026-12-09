@@ -1,0 +1,46 @@
+name: CMS & Build Regression (Linux CI)
+
+on:
+  push:
+    branches:
+      - migration/netlify-rehan
+  workflow_dispatch:
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript type check
+        run: npx tsc --noEmit
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Production Next.js build
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://euhgtzblwyogmqdldmni.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder-ci-anon-key' }}
+
+      - name: Run all 8 CMS regression suites
+        run: npm run test:cms
+
+      - name: Run Colour Studio, AI Studio & STRO formatting suites
+        run: |
+          node scripts/test-colour-studio.mjs
+          node scripts/test-ai-studio.mjs
+          node scripts/test-stro-formatting.mjs
+          node scripts/test-netlify-resend.mjs
