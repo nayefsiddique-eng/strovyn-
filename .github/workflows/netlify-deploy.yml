@@ -1,6 +1,9 @@
 name: Deploy STROVYN to Netlify
 
 on:
+  push:
+    branches:
+      - migration/netlify-rehan
   workflow_dispatch:
     inputs:
       production:
