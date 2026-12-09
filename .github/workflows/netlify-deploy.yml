@@ -1,0 +1,39 @@
+name: Deploy STROVYN to Netlify
+
+on:
+  workflow_dispatch:
+    inputs:
+      production:
+        description: "Deploy to production (--prod)"
+        required: true
+        default: false
+        type: boolean
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build and deploy to Netlify
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: |
+          if [ "${{ inputs.production }}" = "true" ]; then
+            npx netlify-cli@27.23.1 deploy --build --prod --json > netlify-deploy.json
+          else
+            npx netlify-cli@27.23.1 deploy --build --json > netlify-deploy.json
+          fi
+          node -e "const d = JSON.parse(require('fs').readFileSync('netlify-deploy.json', 'utf8')); console.log('DEPLOY_ID:', d.deploy_id); console.log('DEPLOY_URL:', d.deploy_url || d.url);"

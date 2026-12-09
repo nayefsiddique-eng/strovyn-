@@ -42,7 +42,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.17",
-    "@netlify/plugin-nextjs": "^5.16.10",
+    "@netlify/plugin-nextjs": "^5.16.11",
     "@opennextjs/cloudflare": "^1.20.19",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
