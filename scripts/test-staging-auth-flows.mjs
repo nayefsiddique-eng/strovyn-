@@ -156,7 +156,7 @@ async function main() {
       mailerProbeEmail,
       {
         data: { full_name: 'Staging Mailer Probe' },
-        redirectTo: 'https://design-strovyn-cinematic-3d--strovynpainting.netlify.app/admin/activate',
+        redirectTo: 'https://strovyn-painting-co.netlify.app/admin/activate',
       }
     );
     if (rawInviteData?.user?.id) {
@@ -203,7 +203,7 @@ async function main() {
         fullName: 'Disposable Staging Editor',
         email: disposableStaffEmail,
         role: 'editor',
-        redirectOrigin: 'https://design-strovyn-cinematic-3d--strovynpainting.netlify.app',
+        redirectOrigin: 'https://strovyn-painting-co.netlify.app',
       },
       {
         clientOverride: serviceClient,
@@ -299,7 +299,7 @@ async function main() {
       type: 'recovery',
       email: disposableStaffEmail,
       options: {
-        redirectTo: 'https://design-strovyn-cinematic-3d--strovynpainting.netlify.app/admin/activate',
+        redirectTo: 'https://strovyn-painting-co.netlify.app/admin/activate',
       },
     });
     assert.equal(recLinkErr, null, `generateLink(recovery) failed: ${recLinkErr?.message}`);
