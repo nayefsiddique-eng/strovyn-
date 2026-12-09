@@ -34,7 +34,7 @@ jobs:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
         run: |
-          if [ "${{ inputs.production }}" = "true" ]; then
+          if [ "${{ github.event_name }}" = "push" ] || [ "${{ inputs.production }}" = "true" ]; then
             npx netlify-cli@27.23.1 deploy --build --prod --json > netlify-deploy.json
           else
             npx netlify-cli@27.23.1 deploy --build --json > netlify-deploy.json
