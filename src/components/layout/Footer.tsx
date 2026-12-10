@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { WHATSAPP_DETAILS } from "@/lib/constants";
+import { COMPANY_INFO, WHATSAPP_DETAILS } from "@/lib/constants";
 import { StrovynWordmark } from "@/components/brand/StrovynWordmark";
 
 export interface FooterProps {
@@ -121,6 +121,14 @@ export const Footer: React.FC<FooterProps> = ({ className }) => {
               >
                 {WHATSAPP_DETAILS.displayNumber}
               </a>
+              {COMPANY_INFO.contact.email && (
+                <a
+                  href={`mailto:${COMPANY_INFO.contact.email}`}
+                  className="block hover:text-[#CC0000] dark:hover:text-white transition-colors break-all"
+                >
+                  {COMPANY_INFO.contact.email}
+                </a>
+              )}
               <a
                 href={WHATSAPP_DETAILS.chatUrl}
                 target="_blank"
@@ -132,6 +140,36 @@ export const Footer: React.FC<FooterProps> = ({ className }) => {
               <p className="text-[#67645F] dark:text-zinc-400 text-xs">
                 Adelaide, SA{adelaideTime ? ` · ${adelaideTime}` : ""}
               </p>
+              <div className="flex items-center gap-3 pt-1">
+                {COMPANY_INFO.socialMedia.facebook && (
+                  <a
+                    href={COMPANY_INFO.socialMedia.facebook}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Strovyn Painting Co. on Facebook"
+                    className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-black/15 dark:border-white/15 text-[#20211F] dark:text-zinc-300 hover:border-[#CC0000] hover:text-[#CC0000] dark:hover:border-white dark:hover:text-white transition-colors"
+                  >
+                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.5-1.5h1.7V4.9c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.2V11H7.5v3h2.8v8h3.2z" />
+                    </svg>
+                  </a>
+                )}
+                {COMPANY_INFO.socialMedia.instagram && (
+                  <a
+                    href={COMPANY_INFO.socialMedia.instagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Strovyn Painting Co. on Instagram"
+                    className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-black/15 dark:border-white/15 text-[#20211F] dark:text-zinc-300 hover:border-[#CC0000] hover:text-[#CC0000] dark:hover:border-white dark:hover:text-white transition-colors"
+                  >
+                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect x="2" y="2" width="20" height="20" rx="5" />
+                      <circle cx="12" cy="12" r="4" />
+                      <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                    </svg>
+                  </a>
+                )}
+              </div>
               <Link
                 href="/contact"
                 className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-[#CC0000] dark:text-[#F43125] hover:text-[#20211F] dark:hover:text-white pt-1 transition-colors"
@@ -158,7 +196,10 @@ export const Footer: React.FC<FooterProps> = ({ className }) => {
 
         {/* Bottom Legal Row */}
         <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#67645F] dark:text-zinc-400">
-          <p>&copy; 2026 Strovyn Painting Co. All rights reserved.</p>
+          <p>
+            &copy; 2026 {COMPANY_INFO.name}
+            {COMPANY_INFO.abn ? ` · ABN ${COMPANY_INFO.abn}` : ""}. All rights reserved.
+          </p>
           <div className="flex items-center gap-5 font-mono text-[10px] uppercase tracking-[0.18em]">
             <button
               type="button"
@@ -183,7 +224,7 @@ export const Footer: React.FC<FooterProps> = ({ className }) => {
         {legalNotice && (
           <div className="mt-4 p-4 border border-black/10 dark:border-white/10 bg-[#FFFFFF] dark:bg-[#141414] text-xs text-[#67645F] dark:text-zinc-400 leading-relaxed">
             {legalNotice === "privacy"
-              ? "Enquiry details submitted on this website are used solely by Strovyn Painting Co. to prepare your measure and written painting quote in Adelaide, South Australia."
+              ? "Contact, quotation, career application, feedback, uploaded photos/documents, and STRO AI enquiries are used solely by Strovyn Painting Co. (ABN 50 847 246 528) to assess and respond to your enquiry in Adelaide, SA. Data is hosted via Netlify, Supabase, Resend, and Google Gemini with strict access controls; unclaimed temporary uploads expire automatically after 2 hours, and staff portal sessions use essential authentication cookies only."
               : "All painting scopes, colour specifications, and timeframes are confirmed in writing following an on-site walkthrough."}
           </div>
         )}

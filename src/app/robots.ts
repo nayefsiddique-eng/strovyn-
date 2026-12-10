@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 
 export default function robots(): MetadataRoute.Robots {
   const siteUrl = (
-    process.env.NEXT_PUBLIC_SITE_URL || 'https://strovynpaints.com'
+    process.env.NEXT_PUBLIC_SITE_URL || 'https://strovyn.com'
   ).replace(/\/+$/, '');
   const isProductionHost =
     process.env.CONTEXT === 'production' &&

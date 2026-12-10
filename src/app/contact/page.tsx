@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
 import { Select } from '@/components/ui/Select';
 import { PageHero } from '@/components/layout/PageHero';
+import { COMPANY_INFO, WHATSAPP_DETAILS } from '@/lib/constants';
 import {
   DESIGN_PREVIEW_FORM_NOTICE,
   IS_CLIENT_DESIGN_PREVIEW,
@@ -225,18 +226,38 @@ function ContactFormContent() {
 
               <div className="pt-4 border-t border-warm-grey/20">
                 <span className="font-mono text-xs uppercase text-bronze tracking-wider block mb-1">
-                  CONFIRMED WHATSAPP BUSINESS
+                  CONFIRMED WHATSAPP &amp; PHONE
                 </span>
                 <a
-                  href="https://wa.me/61406646061?text=Hello%20Strovyn%20Painting%20Co.%20I%20would%20like%20to%20enquire%20about%20a%20painting%20project%20in%20Adelaide."
+                  href={`${WHATSAPP_DETAILS.chatUrl}?text=${WHATSAPP_DETAILS.defaultEnquiryMessage}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-mono text-sm font-semibold text-emerald-800 hover:text-emerald-600 dark:text-emerald-400 dark:hover:text-emerald-300 flex items-center gap-2"
                 >
-                  <span>0406 646 061</span>
+                  <span>{WHATSAPP_DETAILS.displayNumber}</span>
                   <span className="text-xs font-sans font-normal text-warm-grey-dark">(Click to chat)</span>
                 </a>
+                <a
+                  href={`tel:${WHATSAPP_DETAILS.internationalRaw}`}
+                  className="font-mono text-xs text-charcoal/80 hover:text-bronze block mt-1"
+                >
+                  Call {WHATSAPP_DETAILS.internationalDisplay}
+                </a>
               </div>
+
+              {COMPANY_INFO.contact.email && (
+                <div className="pt-4 border-t border-warm-grey/20">
+                  <span className="font-mono text-xs uppercase text-bronze tracking-wider block mb-1">
+                    BUSINESS EMAIL
+                  </span>
+                  <a
+                    href={`mailto:${COMPANY_INFO.contact.email}`}
+                    className="font-mono text-sm text-charcoal hover:text-bronze transition-colors"
+                  >
+                    {COMPANY_INFO.contact.email}
+                  </a>
+                </div>
+              )}
 
               <div className="pt-4 border-t border-warm-grey/20">
                 <span className="font-mono text-xs uppercase text-bronze tracking-wider block mb-1">
@@ -245,7 +266,35 @@ function ContactFormContent() {
                 <p className="font-sans text-charcoal/80">
                   Adelaide, South Australia<br />
                   <span className="text-xs text-warm-grey-dark">Serving Greater Adelaide Metropolitan</span>
+                  {COMPANY_INFO.abn && (
+                    <span className="block text-xs text-warm-grey-dark mt-1">ABN {COMPANY_INFO.abn}</span>
+                  )}
                 </p>
+              </div>
+
+              <div className="pt-4 border-t border-warm-grey/20 flex items-center gap-3">
+                {COMPANY_INFO.socialMedia.facebook && (
+                  <a
+                    href={COMPANY_INFO.socialMedia.facebook}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Strovyn Painting Co. on Facebook"
+                    className="inline-flex items-center gap-2 px-3 py-1.5 border border-warm-grey/40 text-xs font-mono uppercase tracking-wider text-charcoal hover:border-bronze hover:text-bronze transition-colors"
+                  >
+                    Facebook
+                  </a>
+                )}
+                {COMPANY_INFO.socialMedia.instagram && (
+                  <a
+                    href={COMPANY_INFO.socialMedia.instagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Strovyn Painting Co. on Instagram"
+                    className="inline-flex items-center gap-2 px-3 py-1.5 border border-warm-grey/40 text-xs font-mono uppercase tracking-wider text-charcoal hover:border-bronze hover:text-bronze transition-colors"
+                  >
+                    Instagram
+                  </a>
+                )}
               </div>
             </div>
 
@@ -277,7 +326,7 @@ function ContactFormContent() {
                   </p>
                   <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                     <a
-                      href={`https://wa.me/61406646061?text=${encodeURIComponent(
+                      href={`${WHATSAPP_DETAILS.chatUrl}?text=${encodeURIComponent(
                         `Hello Strovyn Painting Co. I just submitted a quote enquiry for ${formState.serviceRequired} (${formState.propertyType}) in ${formState.projectLocation || 'Adelaide'}.`
                       )}`}
                       target="_blank"

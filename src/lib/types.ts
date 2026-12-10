@@ -171,6 +171,8 @@ export interface CompanyAddress {
 
 export interface CompanySettings {
   name: string;
+  websiteUrl?: string;
+  abn?: string;
   tagline: string;
   description: string;
   contact: {

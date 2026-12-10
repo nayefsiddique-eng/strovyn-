@@ -3,7 +3,7 @@ import { SERVICES_DATA } from '@/data/servicesData';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const siteUrl = (
-    process.env.NEXT_PUBLIC_SITE_URL || 'https://strovynpaints.com'
+    process.env.NEXT_PUBLIC_SITE_URL || 'https://strovyn.com'
   ).replace(/\/+$/, '');
 
   const staticRoutes = [

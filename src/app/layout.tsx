@@ -5,14 +5,17 @@ import { Header, Footer } from '@/components/layout';
 import { PublicConversionWidgets } from '@/components/floating/PublicConversionWidgets';
 import { IntroWrapper } from '@/components/intro';
 import { ThemeProvider } from '@/components/theme/ThemeProvider';
+import { COMPANY_INFO, WHATSAPP_DETAILS } from '@/lib/constants';
 import './globals.css';
 
 const THEME_INIT_SCRIPT = `(function(){try{var k='strovyn-theme';var s=localStorage.getItem(k);var t=(s==='light'||s==='dark')?s:(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');var r=document.documentElement;r.classList.toggle('dark',t==='dark');r.dataset.theme=t;r.style.colorScheme=t;if(location.pathname==='/'&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){r.dataset.strovynIntroState='eligible';r.classList.add('strovyn-intro-active');var f=function(){if(r.dataset.strovynIntroState==='eligible'){r.dataset.strovynIntroState='timed-out';r.classList.remove('strovyn-intro-active');}};document.addEventListener('DOMContentLoaded',function(){setTimeout(f,4000);},{once:true});setTimeout(f,10000);}}catch(e){document.documentElement.classList.add('dark');}})();`;
 
+const CANONICAL_SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL || COMPANY_INFO.websiteUrl || 'https://strovyn.com'
+).replace(/\/+$/, '');
+
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || 'https://strovynpaints.com'
-  ),
+  metadataBase: new URL(CANONICAL_SITE_URL),
   alternates: {
     canonical: '/',
   },
@@ -66,9 +69,14 @@ export default function RootLayout({
             __html: JSON.stringify({
               '@context': 'https://schema.org',
               '@type': 'PaintingContractor',
-              name: 'Strovyn Painting Co.',
-              url: (process.env.NEXT_PUBLIC_SITE_URL || 'https://strovynpaints.com').replace(/\/+$/, ''),
-              telephone: '+61406646061',
+              name: COMPANY_INFO.name,
+              url: CANONICAL_SITE_URL,
+              telephone: WHATSAPP_DETAILS.internationalRaw,
+              email: COMPANY_INFO.contact.email,
+              sameAs: [
+                COMPANY_INFO.socialMedia.facebook,
+                COMPANY_INFO.socialMedia.instagram,
+              ].filter(Boolean),
               areaServed: {
                 '@type': 'City',
                 name: 'Adelaide',

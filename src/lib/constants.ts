@@ -8,10 +8,13 @@ import { CompanySettings, NavigationItem } from './types';
  */
 export const COMPANY_INFO: CompanySettings = {
   name: 'Strovyn Painting Co.',
+  websiteUrl: 'https://strovyn.com',
+  abn: '50 847 246 528',
   tagline: 'Premium residential & commercial painting. Precision prep, flawless finish, colour as craft.',
   description:
     'Premium residential and commercial painters in Adelaide, South Australia. Substrate diagnostics, zero-tolerance prep, dust-controlled sanding, hand-cut lines, and daylight sign-off.',
   contact: {
+    email: 'strovyn@gmail.com',
     phone: '0406 646 061',
     address: {
       street: 'Adelaide, South Australia',
@@ -24,7 +27,10 @@ export const COMPANY_INFO: CompanySettings = {
   businessHours: 'Consultations by appointment across Greater Adelaide',
   licenseNumber: '',
   serviceArea: 'Adelaide, South Australia',
-  socialMedia: {},
+  socialMedia: {
+    facebook: 'https://www.facebook.com/share/19n6ZBXcxs/?mibextid=wwXIfr',
+    instagram: 'https://www.instagram.com/strovyn.official/',
+  },
   meta: {
     title: 'Strovyn Painting Co. | Premium Painters Adelaide, South Australia',
     description:

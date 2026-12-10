@@ -8,6 +8,7 @@ import { Palette } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { StrovynWordmark } from "@/components/brand/StrovynWordmark";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { COMPANY_INFO } from "@/lib/constants";
 
 export interface NavItem {
   label: string;
@@ -313,6 +314,36 @@ export const Header: React.FC<HeaderProps> = ({ forceSolid = false, className })
                 >
                   Get a Quote &rarr;
                 </Link>
+                <div className="flex items-center justify-center gap-4 pt-1">
+                  {COMPANY_INFO.socialMedia.facebook && (
+                    <a
+                      href={COMPANY_INFO.socialMedia.facebook}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Strovyn Painting Co. on Facebook"
+                      className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-black/15 dark:border-white/15 text-[#20211F] dark:text-zinc-300 hover:border-[#CC0000] hover:text-[#CC0000] transition-colors"
+                    >
+                      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.5-1.5h1.7V4.9c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.2V11H7.5v3h2.8v8h3.2z" />
+                      </svg>
+                    </a>
+                  )}
+                  {COMPANY_INFO.socialMedia.instagram && (
+                    <a
+                      href={COMPANY_INFO.socialMedia.instagram}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Strovyn Painting Co. on Instagram"
+                      className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-black/15 dark:border-white/15 text-[#20211F] dark:text-zinc-300 hover:border-[#CC0000] hover:text-[#CC0000] transition-colors"
+                    >
+                      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <rect x="2" y="2" width="20" height="20" rx="5" />
+                        <circle cx="12" cy="12" r="4" />
+                        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                      </svg>
+                    </a>
+                  )}
+                </div>
                 <p className="text-center font-mono text-[10px] uppercase tracking-[0.24em] text-[#67645F] dark:text-zinc-500">
                   Adelaide, South Australia
                 </p>
