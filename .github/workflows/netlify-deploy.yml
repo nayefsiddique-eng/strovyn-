@@ -98,8 +98,45 @@ jobs:
         run: |
           rm -f .netlify/state.json
           echo "TOKEN_HAS_WHITESPACE=$(node -e 'const t = process.env.NETLIFY_AUTH_TOKEN || ""; console.log(t !== t.trim());')"
+          cat << 'EOF' > /tmp/trace-http.cjs
+          const https = require('https');
+          const origReq = https.request;
+          https.request = function(...args) {
+            const req = origReq.apply(this, args);
+            const opts = typeof args[0] === 'string' ? new URL(args[0]) : args[0];
+            const method = (opts && opts.method) || 'GET';
+            const host = (opts && (opts.hostname || opts.host)) || '';
+            const path = (opts && opts.path) || (opts && opts.pathname) || '';
+            req.on('response', (res) => {
+              if (res.statusCode >= 400) {
+                let body = '';
+                res.on('data', (c) => { if (body.length < 1000) body += c; });
+                res.on('end', () => console.error(`[HTTP_ERR] ${method} ${host}${path} -> ${res.statusCode} ${body}`));
+              } else {
+                console.error(`[HTTP_OK] ${method} ${host}${path} -> ${res.statusCode}`);
+              }
+            });
+            return req;
+          };
+          if (typeof globalThis.fetch === 'function') {
+            const origFetch = globalThis.fetch;
+            globalThis.fetch = async function(input, init) {
+              const res = await origFetch(input, init);
+              const url = typeof input === 'string' ? input : input.url;
+              const method = (init && init.method) || 'GET';
+              if (res.status >= 400) {
+                const clone = res.clone();
+                const body = await clone.text().catch(() => '');
+                console.error(`[FETCH_ERR] ${method} ${url} -> ${res.status} ${body.slice(0, 1000)}`);
+              } else {
+                console.error(`[FETCH_OK] ${method} ${url} -> ${res.status}`);
+              }
+              return res;
+            };
+          }
+          EOF
           if [ "${{ github.event_name }}" = "push" ] || [ "${{ inputs.production }}" = "true" ]; then
-            npx netlify-cli@27.23.1 deploy --build --prod --site "$NETLIFY_SITE_ID"
+            NODE_OPTIONS="--require /tmp/trace-http.cjs" npx netlify-cli@27.23.1 deploy --build --prod --site "$NETLIFY_SITE_ID"
           else
-            npx netlify-cli@27.23.1 deploy --build --site "$NETLIFY_SITE_ID"
+            NODE_OPTIONS="--require /tmp/trace-http.cjs" npx netlify-cli@27.23.1 deploy --build --site "$NETLIFY_SITE_ID"
           fi
