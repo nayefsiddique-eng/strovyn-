@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      NETLIFY_AUTH_TOKEN: ${{ secrets.STROVYN_NETLIFY_AUTH_TOKEN }}
+      NETLIFY_AUTH_TOKEN: ${{ secrets.STROVYN_NETLIFY_AUTH_TOKEN2 }}
       NETLIFY_SITE_ID: ${{ secrets.STROVYN_NETLIFY_SITE_ID }}
     steps:
       - name: Verify STROVYN Netlify credentials (isolated pre-flight)
@@ -26,7 +26,7 @@ jobs:
             const token = (process.env.NETLIFY_AUTH_TOKEN || "").trim();
             const siteId = (process.env.NETLIFY_SITE_ID || "").trim();
             if (!token || !siteId) {
-              console.error("ERROR: Missing required repository secret(s): STROVYN_NETLIFY_AUTH_TOKEN and/or STROVYN_NETLIFY_SITE_ID.");
+              console.error("ERROR: Missing required repository secret(s): STROVYN_NETLIFY_AUTH_TOKEN2 and/or STROVYN_NETLIFY_SITE_ID.");
               process.exit(1);
             }
             (async () => {
@@ -34,7 +34,7 @@ jobs:
                 headers: { Authorization: "Bearer " + token }
               });
               if (!res.ok) {
-                console.error("ERROR: STROVYN_NETLIFY_AUTH_TOKEN cannot access STROVYN_NETLIFY_SITE_ID (" + siteId + "): HTTP " + res.status + " " + res.statusText);
+                console.error("ERROR: STROVYN_NETLIFY_AUTH_TOKEN2 cannot access STROVYN_NETLIFY_SITE_ID (" + siteId + "): HTTP " + res.status + " " + res.statusText);
                 process.exit(1);
               }
               const site = await res.json();
