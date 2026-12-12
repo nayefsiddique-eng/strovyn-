@@ -43,6 +43,19 @@ jobs:
                 process.exit(1);
               }
               console.log("PREFLIGHT_OK: Verified access to", site.name, "(" + site.id + ") on team", site.account_slug);
+              console.log("SITE_STATE:", JSON.stringify({ state: site.state, published_deploy_id: site.published_deploy && site.published_deploy.id, capabilities: site.capabilities }));
+              const userRes = await fetch("https://api.netlify.com/api/v1/user", {
+                headers: { Authorization: "Bearer " + token }
+              });
+              console.log("USER_CHECK:", userRes.status, userRes.statusText);
+              const accRes = await fetch("https://api.netlify.com/api/v1/accounts", {
+                headers: { Authorization: "Bearer " + token }
+              });
+              console.log("ACCOUNTS_CHECK:", accRes.status, accRes.statusText);
+              if (accRes.ok) {
+                const accs = await accRes.json();
+                console.log("ACCOUNTS_SUMMARY:", JSON.stringify(accs.map(a => ({ slug: a.slug, type_slug: a.type_slug, roles_allowed: a.roles_allowed, lifecycle_state: a.lifecycle_state }))));
+              }
             })().catch(err => {
               console.error("ERROR: Netlify API pre-flight failed:", err.message);
               process.exit(1);
