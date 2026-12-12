@@ -48,6 +48,14 @@ jobs:
                 headers: { Authorization: "Bearer " + token }
               });
               console.log("USER_CHECK:", userRes.status, userRes.statusText);
+              if (userRes.ok) {
+                const u = await userRes.json();
+                console.log("USER_SUMMARY:", JSON.stringify({ id_matches_site_user: u.id === site.user_id, slug: u.slug, site_count: u.site_count }));
+              }
+              const envRes = await fetch("https://api.netlify.com/api/v1/accounts/" + encodeURIComponent(site.account_id) + "/env?site_id=" + encodeURIComponent(siteId), {
+                headers: { Authorization: "Bearer " + token }
+              });
+              console.log("ENV_API_CHECK:", envRes.status, envRes.statusText);
               const accRes = await fetch("https://api.netlify.com/api/v1/accounts", {
                 headers: { Authorization: "Bearer " + token }
               });
