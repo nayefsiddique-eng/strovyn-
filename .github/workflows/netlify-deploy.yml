@@ -99,8 +99,7 @@ jobs:
           rm -f .netlify/state.json
           echo "TOKEN_HAS_WHITESPACE=$(node -e 'const t = process.env.NETLIFY_AUTH_TOKEN || ""; console.log(t !== t.trim());')"
           if [ "${{ github.event_name }}" = "push" ] || [ "${{ inputs.production }}" = "true" ]; then
-            npx netlify-cli@27.23.1 deploy --build --prod --site "$NETLIFY_SITE_ID" --json > netlify-deploy.json
+            npx netlify-cli@27.23.1 deploy --build --prod --site "$NETLIFY_SITE_ID"
           else
-            npx netlify-cli@27.23.1 deploy --build --site "$NETLIFY_SITE_ID" --json > netlify-deploy.json
+            npx netlify-cli@27.23.1 deploy --build --site "$NETLIFY_SITE_ID"
           fi
-          node -e "const d = JSON.parse(require('fs').readFileSync('netlify-deploy.json', 'utf8')); console.log('DEPLOY_ID:', d.deploy_id); console.log('DEPLOY_URL:', d.deploy_url || d.url);"
