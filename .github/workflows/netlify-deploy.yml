@@ -16,7 +16,39 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      NETLIFY_AUTH_TOKEN: ${{ secrets.STROVYN_NETLIFY_AUTH_TOKEN }}
+      NETLIFY_SITE_ID: ${{ secrets.STROVYN_NETLIFY_SITE_ID }}
     steps:
+      - name: Verify STROVYN Netlify credentials (isolated pre-flight)
+        run: |
+          node -e '
+            const token = (process.env.NETLIFY_AUTH_TOKEN || "").trim();
+            const siteId = (process.env.NETLIFY_SITE_ID || "").trim();
+            if (!token || !siteId) {
+              console.error("ERROR: Missing required repository secret(s): STROVYN_NETLIFY_AUTH_TOKEN and/or STROVYN_NETLIFY_SITE_ID.");
+              process.exit(1);
+            }
+            (async () => {
+              const res = await fetch("https://api.netlify.com/api/v1/sites/" + encodeURIComponent(siteId), {
+                headers: { Authorization: "Bearer " + token }
+              });
+              if (!res.ok) {
+                console.error("ERROR: STROVYN_NETLIFY_AUTH_TOKEN cannot access STROVYN_NETLIFY_SITE_ID (" + siteId + "): HTTP " + res.status + " " + res.statusText);
+                process.exit(1);
+              }
+              const site = await res.json();
+              if (site.id !== siteId || site.name !== "strovyn-painting-co") {
+                console.error("ERROR: Target site mismatch. Expected strovyn-painting-co (" + siteId + "), got " + site.name + " (" + site.id + ").");
+                process.exit(1);
+              }
+              console.log("PREFLIGHT_OK: Verified access to", site.name, "(" + site.id + ") on team", site.account_slug);
+            })().catch(err => {
+              console.error("ERROR: Netlify API pre-flight failed:", err.message);
+              process.exit(1);
+            });
+          '
+
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -29,14 +61,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build and deploy to Netlify
-        env:
-          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN1 || secrets.NETLIFY_AUTH_TOKEN }}
-          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+      - name: Build and deploy to Netlify (isolated from local .netlify/state.json)
         run: |
+          rm -f .netlify/state.json
           if [ "${{ github.event_name }}" = "push" ] || [ "${{ inputs.production }}" = "true" ]; then
-            npx netlify-cli@27.23.1 deploy --build --prod --json > netlify-deploy.json
+            npx netlify-cli@27.23.1 deploy --build --prod --site "$NETLIFY_SITE_ID" --json > netlify-deploy.json
           else
-            npx netlify-cli@27.23.1 deploy --build --json > netlify-deploy.json
+            npx netlify-cli@27.23.1 deploy --build --site "$NETLIFY_SITE_ID" --json > netlify-deploy.json
           fi
           node -e "const d = JSON.parse(require('fs').readFileSync('netlify-deploy.json', 'utf8')); console.log('DEPLOY_ID:', d.deploy_id); console.log('DEPLOY_URL:', d.deploy_url || d.url);"
