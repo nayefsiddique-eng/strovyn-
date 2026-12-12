@@ -54,8 +54,20 @@ jobs:
               console.log("ACCOUNTS_CHECK:", accRes.status, accRes.statusText);
               if (accRes.ok) {
                 const accs = await accRes.json();
-                console.log("ACCOUNTS_SUMMARY:", JSON.stringify(accs.map(a => ({ slug: a.slug, type_slug: a.type_slug, roles_allowed: a.roles_allowed, lifecycle_state: a.lifecycle_state }))));
+                console.log("ACCOUNTS_SUMMARY:", JSON.stringify(accs.map(a => ({
+                  slug: a.slug,
+                  type_slug: a.type_slug,
+                  roles_allowed: a.roles_allowed,
+                  lifecycle_state: a.lifecycle_state,
+                  build_status: a.build_status,
+                  enforce_saml: a.enforce_saml,
+                  capabilities: a.capabilities
+                }))));
               }
+              const deployListRes = await fetch("https://api.netlify.com/api/v1/sites/" + encodeURIComponent(siteId) + "/deploys?per_page=1", {
+                headers: { Authorization: "Bearer " + token }
+              });
+              console.log("DEPLOYS_LIST_CHECK:", deployListRes.status, deployListRes.statusText);
             })().catch(err => {
               console.error("ERROR: Netlify API pre-flight failed:", err.message);
               process.exit(1);
@@ -77,6 +89,7 @@ jobs:
       - name: Build and deploy to Netlify (isolated from local .netlify/state.json)
         run: |
           rm -f .netlify/state.json
+          echo "TOKEN_HAS_WHITESPACE=$(node -e 'const t = process.env.NETLIFY_AUTH_TOKEN || ""; console.log(t !== t.trim());')"
           if [ "${{ github.event_name }}" = "push" ] || [ "${{ inputs.production }}" = "true" ]; then
             npx netlify-cli@27.23.1 deploy --build --prod --site "$NETLIFY_SITE_ID" --json > netlify-deploy.json
           else
