@@ -12,12 +12,22 @@
 ### 1.1 Secrets Scanning (Gitleaks v8.30.1)
 - **`src/` & `docs/`:** **0 findings** (`0` secrets).
 - **`scripts/`:** **8 findings**, all verified to be **synthetic test fixtures** (`AIzaSyTestQuotedKey1234567890`, `netlify-cron-secret-at-least-24-chars`, and synthetic `eyJhbGci...` test JWTs in `test-ai-studio.mjs`, `test-netlify-resend.mjs`, `test-cms-phase1.mjs`, `test-cms-phase2.mjs`). Zero real credentials exist in the working tree.
-- **Git History (`158` commits):** `36` historical findings across old `.open-next/` build artifacts (`27`) and test scripts (`9`). Production keys should be rotated prior to public commercial launch as standard hygiene.
-- **Backup Archives (`strovyn-backups/supabase-rc1-20261205/`):** `123` findings representing exported database rows (`staff_invitations`, `staff_users`, `email_notification_outbox`, `quote_requests`, `customer_document_uploads`, `insurance_enquiries`). **Never include `strovyn-backups/` or `.env*` in distributable source archives.**
+- **Git History (`158` commits, `36` findings):**
+  - **27 findings in commit `12c6d21` (`.open-next/`):** Historical Cloudflare OpenNext build artifact. `.open-next/cloudflare/next-env.mjs` exposed **`SUPABASE_SERVICE_ROLE_KEY` (genuine credential)** alongside public `NEXT_PUBLIC_SUPABASE_ANON_KEY` and ephemeral Next.js build-time `previewModeId`/`previewModeSigningKey`/`previewModeEncryptionKey` values.
+  - **9 findings in `scripts/` (`c643508`, `af98b34`, `315d10e`, `2989935`, `fc30fae`):** All **synthetic test fixtures** (`AIzaSyD_Test_Valid_Key_Length_32chars__`, `AIzaSyTestQuotedKey1234567890`, `netlify-cron-secret-at-least-24-chars`, and synthetic test JWTs).
+- **Backup Archives (`strovyn-backups/supabase-rc1-20261205/`, `123` findings):** All `123` are **false positives** on database UUIDs, SHA-256 `claim_token_hash`, `idempotency_key`, and `provider_message_id` fields across `insurance_enquiries.json` (`2`), `customer_document_uploads.json` (`6`), `quote_requests.json` (`8`), `staff_users.json` (`27`), `staff_invitations.json` (`47`), and `email_notification_outbox.json` (`33`). Zero API keys or passwords exist in those exports, though they contain customer PII and must never be included in distributable archives.
+
+### 1.1.1 Mandatory Credential Revocation & Rotation Procedure (`SUPABASE_SERVICE_ROLE_KEY`)
+Because `SUPABASE_SERVICE_ROLE_KEY` was exposed in historical commit `12c6d21` on `nayefsiddique-eng/strovyn-`, rotate it before public launch:
+1. Open **Supabase Dashboard → Project Settings → API** for project `euhgtzblwyogmqdldmni`.
+2. Click **Rotate service_role key** (this immediately invalidates the historical `service_role` JWT).
+3. Copy the new `service_role` key into **Netlify → Site configuration → Environment variables → `SUPABASE_SERVICE_ROLE_KEY`** (Production & Deploy Preview scopes, never `NEXT_PUBLIC_*`).
+4. Update local `.env.local` for development and trigger a single Netlify production deploy so serverless functions pick up the rotated key.
+5. Verify `/api/admin/*` and `/api/quotes` function normally with the rotated key.
 
 ### 1.2 Dependency Vulnerabilities (`npm audit`)
 - **Production Runtime (`npm audit --omit=dev`):** **0 vulnerabilities** (`critical: 0`, `high: 0`, `moderate: 0`, `low: 0`).
-- **Development Toolchain (`npm audit`):** `12` dev-only transitive vulnerabilities (`1` high in `tar <=8.0.1`, `11` moderate in `minimatch`/`glob`/`@netlify/*`) nested inside `netlify-cli` (`devDependencies`), not shipped in the Next.js runtime bundle.
+- **Development Toolchain (`npm audit`):** `12` dev-only transitive vulnerabilities (`1` high in `tar@7.5.24` via `netlify-cli@27.29.0` -> `@netlify/edge-bundler` & `@netlify/zip-it-and-ship-it` -> `@vercel/nft` -> `@mapbox/node-pre-gyp`, and `11` moderate in `minimatch`/`glob`/`@netlify/*`). Compensating control: `netlify-cli` is strictly a `devDependency` not shipped in the Next.js runtime bundle, and CI never extracts untrusted `.tar` archives.
 
 ### 1.3 Application & Infrastructure Controls
 - **HTTP Headers & CSP (`next.config.ts`, `netlify.toml`):** `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`, `Content-Security-Policy` (`frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'`), and `Content-Security-Policy-Report-Only` (updated to allow Google Analytics when `NEXT_PUBLIC_GA_MEASUREMENT_ID` is configured).
@@ -54,7 +64,7 @@ git archive --format=zip --output=../strovyn-clean-source.zip HEAD
 
 | Dependency | Exact Action Required |
 | :--- | :--- |
-| **1. Netlify Credits** | Top up or resolve billing/credits on the `strovyn-painting-co` Netlify team (`https://strovyn-painting-co.netlify.app` currently returns `503` due to credit restriction). Once resolved, trigger one production deploy from `migration/netlify-rehan`. |
+| **1. Netlify Credits & Env** | Top up or resolve billing/credits on the `strovyn-painting-co` Netlify team (`https://strovyn-painting-co.netlify.app` currently returns `503` due to credit restriction). Set `CRON_SECRET` (`>= 24` chars, matching `src/lib/cms/cronAuth.ts`) and rotated `SUPABASE_SERVICE_ROLE_KEY` in Netlify production env vars, then trigger one production deploy from `migration/netlify-rehan`. |
 | **2. Resend Domain Verification** | Add `strovyn.com` in Resend → *Domains*, publish the generated `SPF` (`TXT`), `DKIM` (`TXT`/`CNAME`), and `DMARC` records in Hostinger DNS, verify status is **Verified**, and set `RESEND_API_KEY` + `RESEND_FROM_EMAIL` (`noreply@strovyn.com` or `enquiries@strovyn.com`) in Netlify production env vars. |
 | **3. Supabase Custom SMTP** | In Supabase Dashboard → *Authentication → SMTP Settings*, configure Resend SMTP (`smtp.resend.com`, port `465` or `587`, username `resend`, password `<RESEND_API_KEY>`) so staff invitations and password resets deliver reliably. |
 | **4. Hostinger DNS & HTTPS** | Point `strovyn.com` (`A` / `ALIAS` to Netlify load balancer `75.2.60.5`) and `www.strovyn.com` (`CNAME` to `strovyn-painting-co.netlify.app`). Add `strovyn.com` in Netlify → *Domain management* and provision the Let's Encrypt TLS certificate. |

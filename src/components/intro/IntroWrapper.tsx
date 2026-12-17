@@ -1,9 +1,14 @@
 'use client';
 
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import { prefersReducedMotion } from '@/lib/motion/gsapConfig';
-import { CinematicIntro } from './CinematicIntro';
+
+const CinematicIntro = dynamic(
+  () => import('./CinematicIntro').then((m) => m.CinematicIntro),
+  { ssr: false }
+);
 
 const useIsomorphicLayoutEffect =
   typeof window !== 'undefined' ? useLayoutEffect : useEffect;
