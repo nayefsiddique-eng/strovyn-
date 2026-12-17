@@ -1,22 +1,44 @@
 import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import dynamic from 'next/dynamic';
-import {
-  Hero,
-  ServicesGrid,
-  CraftManifesto,
-  SelectedWorkShowcase,
-  ConfidenceInEveryCoat,
-  VisualiserBanner,
-  ServiceAreasBand,
-  InsightsArticles,
-} from '@/components/home';
-import { HomeInsuranceSection } from '@/components/home/HomeInsuranceSection';
-import { ClientExperiencesCarousel } from '@/components/home/ClientExperiencesCarousel';
-import { HomeClientExperiencesSection } from '@/components/home/HomeClientExperiencesSection';
-import { HomeProjectsSection } from '@/components/home/HomeProjectsSection';
-import { HomeInsightsSection } from '@/components/home/HomeInsightsSection';
-import { FeaturedConnectionsSection } from '@/components/home/FeaturedConnectionsSection';
+import { Hero, ServicesGrid } from '@/components/home';
+
+const CraftManifesto = dynamic(() =>
+  import('@/components/home/CraftManifesto').then((m) => m.CraftManifesto)
+);
+const SelectedWorkShowcase = dynamic(() =>
+  import('@/components/home/SelectedWorkShowcase').then((m) => m.SelectedWorkShowcase)
+);
+const ConfidenceInEveryCoat = dynamic(() =>
+  import('@/components/home/ConfidenceInEveryCoat').then((m) => m.ConfidenceInEveryCoat)
+);
+const VisualiserBanner = dynamic(() =>
+  import('@/components/home/VisualiserBanner').then((m) => m.VisualiserBanner)
+);
+const ServiceAreasBand = dynamic(() =>
+  import('@/components/home/ServiceAreasBand').then((m) => m.ServiceAreasBand)
+);
+const HomeInsuranceSection = dynamic(() =>
+  import('@/components/home/HomeInsuranceSection').then((m) => m.HomeInsuranceSection)
+);
+const HomeClientExperiencesSection = dynamic(() =>
+  import('@/components/home/HomeClientExperiencesSection').then((m) => m.HomeClientExperiencesSection)
+);
+const HomeProjectsSection = dynamic(() =>
+  import('@/components/home/HomeProjectsSection').then((m) => m.HomeProjectsSection)
+);
+const HomeInsightsSection = dynamic(() =>
+  import('@/components/home/HomeInsightsSection').then((m) => m.HomeInsightsSection)
+);
+const FeaturedConnectionsSection = dynamic(() =>
+  import('@/components/home/FeaturedConnectionsSection').then((m) => m.FeaturedConnectionsSection)
+);
+const ClientExperiencesCarousel = dynamic(() =>
+  import('@/components/home/ClientExperiencesCarousel').then((m) => m.ClientExperiencesCarousel)
+);
+const InsightsArticles = dynamic(() =>
+  import('@/components/home/InsightsArticles').then((m) => m.InsightsArticles)
+);
 
 const BeforeAfterSection = dynamic(() =>
   import('@/components/home/BeforeAfterSection').then((m) => m.BeforeAfterSection)

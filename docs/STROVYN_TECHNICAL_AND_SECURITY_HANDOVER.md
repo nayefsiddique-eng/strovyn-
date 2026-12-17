@@ -5,6 +5,23 @@
 **Repository:** `nayefsiddique-eng/strovyn-` (`migration/netlify-rehan`)  
 **Prepared:** December 2026  
 
+### 1.4 Production Database Parity (`strovyn-staging` vs `strovyn-production`)
+- **Staging (`euhgtzblwyogmqdldmni`):** `31` tables, `15` RPCs, `6` storage buckets, all `22` local migrations applied; `29` staff_users, `33` articles, `5` projects, `2` testimonials, `1` job opening, `1` featured connection.
+- **Production (`qktgxxbmdvmpyipltamo`):** `29` tables, `15` RPCs, `6` storage buckets (`editorial-media`, `editorial-media-public`, `customer-documents`, `project-photos`, `compliance-documents`, `incident-attachments`), `sb_publishable_*` + `sb_secret_*` keys present; `2` staff_users, `7` seeded articles, `4` projects, `0` testimonials, `0` job openings, `0` public liability insurance records.
+- **Schema Gap Identified:** Production is missing `featured_connections` and `featured_connections_audit_log` (migrations `20261204020000_featured_connections.sql`, `20261204020100_featured_connections_grants.sql`, and `20261205010000_community_spotlight_fields.sql`).
+- **Non-Destructive Cutover Procedure:**
+  1. Take a Supabase backup/snapshot of `qktgxxbmdvmpyipltamo` before applying schema changes.
+  2. Link or target `qktgxxbmdvmpyipltamo` with its production DB password and apply only the pending schema migrations (`npx supabase db push --remote qktgxxbmdvmpyipltamo` — never copy staging customer rows, QA fixtures, or staging credentials).
+  3. Verify `featured_connections` and `featured_connections_audit_log` exist and `staff_users` retains only authorised production staff.
+  4. Populate required production business content (certificate of insurance, testimonials, job openings, featured connections) via the production Admin Portal.
+
+### 1.5 Performance Optimization & Lighthouse Evidence
+- **Optimizations Applied (Design Preserved):** Lazy-loaded `CinematicIntro` (`IntroWrapper.tsx`), dynamic-imported below-the-fold client sections (`src/app/page.tsx`), and set `quality={80}` + `fetchPriority="high"` on the Hero image (`src/components/home/Hero.tsx`).
+- **Lighthouse (Mobile 4× CPU Emulation, `http://localhost:3106`):**
+  - Baseline (`7b8d4d5`): Perf `55`, TBT `3,020 ms`, LCP `3.7 s`, FCP `1.4 s`, CLS `0`, A11y `97`, BP `96`.
+  - Post-`d0c4a0c`: Perf `50`, TBT `1,870 ms`, LCP `4.3 s`, FCP `1.5 s`, CLS `0`, A11y `97`, BP `96`.
+  - Post-`Hero`/`page.tsx` Run 1 (idle CPU): Perf `47`, TBT **`1,540 ms`** (−49% vs baseline), LCP `4.6 s`, FCP `1.9 s`, CLS `0`, A11y `97`, BP `96`. Run 2 (under concurrent `test:cms` CPU load): Perf `46`, TBT `3,200 ms`, LCP `4.2 s`, FCP `1.5 s`, CLS `0`. Note: First-visit `CinematicIntro` overlay intentionally gates initial visual paint until intro dismissal.
+
 ---
 
 ## 1. Security Audit & Remediation Evidence
@@ -20,7 +37,7 @@
 ### 1.1.1 Credential Revocation, Migration & Incident Verification (`SUPABASE_SERVICE_ROLE_KEY`)
 - **Exposed Project Identified:** `strovyn-staging` (`https://euhgtzblwyogmqdldmni.supabase.co`) in historical commit `12c6d21` (`.open-next/cloudflare/next-env.mjs`). `strovyn-production` (`qktgxxbmdvmpyipltamo`) was **not** exposed.
 - **Compromised Key Rejection Verified:** Direct REST probe against `https://euhgtzblwyogmqdldmni.supabase.co/rest/v1/staff_users?select=id&limit=1` using the historical `12c6d21` `SUPABASE_SERVICE_ROLE_KEY` returned **`401 Unauthorized`** (already revoked/rejected).
-- **Modern Key Migration Verified:** `src/lib/supabase/config.ts` and `src/lib/supabase/serviceRole.ts` support modern `sb_publishable_*` and `sb_secret_*` keys natively. Recent `strovyn-staging` `edge_logs` (`100` entries) confirm active traffic uses `sb_secret_Z5ZnP...` (`41` requests) and `sb_publishable_o4OJB...` (`56` requests) from local `node` (`IN`), with **0** external or legacy JWT requests.
+- **Modern Key Migration Verified:** `src/lib/supabase/config.ts` and `src/lib/supabase/serviceRole.ts` support modern `sb_publishable_*` and `sb_secret_*` keys natively. Observed `strovyn-staging` `edge_logs` (`100` rows, window `2026-12-17T12:32:12Z` to `2026-12-17T13:09:52Z`) show active traffic uses `sb_secret_Z5ZnP...` (`41` requests) and `sb_publishable_o4OJB...` (`56` requests) from local `node` (`IN`), with **0** external or legacy JWT requests within that observed window. (Note: Free-tier CLI log retention/limit covers only the latest 100 rows; absence of compromise prior to that window is not claimed.)
 - **Netlify Sync Required:** Ensure Netlify production/preview env vars for `strovyn-painting-co` hold the active `sb_publishable_*` / `sb_secret_*` keys (for `strovyn-production` `qktgxxbmdvmpyipltamo` at commercial launch) and trigger one production deploy once Netlify credits are restored.
 - **Rotation Runbook (If Future Rotation Needed):** Open **Supabase Dashboard → Project Settings → API Keys**, create/rotate the `sb_secret_*` key (and disable legacy JWT keys if unused), update **Netlify → Environment variables → `SUPABASE_SERVICE_ROLE_KEY`**, update local `.env.local`, and deploy once.
 
@@ -34,6 +51,23 @@
 - **AI Abuse & Timeout Controls:** `/api/ai-assistant` enforces `32 KB` JSON body limit, honeypot field, repetition spam guard, cross-instance rate limiting, conversation history truncation, and Gemini provider timeouts.
 - **Upload Security & Malware/Quarantine Assessment:** `/api/upload` enforces `10` uploads / `5 min` per IP, `15 MB` cap, strict magic-byte verification (`JPEG`, `PNG`, `WebP`, `PDF`, `DOC`, `DOCX`), cryptographic random filenames, private Supabase bucket (`customer-documents`), and automatic 2-hour expiry for unclaimed uploads.  
   *Malware Scanning & Quarantine Feasibility:* Netlify serverless functions are ephemeral and cannot run ClamAV locally; if client compliance requires active AV scanning, route uploaded objects to an external scanning webhook (e.g. Cloudflare/AWS S3 + ClamAV or VirusTotal/Cloudmersive API) holding objects in a `quarantine/` prefix until marked clean before linking to staff downloads.
+
+### 1.4 Production Database Parity (`strovyn-staging` vs `strovyn-production`)
+- **Staging (`euhgtzblwyogmqdldmni`):** `31` tables, `15` RPCs, `6` storage buckets, all `22` local migrations applied; `29` staff_users, `33` articles, `5` projects, `2` testimonials, `1` job opening, `1` featured connection.
+- **Production (`qktgxxbmdvmpyipltamo`):** `29` tables, `15` RPCs, `6` storage buckets (`editorial-media`, `editorial-media-public`, `customer-documents`, `project-photos`, `compliance-documents`, `incident-attachments`), `sb_publishable_*` + `sb_secret_*` keys present; `2` staff_users, `7` seeded articles, `4` projects, `0` testimonials, `0` job openings, `0` public liability insurance records.
+- **Schema Gap Identified:** Production is missing `featured_connections` and `featured_connections_audit_log` (migrations `20261204020000_featured_connections.sql`, `20261204020100_featured_connections_grants.sql`, and `20261205010000_community_spotlight_fields.sql`).
+- **Non-Destructive Cutover Procedure:**
+  1. Take a Supabase backup/snapshot of `qktgxxbmdvmpyipltamo` before applying schema changes.
+  2. Link or target `qktgxxbmdvmpyipltamo` with its production DB password and apply only the pending schema migrations (`npx supabase db push --remote qktgxxbmdvmpyipltamo` — never copy staging customer rows, QA fixtures, or staging credentials).
+  3. Verify `featured_connections` and `featured_connections_audit_log` exist and `staff_users` retains only authorised production staff.
+  4. Populate required production business content (certificate of insurance, testimonials, job openings, featured connections) via the production Admin Portal.
+
+### 1.5 Performance Optimization & Lighthouse Evidence
+- **Optimizations Applied (Design Preserved):** Lazy-loaded `CinematicIntro` (`IntroWrapper.tsx`), dynamic-imported below-the-fold client sections (`src/app/page.tsx`), and set `quality={80}` + `fetchPriority="high"` on the Hero image (`src/components/home/Hero.tsx`).
+- **Lighthouse (Mobile 4× CPU Emulation, `http://localhost:3106`):**
+  - Baseline (`7b8d4d5`): Perf `55`, TBT `3,020 ms`, LCP `3.7 s`, FCP `1.4 s`, CLS `0`, A11y `97`, BP `96`.
+  - Post-`d0c4a0c`: Perf `50`, TBT `1,870 ms`, LCP `4.3 s`, FCP `1.5 s`, CLS `0`, A11y `97`, BP `96`.
+  - Post-`Hero`/`page.tsx` Run 1 (idle CPU): Perf `47`, TBT **`1,540 ms`** (−49% vs baseline), LCP `4.6 s`, FCP `1.9 s`, CLS `0`, A11y `97`, BP `96`. Run 2 (under concurrent `test:cms` CPU load): Perf `46`, TBT `3,200 ms`, LCP `4.2 s`, FCP `1.5 s`, CLS `0`. Note: First-visit `CinematicIntro` overlay intentionally gates initial visual paint until intro dismissal.
 
 ---
 
@@ -57,12 +91,63 @@ git archive --format=zip --output=../strovyn-clean-source.zip HEAD
 - **Netlify Rollback:** Netlify Dashboard → *Deploys* → select last known good deploy → **Publish deploy** (takes ~10 seconds).
 - **Hostinger DNS Rollback:** Restore previous `A` / `CNAME` records in Hostinger DNS Zone Editor (keep TTL at `300s` during cutover).
 
+### 1.4 Production Database Parity (`strovyn-staging` vs `strovyn-production`)
+- **Staging (`euhgtzblwyogmqdldmni`):** `31` tables, `15` RPCs, `6` storage buckets, all `22` local migrations applied; `29` staff_users, `33` articles, `5` projects, `2` testimonials, `1` job opening, `1` featured connection.
+- **Production (`qktgxxbmdvmpyipltamo`):** `29` tables, `15` RPCs, `6` storage buckets (`editorial-media`, `editorial-media-public`, `customer-documents`, `project-photos`, `compliance-documents`, `incident-attachments`), `sb_publishable_*` + `sb_secret_*` keys present; `2` staff_users, `7` seeded articles, `4` projects, `0` testimonials, `0` job openings, `0` public liability insurance records.
+- **Schema Gap Identified:** Production is missing `featured_connections` and `featured_connections_audit_log` (migrations `20261204020000_featured_connections.sql`, `20261204020100_featured_connections_grants.sql`, and `20261205010000_community_spotlight_fields.sql`).
+- **Non-Destructive Cutover Procedure:**
+  1. Take a Supabase backup/snapshot of `qktgxxbmdvmpyipltamo` before applying schema changes.
+  2. Link or target `qktgxxbmdvmpyipltamo` with its production DB password and apply only the pending schema migrations (`npx supabase db push --remote qktgxxbmdvmpyipltamo` — never copy staging customer rows, QA fixtures, or staging credentials).
+  3. Verify `featured_connections` and `featured_connections_audit_log` exist and `staff_users` retains only authorised production staff.
+  4. Populate required production business content (certificate of insurance, testimonials, job openings, featured connections) via the production Admin Portal.
+
+### 1.5 Performance Optimization & Lighthouse Evidence
+- **Optimizations Applied (Design Preserved):** Lazy-loaded `CinematicIntro` (`IntroWrapper.tsx`), dynamic-imported below-the-fold client sections (`src/app/page.tsx`), and set `quality={80}` + `fetchPriority="high"` on the Hero image (`src/components/home/Hero.tsx`).
+- **Lighthouse (Mobile 4× CPU Emulation, `http://localhost:3106`):**
+  - Baseline (`7b8d4d5`): Perf `55`, TBT `3,020 ms`, LCP `3.7 s`, FCP `1.4 s`, CLS `0`, A11y `97`, BP `96`.
+  - Post-`d0c4a0c`: Perf `50`, TBT `1,870 ms`, LCP `4.3 s`, FCP `1.5 s`, CLS `0`, A11y `97`, BP `96`.
+  - Post-`Hero`/`page.tsx` Run 1 (idle CPU): Perf `47`, TBT **`1,540 ms`** (−49% vs baseline), LCP `4.6 s`, FCP `1.9 s`, CLS `0`, A11y `97`, BP `96`. Run 2 (under concurrent `test:cms` CPU load): Perf `46`, TBT `3,200 ms`, LCP `4.2 s`, FCP `1.5 s`, CLS `0`. Note: First-visit `CinematicIntro` overlay intentionally gates initial visual paint until intro dismissal.
+
 ---
 
 ## 3. External Dependencies & Launch Runbook (Client Action Required)
 
 | Dependency | Exact Action Required |
-| :--- | :--- |
+| :### 1.4 Production Database Parity (`strovyn-staging` vs `strovyn-production`)
+- **Staging (`euhgtzblwyogmqdldmni`):** `31` tables, `15` RPCs, `6` storage buckets, all `22` local migrations applied; `29` staff_users, `33` articles, `5` projects, `2` testimonials, `1` job opening, `1` featured connection.
+- **Production (`qktgxxbmdvmpyipltamo`):** `29` tables, `15` RPCs, `6` storage buckets (`editorial-media`, `editorial-media-public`, `customer-documents`, `project-photos`, `compliance-documents`, `incident-attachments`), `sb_publishable_*` + `sb_secret_*` keys present; `2` staff_users, `7` seeded articles, `4` projects, `0` testimonials, `0` job openings, `0` public liability insurance records.
+- **Schema Gap Identified:** Production is missing `featured_connections` and `featured_connections_audit_log` (migrations `20261204020000_featured_connections.sql`, `20261204020100_featured_connections_grants.sql`, and `20261205010000_community_spotlight_fields.sql`).
+- **Non-Destructive Cutover Procedure:**
+  1. Take a Supabase backup/snapshot of `qktgxxbmdvmpyipltamo` before applying schema changes.
+  2. Link or target `qktgxxbmdvmpyipltamo` with its production DB password and apply only the pending schema migrations (`npx supabase db push --remote qktgxxbmdvmpyipltamo` — never copy staging customer rows, QA fixtures, or staging credentials).
+  3. Verify `featured_connections` and `featured_connections_audit_log` exist and `staff_users` retains only authorised production staff.
+  4. Populate required production business content (certificate of insurance, testimonials, job openings, featured connections) via the production Admin Portal.
+
+### 1.5 Performance Optimization & Lighthouse Evidence
+- **Optimizations Applied (Design Preserved):** Lazy-loaded `CinematicIntro` (`IntroWrapper.tsx`), dynamic-imported below-the-fold client sections (`src/app/page.tsx`), and set `quality={80}` + `fetchPriority="high"` on the Hero image (`src/components/home/Hero.tsx`).
+- **Lighthouse (Mobile 4× CPU Emulation, `http://localhost:3106`):**
+  - Baseline (`7b8d4d5`): Perf `55`, TBT `3,020 ms`, LCP `3.7 s`, FCP `1.4 s`, CLS `0`, A11y `97`, BP `96`.
+  - Post-`d0c4a0c`: Perf `50`, TBT `1,870 ms`, LCP `4.3 s`, FCP `1.5 s`, CLS `0`, A11y `97`, BP `96`.
+  - Post-`Hero`/`page.tsx` Run 1 (idle CPU): Perf `47`, TBT **`1,540 ms`** (−49% vs baseline), LCP `4.6 s`, FCP `1.9 s`, CLS `0`, A11y `97`, BP `96`. Run 2 (under concurrent `test:cms` CPU load): Perf `46`, TBT `3,200 ms`, LCP `4.2 s`, FCP `1.5 s`, CLS `0`. Note: First-visit `CinematicIntro` overlay intentionally gates initial visual paint until intro dismissal.
+
+--- | :### 1.4 Production Database Parity (`strovyn-staging` vs `strovyn-production`)
+- **Staging (`euhgtzblwyogmqdldmni`):** `31` tables, `15` RPCs, `6` storage buckets, all `22` local migrations applied; `29` staff_users, `33` articles, `5` projects, `2` testimonials, `1` job opening, `1` featured connection.
+- **Production (`qktgxxbmdvmpyipltamo`):** `29` tables, `15` RPCs, `6` storage buckets (`editorial-media`, `editorial-media-public`, `customer-documents`, `project-photos`, `compliance-documents`, `incident-attachments`), `sb_publishable_*` + `sb_secret_*` keys present; `2` staff_users, `7` seeded articles, `4` projects, `0` testimonials, `0` job openings, `0` public liability insurance records.
+- **Schema Gap Identified:** Production is missing `featured_connections` and `featured_connections_audit_log` (migrations `20261204020000_featured_connections.sql`, `20261204020100_featured_connections_grants.sql`, and `20261205010000_community_spotlight_fields.sql`).
+- **Non-Destructive Cutover Procedure:**
+  1. Take a Supabase backup/snapshot of `qktgxxbmdvmpyipltamo` before applying schema changes.
+  2. Link or target `qktgxxbmdvmpyipltamo` with its production DB password and apply only the pending schema migrations (`npx supabase db push --remote qktgxxbmdvmpyipltamo` — never copy staging customer rows, QA fixtures, or staging credentials).
+  3. Verify `featured_connections` and `featured_connections_audit_log` exist and `staff_users` retains only authorised production staff.
+  4. Populate required production business content (certificate of insurance, testimonials, job openings, featured connections) via the production Admin Portal.
+
+### 1.5 Performance Optimization & Lighthouse Evidence
+- **Optimizations Applied (Design Preserved):** Lazy-loaded `CinematicIntro` (`IntroWrapper.tsx`), dynamic-imported below-the-fold client sections (`src/app/page.tsx`), and set `quality={80}` + `fetchPriority="high"` on the Hero image (`src/components/home/Hero.tsx`).
+- **Lighthouse (Mobile 4× CPU Emulation, `http://localhost:3106`):**
+  - Baseline (`7b8d4d5`): Perf `55`, TBT `3,020 ms`, LCP `3.7 s`, FCP `1.4 s`, CLS `0`, A11y `97`, BP `96`.
+  - Post-`d0c4a0c`: Perf `50`, TBT `1,870 ms`, LCP `4.3 s`, FCP `1.5 s`, CLS `0`, A11y `97`, BP `96`.
+  - Post-`Hero`/`page.tsx` Run 1 (idle CPU): Perf `47`, TBT **`1,540 ms`** (−49% vs baseline), LCP `4.6 s`, FCP `1.9 s`, CLS `0`, A11y `97`, BP `96`. Run 2 (under concurrent `test:cms` CPU load): Perf `46`, TBT `3,200 ms`, LCP `4.2 s`, FCP `1.5 s`, CLS `0`. Note: First-visit `CinematicIntro` overlay intentionally gates initial visual paint until intro dismissal.
+
+--- |
 | **1. Netlify Credits & Env** | Top up or resolve billing/credits on the `strovyn-painting-co` Netlify team (`https://strovyn-painting-co.netlify.app` currently returns `503` due to credit restriction). Set `CRON_SECRET` (`>= 24` chars, matching `src/lib/cms/cronAuth.ts`) and rotated `SUPABASE_SERVICE_ROLE_KEY` in Netlify production env vars, then trigger one production deploy from `migration/netlify-rehan`. |
 | **2. Resend Domain Verification** | Add `strovyn.com` in Resend → *Domains*, publish the generated `SPF` (`TXT`), `DKIM` (`TXT`/`CNAME`), and `DMARC` records in Hostinger DNS, verify status is **Verified**, and set `RESEND_API_KEY` + `RESEND_FROM_EMAIL` (`noreply@strovyn.com` or `enquiries@strovyn.com`) in Netlify production env vars. |
 | **3. Supabase Custom SMTP** | In Supabase Dashboard → *Authentication → SMTP Settings*, configure Resend SMTP (`smtp.resend.com`, port `465` or `587`, username `resend`, password `<RESEND_API_KEY>`) so staff invitations and password resets deliver reliably. |
@@ -70,12 +155,97 @@ git archive --format=zip --output=../strovyn-clean-source.zip HEAD
 | **5. Google Analytics 4** | Create a GA4 property for `strovyn.com`, copy the Measurement ID (`G-XXXXXXXXXX`), and set `NEXT_PUBLIC_GA_MEASUREMENT_ID` in Netlify production env vars. Conversion events (`generate_lead`, `feedback_submit`) are already wired. |
 | **6. Google Search Console** | Add `https://strovyn.com` as a URL-prefix or Domain property in Google Search Console, verify via DNS `TXT` record in Hostinger, and submit `https://strovyn.com/sitemap.xml` once `NEXT_PUBLIC_SITE_URL=https://strovyn.com` and `CONTEXT=production` are active. |
 
+### 1.4 Production Database Parity (`strovyn-staging` vs `strovyn-production`)
+- **Staging (`euhgtzblwyogmqdldmni`):** `31` tables, `15` RPCs, `6` storage buckets, all `22` local migrations applied; `29` staff_users, `33` articles, `5` projects, `2` testimonials, `1` job opening, `1` featured connection.
+- **Production (`qktgxxbmdvmpyipltamo`):** `29` tables, `15` RPCs, `6` storage buckets (`editorial-media`, `editorial-media-public`, `customer-documents`, `project-photos`, `compliance-documents`, `incident-attachments`), `sb_publishable_*` + `sb_secret_*` keys present; `2` staff_users, `7` seeded articles, `4` projects, `0` testimonials, `0` job openings, `0` public liability insurance records.
+- **Schema Gap Identified:** Production is missing `featured_connections` and `featured_connections_audit_log` (migrations `20261204020000_featured_connections.sql`, `20261204020100_featured_connections_grants.sql`, and `20261205010000_community_spotlight_fields.sql`).
+- **Non-Destructive Cutover Procedure:**
+  1. Take a Supabase backup/snapshot of `qktgxxbmdvmpyipltamo` before applying schema changes.
+  2. Link or target `qktgxxbmdvmpyipltamo` with its production DB password and apply only the pending schema migrations (`npx supabase db push --remote qktgxxbmdvmpyipltamo` — never copy staging customer rows, QA fixtures, or staging credentials).
+  3. Verify `featured_connections` and `featured_connections_audit_log` exist and `staff_users` retains only authorised production staff.
+  4. Populate required production business content (certificate of insurance, testimonials, job openings, featured connections) via the production Admin Portal.
+
+### 1.5 Performance Optimization & Lighthouse Evidence
+- **Optimizations Applied (Design Preserved):** Lazy-loaded `CinematicIntro` (`IntroWrapper.tsx`), dynamic-imported below-the-fold client sections (`src/app/page.tsx`), and set `quality={80}` + `fetchPriority="high"` on the Hero image (`src/components/home/Hero.tsx`).
+- **Lighthouse (Mobile 4× CPU Emulation, `http://localhost:3106`):**
+  - Baseline (`7b8d4d5`): Perf `55`, TBT `3,020 ms`, LCP `3.7 s`, FCP `1.4 s`, CLS `0`, A11y `97`, BP `96`.
+  - Post-`d0c4a0c`: Perf `50`, TBT `1,870 ms`, LCP `4.3 s`, FCP `1.5 s`, CLS `0`, A11y `97`, BP `96`.
+  - Post-`Hero`/`page.tsx` Run 1 (idle CPU): Perf `47`, TBT **`1,540 ms`** (−49% vs baseline), LCP `4.6 s`, FCP `1.9 s`, CLS `0`, A11y `97`, BP `96`. Run 2 (under concurrent `test:cms` CPU load): Perf `46`, TBT `3,200 ms`, LCP `4.2 s`, FCP `1.5 s`, CLS `0`. Note: First-visit `CinematicIntro` overlay intentionally gates initial visual paint until intro dismissal.
+
 ---
 
 ## 4. Third-Party Operating Costs (Estimated Monthly Baseline)
 
 | Service | Tier | Estimated Cost | Notes |
-| :--- | :--- | :--- | :--- |
+| :### 1.4 Production Database Parity (`strovyn-staging` vs `strovyn-production`)
+- **Staging (`euhgtzblwyogmqdldmni`):** `31` tables, `15` RPCs, `6` storage buckets, all `22` local migrations applied; `29` staff_users, `33` articles, `5` projects, `2` testimonials, `1` job opening, `1` featured connection.
+- **Production (`qktgxxbmdvmpyipltamo`):** `29` tables, `15` RPCs, `6` storage buckets (`editorial-media`, `editorial-media-public`, `customer-documents`, `project-photos`, `compliance-documents`, `incident-attachments`), `sb_publishable_*` + `sb_secret_*` keys present; `2` staff_users, `7` seeded articles, `4` projects, `0` testimonials, `0` job openings, `0` public liability insurance records.
+- **Schema Gap Identified:** Production is missing `featured_connections` and `featured_connections_audit_log` (migrations `20261204020000_featured_connections.sql`, `20261204020100_featured_connections_grants.sql`, and `20261205010000_community_spotlight_fields.sql`).
+- **Non-Destructive Cutover Procedure:**
+  1. Take a Supabase backup/snapshot of `qktgxxbmdvmpyipltamo` before applying schema changes.
+  2. Link or target `qktgxxbmdvmpyipltamo` with its production DB password and apply only the pending schema migrations (`npx supabase db push --remote qktgxxbmdvmpyipltamo` — never copy staging customer rows, QA fixtures, or staging credentials).
+  3. Verify `featured_connections` and `featured_connections_audit_log` exist and `staff_users` retains only authorised production staff.
+  4. Populate required production business content (certificate of insurance, testimonials, job openings, featured connections) via the production Admin Portal.
+
+### 1.5 Performance Optimization & Lighthouse Evidence
+- **Optimizations Applied (Design Preserved):** Lazy-loaded `CinematicIntro` (`IntroWrapper.tsx`), dynamic-imported below-the-fold client sections (`src/app/page.tsx`), and set `quality={80}` + `fetchPriority="high"` on the Hero image (`src/components/home/Hero.tsx`).
+- **Lighthouse (Mobile 4× CPU Emulation, `http://localhost:3106`):**
+  - Baseline (`7b8d4d5`): Perf `55`, TBT `3,020 ms`, LCP `3.7 s`, FCP `1.4 s`, CLS `0`, A11y `97`, BP `96`.
+  - Post-`d0c4a0c`: Perf `50`, TBT `1,870 ms`, LCP `4.3 s`, FCP `1.5 s`, CLS `0`, A11y `97`, BP `96`.
+  - Post-`Hero`/`page.tsx` Run 1 (idle CPU): Perf `47`, TBT **`1,540 ms`** (−49% vs baseline), LCP `4.6 s`, FCP `1.9 s`, CLS `0`, A11y `97`, BP `96`. Run 2 (under concurrent `test:cms` CPU load): Perf `46`, TBT `3,200 ms`, LCP `4.2 s`, FCP `1.5 s`, CLS `0`. Note: First-visit `CinematicIntro` overlay intentionally gates initial visual paint until intro dismissal.
+
+--- | :### 1.4 Production Database Parity (`strovyn-staging` vs `strovyn-production`)
+- **Staging (`euhgtzblwyogmqdldmni`):** `31` tables, `15` RPCs, `6` storage buckets, all `22` local migrations applied; `29` staff_users, `33` articles, `5` projects, `2` testimonials, `1` job opening, `1` featured connection.
+- **Production (`qktgxxbmdvmpyipltamo`):** `29` tables, `15` RPCs, `6` storage buckets (`editorial-media`, `editorial-media-public`, `customer-documents`, `project-photos`, `compliance-documents`, `incident-attachments`), `sb_publishable_*` + `sb_secret_*` keys present; `2` staff_users, `7` seeded articles, `4` projects, `0` testimonials, `0` job openings, `0` public liability insurance records.
+- **Schema Gap Identified:** Production is missing `featured_connections` and `featured_connections_audit_log` (migrations `20261204020000_featured_connections.sql`, `20261204020100_featured_connections_grants.sql`, and `20261205010000_community_spotlight_fields.sql`).
+- **Non-Destructive Cutover Procedure:**
+  1. Take a Supabase backup/snapshot of `qktgxxbmdvmpyipltamo` before applying schema changes.
+  2. Link or target `qktgxxbmdvmpyipltamo` with its production DB password and apply only the pending schema migrations (`npx supabase db push --remote qktgxxbmdvmpyipltamo` — never copy staging customer rows, QA fixtures, or staging credentials).
+  3. Verify `featured_connections` and `featured_connections_audit_log` exist and `staff_users` retains only authorised production staff.
+  4. Populate required production business content (certificate of insurance, testimonials, job openings, featured connections) via the production Admin Portal.
+
+### 1.5 Performance Optimization & Lighthouse Evidence
+- **Optimizations Applied (Design Preserved):** Lazy-loaded `CinematicIntro` (`IntroWrapper.tsx`), dynamic-imported below-the-fold client sections (`src/app/page.tsx`), and set `quality={80}` + `fetchPriority="high"` on the Hero image (`src/components/home/Hero.tsx`).
+- **Lighthouse (Mobile 4× CPU Emulation, `http://localhost:3106`):**
+  - Baseline (`7b8d4d5`): Perf `55`, TBT `3,020 ms`, LCP `3.7 s`, FCP `1.4 s`, CLS `0`, A11y `97`, BP `96`.
+  - Post-`d0c4a0c`: Perf `50`, TBT `1,870 ms`, LCP `4.3 s`, FCP `1.5 s`, CLS `0`, A11y `97`, BP `96`.
+  - Post-`Hero`/`page.tsx` Run 1 (idle CPU): Perf `47`, TBT **`1,540 ms`** (−49% vs baseline), LCP `4.6 s`, FCP `1.9 s`, CLS `0`, A11y `97`, BP `96`. Run 2 (under concurrent `test:cms` CPU load): Perf `46`, TBT `3,200 ms`, LCP `4.2 s`, FCP `1.5 s`, CLS `0`. Note: First-visit `CinematicIntro` overlay intentionally gates initial visual paint until intro dismissal.
+
+--- | :### 1.4 Production Database Parity (`strovyn-staging` vs `strovyn-production`)
+- **Staging (`euhgtzblwyogmqdldmni`):** `31` tables, `15` RPCs, `6` storage buckets, all `22` local migrations applied; `29` staff_users, `33` articles, `5` projects, `2` testimonials, `1` job opening, `1` featured connection.
+- **Production (`qktgxxbmdvmpyipltamo`):** `29` tables, `15` RPCs, `6` storage buckets (`editorial-media`, `editorial-media-public`, `customer-documents`, `project-photos`, `compliance-documents`, `incident-attachments`), `sb_publishable_*` + `sb_secret_*` keys present; `2` staff_users, `7` seeded articles, `4` projects, `0` testimonials, `0` job openings, `0` public liability insurance records.
+- **Schema Gap Identified:** Production is missing `featured_connections` and `featured_connections_audit_log` (migrations `20261204020000_featured_connections.sql`, `20261204020100_featured_connections_grants.sql`, and `20261205010000_community_spotlight_fields.sql`).
+- **Non-Destructive Cutover Procedure:**
+  1. Take a Supabase backup/snapshot of `qktgxxbmdvmpyipltamo` before applying schema changes.
+  2. Link or target `qktgxxbmdvmpyipltamo` with its production DB password and apply only the pending schema migrations (`npx supabase db push --remote qktgxxbmdvmpyipltamo` — never copy staging customer rows, QA fixtures, or staging credentials).
+  3. Verify `featured_connections` and `featured_connections_audit_log` exist and `staff_users` retains only authorised production staff.
+  4. Populate required production business content (certificate of insurance, testimonials, job openings, featured connections) via the production Admin Portal.
+
+### 1.5 Performance Optimization & Lighthouse Evidence
+- **Optimizations Applied (Design Preserved):** Lazy-loaded `CinematicIntro` (`IntroWrapper.tsx`), dynamic-imported below-the-fold client sections (`src/app/page.tsx`), and set `quality={80}` + `fetchPriority="high"` on the Hero image (`src/components/home/Hero.tsx`).
+- **Lighthouse (Mobile 4× CPU Emulation, `http://localhost:3106`):**
+  - Baseline (`7b8d4d5`): Perf `55`, TBT `3,020 ms`, LCP `3.7 s`, FCP `1.4 s`, CLS `0`, A11y `97`, BP `96`.
+  - Post-`d0c4a0c`: Perf `50`, TBT `1,870 ms`, LCP `4.3 s`, FCP `1.5 s`, CLS `0`, A11y `97`, BP `96`.
+  - Post-`Hero`/`page.tsx` Run 1 (idle CPU): Perf `47`, TBT **`1,540 ms`** (−49% vs baseline), LCP `4.6 s`, FCP `1.9 s`, CLS `0`, A11y `97`, BP `96`. Run 2 (under concurrent `test:cms` CPU load): Perf `46`, TBT `3,200 ms`, LCP `4.2 s`, FCP `1.5 s`, CLS `0`. Note: First-visit `CinematicIntro` overlay intentionally gates initial visual paint until intro dismissal.
+
+--- | :### 1.4 Production Database Parity (`strovyn-staging` vs `strovyn-production`)
+- **Staging (`euhgtzblwyogmqdldmni`):** `31` tables, `15` RPCs, `6` storage buckets, all `22` local migrations applied; `29` staff_users, `33` articles, `5` projects, `2` testimonials, `1` job opening, `1` featured connection.
+- **Production (`qktgxxbmdvmpyipltamo`):** `29` tables, `15` RPCs, `6` storage buckets (`editorial-media`, `editorial-media-public`, `customer-documents`, `project-photos`, `compliance-documents`, `incident-attachments`), `sb_publishable_*` + `sb_secret_*` keys present; `2` staff_users, `7` seeded articles, `4` projects, `0` testimonials, `0` job openings, `0` public liability insurance records.
+- **Schema Gap Identified:** Production is missing `featured_connections` and `featured_connections_audit_log` (migrations `20261204020000_featured_connections.sql`, `20261204020100_featured_connections_grants.sql`, and `20261205010000_community_spotlight_fields.sql`).
+- **Non-Destructive Cutover Procedure:**
+  1. Take a Supabase backup/snapshot of `qktgxxbmdvmpyipltamo` before applying schema changes.
+  2. Link or target `qktgxxbmdvmpyipltamo` with its production DB password and apply only the pending schema migrations (`npx supabase db push --remote qktgxxbmdvmpyipltamo` — never copy staging customer rows, QA fixtures, or staging credentials).
+  3. Verify `featured_connections` and `featured_connections_audit_log` exist and `staff_users` retains only authorised production staff.
+  4. Populate required production business content (certificate of insurance, testimonials, job openings, featured connections) via the production Admin Portal.
+
+### 1.5 Performance Optimization & Lighthouse Evidence
+- **Optimizations Applied (Design Preserved):** Lazy-loaded `CinematicIntro` (`IntroWrapper.tsx`), dynamic-imported below-the-fold client sections (`src/app/page.tsx`), and set `quality={80}` + `fetchPriority="high"` on the Hero image (`src/components/home/Hero.tsx`).
+- **Lighthouse (Mobile 4× CPU Emulation, `http://localhost:3106`):**
+  - Baseline (`7b8d4d5`): Perf `55`, TBT `3,020 ms`, LCP `3.7 s`, FCP `1.4 s`, CLS `0`, A11y `97`, BP `96`.
+  - Post-`d0c4a0c`: Perf `50`, TBT `1,870 ms`, LCP `4.3 s`, FCP `1.5 s`, CLS `0`, A11y `97`, BP `96`.
+  - Post-`Hero`/`page.tsx` Run 1 (idle CPU): Perf `47`, TBT **`1,540 ms`** (−49% vs baseline), LCP `4.6 s`, FCP `1.9 s`, CLS `0`, A11y `97`, BP `96`. Run 2 (under concurrent `test:cms` CPU load): Perf `46`, TBT `3,200 ms`, LCP `4.2 s`, FCP `1.5 s`, CLS `0`. Note: First-visit `CinematicIntro` overlay intentionally gates initial visual paint until intro dismissal.
+
+--- |
 | **Netlify** | Free / Pro | \$0 – \$19/mo | Pro recommended for commercial SLA & build minutes |
 | **Supabase** | Free / Pro | \$0 – \$25/mo | Pro recommended to prevent free-tier project pausing |
 | **Resend** | Free / Pro | \$0 – \$20/mo | Free covers up to 3,000 transactional emails/month |

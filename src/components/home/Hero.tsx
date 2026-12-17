@@ -37,7 +37,8 @@ export const Hero: React.FC<HeroProps> = ({
           alt="Master painter cutting a crisp crimson edge against matte plaster wall in Adelaide"
           fill
           priority
-          quality={90}
+          fetchPriority="high"
+          quality={80}
           sizes="100vw"
           className="object-cover object-[68%_center] sm:object-[72%_center] opacity-85 sm:opacity-95 lg:opacity-100 dark:opacity-45 dark:sm:opacity-55 dark:lg:opacity-65 transition-opacity duration-300"
         />
