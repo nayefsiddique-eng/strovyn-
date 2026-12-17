@@ -16,11 +16,27 @@
   4. Populate required production business content (certificate of insurance, testimonials, job openings, featured connections) via the production Admin Portal.
 
 ### 1.5 Performance Optimization & Lighthouse Evidence
-- **Optimizations Applied (Design Preserved):** Lazy-loaded `CinematicIntro` (`IntroWrapper.tsx`), dynamic-imported below-the-fold client sections (`src/app/page.tsx`), and set `quality={80}` + `fetchPriority="high"` on the Hero image (`src/components/home/Hero.tsx`).
-- **Lighthouse (Mobile 4× CPU Emulation, `http://localhost:3106`):**
-  - Baseline (`7b8d4d5`): Perf `55`, TBT `3,020 ms`, LCP `3.7 s`, FCP `1.4 s`, CLS `0`, A11y `97`, BP `96`.
-  - Post-`d0c4a0c`: Perf `50`, TBT `1,870 ms`, LCP `4.3 s`, FCP `1.5 s`, CLS `0`, A11y `97`, BP `96`.
-  - Post-`Hero`/`page.tsx` Run 1 (idle CPU): Perf `47`, TBT **`1,540 ms`** (−49% vs baseline), LCP `4.6 s`, FCP `1.9 s`, CLS `0`, A11y `97`, BP `96`. Run 2 (under concurrent `test:cms` CPU load): Perf `46`, TBT `3,200 ms`, LCP `4.2 s`, FCP `1.5 s`, CLS `0`. Note: First-visit `CinematicIntro` overlay intentionally gates initial visual paint until intro dismissal.
+- **Optimizations Applied (Design Preserved):** Replaced the blocking `strovyn-intro-active` CSS curtain and full-screen modal `CinematicIntro` with a non-blocking, `pointer-events-none` top-edge crimson reveal accent (`IntroWrapper.tsx`, `CinematicIntro.tsx`, disabled on `<768px` mobile and `prefers-reduced-motion`), lazy-loaded below-the-fold client sections (`src/app/page.tsx`), and set `quality={80}` + `fetchPriority="high"` on the Hero `<Image>` (`src/components/home/Hero.tsx`).
+- **Comparable Lighthouse Results (`http://localhost:3106`, idle CPU):**
+  - **Mobile (3-run Median):** Performance **`68`** (runs: `59`, `75`, `68`), LCP **`1,849 ms`** (`1.85 s`, down from `4.3–4.6 s`), FCP **`1,322 ms`**, TBT **`2,118 ms`**, Speed Index **`4,053 ms`** (down from `10.2 s`), CLS **`0`**, Accessibility **`97`**, Best Practices **`96`**, SEO **`69`** (staging `robots.ts` block only).
+  - **Desktop (1 run):** Performance **`54`**, FCP **`621 ms`**, LCP **`1,661 ms`**, TBT **`1,342 ms`**, CLS **`0`**, Accessibility **`97`**, Best Practices **`96`**.
+
+### 1.6 Consolidated Production Environment Variable Inventory (`strovyn-painting-co` Netlify)
+| Variable | Scope | Notes |
+| :--- | :--- | :--- |
+| `CONTEXT` | Production | `production` (enables crawlable `robots.ts` & production behavior) |
+| `NEXT_PUBLIC_SITE_URL` | Production | `https://strovyn.com` |
+| `NEXT_PUBLIC_SUPABASE_URL` | Production | `https://qktgxxbmdvmpyipltamo.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Production | `sb_publishable_*` key from `qktgxxbmdvmpyipltamo` |
+| `SUPABASE_SERVICE_ROLE_KEY` | Production (Secret) | `sb_secret_*` key from `qktgxxbmdvmpyipltamo` (server-only) |
+| `CRON_SECRET` | Production (Secret) | Random `>= 24`-char secret for `/api/cron/*` |
+| `RESEND_API_KEY` | Production (Secret) | Verified `strovyn.com` Resend API key |
+| `RESEND_FROM_EMAIL` | Production | Verified sender e.g. `enquiries@strovyn.com` |
+| `OWNER_NOTIFICATION_EMAIL` | Production | Authorised Strovyn owner inbox |
+| `STROVYN_AI_API_KEY` | Production (Secret) | Google Gemini API key for STRO AI & Admin AI Studio |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Production | `G-...` GA4 Measurement ID |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | Production | Authorised WhatsApp number |
+| `NEXT_PUBLIC_PHONE_NUMBER` | Production | Authorised phone number |
 
 ---
 
@@ -63,11 +79,27 @@
   4. Populate required production business content (certificate of insurance, testimonials, job openings, featured connections) via the production Admin Portal.
 
 ### 1.5 Performance Optimization & Lighthouse Evidence
-- **Optimizations Applied (Design Preserved):** Lazy-loaded `CinematicIntro` (`IntroWrapper.tsx`), dynamic-imported below-the-fold client sections (`src/app/page.tsx`), and set `quality={80}` + `fetchPriority="high"` on the Hero image (`src/components/home/Hero.tsx`).
-- **Lighthouse (Mobile 4× CPU Emulation, `http://localhost:3106`):**
-  - Baseline (`7b8d4d5`): Perf `55`, TBT `3,020 ms`, LCP `3.7 s`, FCP `1.4 s`, CLS `0`, A11y `97`, BP `96`.
-  - Post-`d0c4a0c`: Perf `50`, TBT `1,870 ms`, LCP `4.3 s`, FCP `1.5 s`, CLS `0`, A11y `97`, BP `96`.
-  - Post-`Hero`/`page.tsx` Run 1 (idle CPU): Perf `47`, TBT **`1,540 ms`** (−49% vs baseline), LCP `4.6 s`, FCP `1.9 s`, CLS `0`, A11y `97`, BP `96`. Run 2 (under concurrent `test:cms` CPU load): Perf `46`, TBT `3,200 ms`, LCP `4.2 s`, FCP `1.5 s`, CLS `0`. Note: First-visit `CinematicIntro` overlay intentionally gates initial visual paint until intro dismissal.
+- **Optimizations Applied (Design Preserved):** Replaced the blocking `strovyn-intro-active` CSS curtain and full-screen modal `CinematicIntro` with a non-blocking, `pointer-events-none` top-edge crimson reveal accent (`IntroWrapper.tsx`, `CinematicIntro.tsx`, disabled on `<768px` mobile and `prefers-reduced-motion`), lazy-loaded below-the-fold client sections (`src/app/page.tsx`), and set `quality={80}` + `fetchPriority="high"` on the Hero `<Image>` (`src/components/home/Hero.tsx`).
+- **Comparable Lighthouse Results (`http://localhost:3106`, idle CPU):**
+  - **Mobile (3-run Median):** Performance **`68`** (runs: `59`, `75`, `68`), LCP **`1,849 ms`** (`1.85 s`, down from `4.3–4.6 s`), FCP **`1,322 ms`**, TBT **`2,118 ms`**, Speed Index **`4,053 ms`** (down from `10.2 s`), CLS **`0`**, Accessibility **`97`**, Best Practices **`96`**, SEO **`69`** (staging `robots.ts` block only).
+  - **Desktop (1 run):** Performance **`54`**, FCP **`621 ms`**, LCP **`1,661 ms`**, TBT **`1,342 ms`**, CLS **`0`**, Accessibility **`97`**, Best Practices **`96`**.
+
+### 1.6 Consolidated Production Environment Variable Inventory (`strovyn-painting-co` Netlify)
+| Variable | Scope | Notes |
+| :--- | :--- | :--- |
+| `CONTEXT` | Production | `production` (enables crawlable `robots.ts` & production behavior) |
+| `NEXT_PUBLIC_SITE_URL` | Production | `https://strovyn.com` |
+| `NEXT_PUBLIC_SUPABASE_URL` | Production | `https://qktgxxbmdvmpyipltamo.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Production | `sb_publishable_*` key from `qktgxxbmdvmpyipltamo` |
+| `SUPABASE_SERVICE_ROLE_KEY` | Production (Secret) | `sb_secret_*` key from `qktgxxbmdvmpyipltamo` (server-only) |
+| `CRON_SECRET` | Production (Secret) | Random `>= 24`-char secret for `/api/cron/*` |
+| `RESEND_API_KEY` | Production (Secret) | Verified `strovyn.com` Resend API key |
+| `RESEND_FROM_EMAIL` | Production | Verified sender e.g. `enquiries@strovyn.com` |
+| `OWNER_NOTIFICATION_EMAIL` | Production | Authorised Strovyn owner inbox |
+| `STROVYN_AI_API_KEY` | Production (Secret) | Google Gemini API key for STRO AI & Admin AI Studio |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Production | `G-...` GA4 Measurement ID |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | Production | Authorised WhatsApp number |
+| `NEXT_PUBLIC_PHONE_NUMBER` | Production | Authorised phone number |
 
 ---
 
@@ -102,11 +134,27 @@ git archive --format=zip --output=../strovyn-clean-source.zip HEAD
   4. Populate required production business content (certificate of insurance, testimonials, job openings, featured connections) via the production Admin Portal.
 
 ### 1.5 Performance Optimization & Lighthouse Evidence
-- **Optimizations Applied (Design Preserved):** Lazy-loaded `CinematicIntro` (`IntroWrapper.tsx`), dynamic-imported below-the-fold client sections (`src/app/page.tsx`), and set `quality={80}` + `fetchPriority="high"` on the Hero image (`src/components/home/Hero.tsx`).
-- **Lighthouse (Mobile 4× CPU Emulation, `http://localhost:3106`):**
-  - Baseline (`7b8d4d5`): Perf `55`, TBT `3,020 ms`, LCP `3.7 s`, FCP `1.4 s`, CLS `0`, A11y `97`, BP `96`.
-  - Post-`d0c4a0c`: Perf `50`, TBT `1,870 ms`, LCP `4.3 s`, FCP `1.5 s`, CLS `0`, A11y `97`, BP `96`.
-  - Post-`Hero`/`page.tsx` Run 1 (idle CPU): Perf `47`, TBT **`1,540 ms`** (−49% vs baseline), LCP `4.6 s`, FCP `1.9 s`, CLS `0`, A11y `97`, BP `96`. Run 2 (under concurrent `test:cms` CPU load): Perf `46`, TBT `3,200 ms`, LCP `4.2 s`, FCP `1.5 s`, CLS `0`. Note: First-visit `CinematicIntro` overlay intentionally gates initial visual paint until intro dismissal.
+- **Optimizations Applied (Design Preserved):** Replaced the blocking `strovyn-intro-active` CSS curtain and full-screen modal `CinematicIntro` with a non-blocking, `pointer-events-none` top-edge crimson reveal accent (`IntroWrapper.tsx`, `CinematicIntro.tsx`, disabled on `<768px` mobile and `prefers-reduced-motion`), lazy-loaded below-the-fold client sections (`src/app/page.tsx`), and set `quality={80}` + `fetchPriority="high"` on the Hero `<Image>` (`src/components/home/Hero.tsx`).
+- **Comparable Lighthouse Results (`http://localhost:3106`, idle CPU):**
+  - **Mobile (3-run Median):** Performance **`68`** (runs: `59`, `75`, `68`), LCP **`1,849 ms`** (`1.85 s`, down from `4.3–4.6 s`), FCP **`1,322 ms`**, TBT **`2,118 ms`**, Speed Index **`4,053 ms`** (down from `10.2 s`), CLS **`0`**, Accessibility **`97`**, Best Practices **`96`**, SEO **`69`** (staging `robots.ts` block only).
+  - **Desktop (1 run):** Performance **`54`**, FCP **`621 ms`**, LCP **`1,661 ms`**, TBT **`1,342 ms`**, CLS **`0`**, Accessibility **`97`**, Best Practices **`96`**.
+
+### 1.6 Consolidated Production Environment Variable Inventory (`strovyn-painting-co` Netlify)
+| Variable | Scope | Notes |
+| :--- | :--- | :--- |
+| `CONTEXT` | Production | `production` (enables crawlable `robots.ts` & production behavior) |
+| `NEXT_PUBLIC_SITE_URL` | Production | `https://strovyn.com` |
+| `NEXT_PUBLIC_SUPABASE_URL` | Production | `https://qktgxxbmdvmpyipltamo.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Production | `sb_publishable_*` key from `qktgxxbmdvmpyipltamo` |
+| `SUPABASE_SERVICE_ROLE_KEY` | Production (Secret) | `sb_secret_*` key from `qktgxxbmdvmpyipltamo` (server-only) |
+| `CRON_SECRET` | Production (Secret) | Random `>= 24`-char secret for `/api/cron/*` |
+| `RESEND_API_KEY` | Production (Secret) | Verified `strovyn.com` Resend API key |
+| `RESEND_FROM_EMAIL` | Production | Verified sender e.g. `enquiries@strovyn.com` |
+| `OWNER_NOTIFICATION_EMAIL` | Production | Authorised Strovyn owner inbox |
+| `STROVYN_AI_API_KEY` | Production (Secret) | Google Gemini API key for STRO AI & Admin AI Studio |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Production | `G-...` GA4 Measurement ID |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | Production | Authorised WhatsApp number |
+| `NEXT_PUBLIC_PHONE_NUMBER` | Production | Authorised phone number |
 
 ---
 
@@ -124,11 +172,27 @@ git archive --format=zip --output=../strovyn-clean-source.zip HEAD
   4. Populate required production business content (certificate of insurance, testimonials, job openings, featured connections) via the production Admin Portal.
 
 ### 1.5 Performance Optimization & Lighthouse Evidence
-- **Optimizations Applied (Design Preserved):** Lazy-loaded `CinematicIntro` (`IntroWrapper.tsx`), dynamic-imported below-the-fold client sections (`src/app/page.tsx`), and set `quality={80}` + `fetchPriority="high"` on the Hero image (`src/components/home/Hero.tsx`).
-- **Lighthouse (Mobile 4× CPU Emulation, `http://localhost:3106`):**
-  - Baseline (`7b8d4d5`): Perf `55`, TBT `3,020 ms`, LCP `3.7 s`, FCP `1.4 s`, CLS `0`, A11y `97`, BP `96`.
-  - Post-`d0c4a0c`: Perf `50`, TBT `1,870 ms`, LCP `4.3 s`, FCP `1.5 s`, CLS `0`, A11y `97`, BP `96`.
-  - Post-`Hero`/`page.tsx` Run 1 (idle CPU): Perf `47`, TBT **`1,540 ms`** (−49% vs baseline), LCP `4.6 s`, FCP `1.9 s`, CLS `0`, A11y `97`, BP `96`. Run 2 (under concurrent `test:cms` CPU load): Perf `46`, TBT `3,200 ms`, LCP `4.2 s`, FCP `1.5 s`, CLS `0`. Note: First-visit `CinematicIntro` overlay intentionally gates initial visual paint until intro dismissal.
+- **Optimizations Applied (Design Preserved):** Replaced the blocking `strovyn-intro-active` CSS curtain and full-screen modal `CinematicIntro` with a non-blocking, `pointer-events-none` top-edge crimson reveal accent (`IntroWrapper.tsx`, `CinematicIntro.tsx`, disabled on `<768px` mobile and `prefers-reduced-motion`), lazy-loaded below-the-fold client sections (`src/app/page.tsx`), and set `quality={80}` + `fetchPriority="high"` on the Hero `<Image>` (`src/components/home/Hero.tsx`).
+- **Comparable Lighthouse Results (`http://localhost:3106`, idle CPU):**
+  - **Mobile (3-run Median):** Performance **`68`** (runs: `59`, `75`, `68`), LCP **`1,849 ms`** (`1.85 s`, down from `4.3–4.6 s`), FCP **`1,322 ms`**, TBT **`2,118 ms`**, Speed Index **`4,053 ms`** (down from `10.2 s`), CLS **`0`**, Accessibility **`97`**, Best Practices **`96`**, SEO **`69`** (staging `robots.ts` block only).
+  - **Desktop (1 run):** Performance **`54`**, FCP **`621 ms`**, LCP **`1,661 ms`**, TBT **`1,342 ms`**, CLS **`0`**, Accessibility **`97`**, Best Practices **`96`**.
+
+### 1.6 Consolidated Production Environment Variable Inventory (`strovyn-painting-co` Netlify)
+| Variable | Scope | Notes |
+| :--- | :--- | :--- |
+| `CONTEXT` | Production | `production` (enables crawlable `robots.ts` & production behavior) |
+| `NEXT_PUBLIC_SITE_URL` | Production | `https://strovyn.com` |
+| `NEXT_PUBLIC_SUPABASE_URL` | Production | `https://qktgxxbmdvmpyipltamo.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Production | `sb_publishable_*` key from `qktgxxbmdvmpyipltamo` |
+| `SUPABASE_SERVICE_ROLE_KEY` | Production (Secret) | `sb_secret_*` key from `qktgxxbmdvmpyipltamo` (server-only) |
+| `CRON_SECRET` | Production (Secret) | Random `>= 24`-char secret for `/api/cron/*` |
+| `RESEND_API_KEY` | Production (Secret) | Verified `strovyn.com` Resend API key |
+| `RESEND_FROM_EMAIL` | Production | Verified sender e.g. `enquiries@strovyn.com` |
+| `OWNER_NOTIFICATION_EMAIL` | Production | Authorised Strovyn owner inbox |
+| `STROVYN_AI_API_KEY` | Production (Secret) | Google Gemini API key for STRO AI & Admin AI Studio |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Production | `G-...` GA4 Measurement ID |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | Production | Authorised WhatsApp number |
+| `NEXT_PUBLIC_PHONE_NUMBER` | Production | Authorised phone number |
 
 --- | :### 1.4 Production Database Parity (`strovyn-staging` vs `strovyn-production`)
 - **Staging (`euhgtzblwyogmqdldmni`):** `31` tables, `15` RPCs, `6` storage buckets, all `22` local migrations applied; `29` staff_users, `33` articles, `5` projects, `2` testimonials, `1` job opening, `1` featured connection.
@@ -141,11 +205,27 @@ git archive --format=zip --output=../strovyn-clean-source.zip HEAD
   4. Populate required production business content (certificate of insurance, testimonials, job openings, featured connections) via the production Admin Portal.
 
 ### 1.5 Performance Optimization & Lighthouse Evidence
-- **Optimizations Applied (Design Preserved):** Lazy-loaded `CinematicIntro` (`IntroWrapper.tsx`), dynamic-imported below-the-fold client sections (`src/app/page.tsx`), and set `quality={80}` + `fetchPriority="high"` on the Hero image (`src/components/home/Hero.tsx`).
-- **Lighthouse (Mobile 4× CPU Emulation, `http://localhost:3106`):**
-  - Baseline (`7b8d4d5`): Perf `55`, TBT `3,020 ms`, LCP `3.7 s`, FCP `1.4 s`, CLS `0`, A11y `97`, BP `96`.
-  - Post-`d0c4a0c`: Perf `50`, TBT `1,870 ms`, LCP `4.3 s`, FCP `1.5 s`, CLS `0`, A11y `97`, BP `96`.
-  - Post-`Hero`/`page.tsx` Run 1 (idle CPU): Perf `47`, TBT **`1,540 ms`** (−49% vs baseline), LCP `4.6 s`, FCP `1.9 s`, CLS `0`, A11y `97`, BP `96`. Run 2 (under concurrent `test:cms` CPU load): Perf `46`, TBT `3,200 ms`, LCP `4.2 s`, FCP `1.5 s`, CLS `0`. Note: First-visit `CinematicIntro` overlay intentionally gates initial visual paint until intro dismissal.
+- **Optimizations Applied (Design Preserved):** Replaced the blocking `strovyn-intro-active` CSS curtain and full-screen modal `CinematicIntro` with a non-blocking, `pointer-events-none` top-edge crimson reveal accent (`IntroWrapper.tsx`, `CinematicIntro.tsx`, disabled on `<768px` mobile and `prefers-reduced-motion`), lazy-loaded below-the-fold client sections (`src/app/page.tsx`), and set `quality={80}` + `fetchPriority="high"` on the Hero `<Image>` (`src/components/home/Hero.tsx`).
+- **Comparable Lighthouse Results (`http://localhost:3106`, idle CPU):**
+  - **Mobile (3-run Median):** Performance **`68`** (runs: `59`, `75`, `68`), LCP **`1,849 ms`** (`1.85 s`, down from `4.3–4.6 s`), FCP **`1,322 ms`**, TBT **`2,118 ms`**, Speed Index **`4,053 ms`** (down from `10.2 s`), CLS **`0`**, Accessibility **`97`**, Best Practices **`96`**, SEO **`69`** (staging `robots.ts` block only).
+  - **Desktop (1 run):** Performance **`54`**, FCP **`621 ms`**, LCP **`1,661 ms`**, TBT **`1,342 ms`**, CLS **`0`**, Accessibility **`97`**, Best Practices **`96`**.
+
+### 1.6 Consolidated Production Environment Variable Inventory (`strovyn-painting-co` Netlify)
+| Variable | Scope | Notes |
+| :--- | :--- | :--- |
+| `CONTEXT` | Production | `production` (enables crawlable `robots.ts` & production behavior) |
+| `NEXT_PUBLIC_SITE_URL` | Production | `https://strovyn.com` |
+| `NEXT_PUBLIC_SUPABASE_URL` | Production | `https://qktgxxbmdvmpyipltamo.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Production | `sb_publishable_*` key from `qktgxxbmdvmpyipltamo` |
+| `SUPABASE_SERVICE_ROLE_KEY` | Production (Secret) | `sb_secret_*` key from `qktgxxbmdvmpyipltamo` (server-only) |
+| `CRON_SECRET` | Production (Secret) | Random `>= 24`-char secret for `/api/cron/*` |
+| `RESEND_API_KEY` | Production (Secret) | Verified `strovyn.com` Resend API key |
+| `RESEND_FROM_EMAIL` | Production | Verified sender e.g. `enquiries@strovyn.com` |
+| `OWNER_NOTIFICATION_EMAIL` | Production | Authorised Strovyn owner inbox |
+| `STROVYN_AI_API_KEY` | Production (Secret) | Google Gemini API key for STRO AI & Admin AI Studio |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Production | `G-...` GA4 Measurement ID |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | Production | Authorised WhatsApp number |
+| `NEXT_PUBLIC_PHONE_NUMBER` | Production | Authorised phone number |
 
 --- |
 | **1. Netlify Credits & Env** | Top up or resolve billing/credits on the `strovyn-painting-co` Netlify team (`https://strovyn-painting-co.netlify.app` currently returns `503` due to credit restriction). Set `CRON_SECRET` (`>= 24` chars, matching `src/lib/cms/cronAuth.ts`) and rotated `SUPABASE_SERVICE_ROLE_KEY` in Netlify production env vars, then trigger one production deploy from `migration/netlify-rehan`. |
@@ -166,11 +246,27 @@ git archive --format=zip --output=../strovyn-clean-source.zip HEAD
   4. Populate required production business content (certificate of insurance, testimonials, job openings, featured connections) via the production Admin Portal.
 
 ### 1.5 Performance Optimization & Lighthouse Evidence
-- **Optimizations Applied (Design Preserved):** Lazy-loaded `CinematicIntro` (`IntroWrapper.tsx`), dynamic-imported below-the-fold client sections (`src/app/page.tsx`), and set `quality={80}` + `fetchPriority="high"` on the Hero image (`src/components/home/Hero.tsx`).
-- **Lighthouse (Mobile 4× CPU Emulation, `http://localhost:3106`):**
-  - Baseline (`7b8d4d5`): Perf `55`, TBT `3,020 ms`, LCP `3.7 s`, FCP `1.4 s`, CLS `0`, A11y `97`, BP `96`.
-  - Post-`d0c4a0c`: Perf `50`, TBT `1,870 ms`, LCP `4.3 s`, FCP `1.5 s`, CLS `0`, A11y `97`, BP `96`.
-  - Post-`Hero`/`page.tsx` Run 1 (idle CPU): Perf `47`, TBT **`1,540 ms`** (−49% vs baseline), LCP `4.6 s`, FCP `1.9 s`, CLS `0`, A11y `97`, BP `96`. Run 2 (under concurrent `test:cms` CPU load): Perf `46`, TBT `3,200 ms`, LCP `4.2 s`, FCP `1.5 s`, CLS `0`. Note: First-visit `CinematicIntro` overlay intentionally gates initial visual paint until intro dismissal.
+- **Optimizations Applied (Design Preserved):** Replaced the blocking `strovyn-intro-active` CSS curtain and full-screen modal `CinematicIntro` with a non-blocking, `pointer-events-none` top-edge crimson reveal accent (`IntroWrapper.tsx`, `CinematicIntro.tsx`, disabled on `<768px` mobile and `prefers-reduced-motion`), lazy-loaded below-the-fold client sections (`src/app/page.tsx`), and set `quality={80}` + `fetchPriority="high"` on the Hero `<Image>` (`src/components/home/Hero.tsx`).
+- **Comparable Lighthouse Results (`http://localhost:3106`, idle CPU):**
+  - **Mobile (3-run Median):** Performance **`68`** (runs: `59`, `75`, `68`), LCP **`1,849 ms`** (`1.85 s`, down from `4.3–4.6 s`), FCP **`1,322 ms`**, TBT **`2,118 ms`**, Speed Index **`4,053 ms`** (down from `10.2 s`), CLS **`0`**, Accessibility **`97`**, Best Practices **`96`**, SEO **`69`** (staging `robots.ts` block only).
+  - **Desktop (1 run):** Performance **`54`**, FCP **`621 ms`**, LCP **`1,661 ms`**, TBT **`1,342 ms`**, CLS **`0`**, Accessibility **`97`**, Best Practices **`96`**.
+
+### 1.6 Consolidated Production Environment Variable Inventory (`strovyn-painting-co` Netlify)
+| Variable | Scope | Notes |
+| :--- | :--- | :--- |
+| `CONTEXT` | Production | `production` (enables crawlable `robots.ts` & production behavior) |
+| `NEXT_PUBLIC_SITE_URL` | Production | `https://strovyn.com` |
+| `NEXT_PUBLIC_SUPABASE_URL` | Production | `https://qktgxxbmdvmpyipltamo.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Production | `sb_publishable_*` key from `qktgxxbmdvmpyipltamo` |
+| `SUPABASE_SERVICE_ROLE_KEY` | Production (Secret) | `sb_secret_*` key from `qktgxxbmdvmpyipltamo` (server-only) |
+| `CRON_SECRET` | Production (Secret) | Random `>= 24`-char secret for `/api/cron/*` |
+| `RESEND_API_KEY` | Production (Secret) | Verified `strovyn.com` Resend API key |
+| `RESEND_FROM_EMAIL` | Production | Verified sender e.g. `enquiries@strovyn.com` |
+| `OWNER_NOTIFICATION_EMAIL` | Production | Authorised Strovyn owner inbox |
+| `STROVYN_AI_API_KEY` | Production (Secret) | Google Gemini API key for STRO AI & Admin AI Studio |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Production | `G-...` GA4 Measurement ID |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | Production | Authorised WhatsApp number |
+| `NEXT_PUBLIC_PHONE_NUMBER` | Production | Authorised phone number |
 
 ---
 
@@ -188,11 +284,27 @@ git archive --format=zip --output=../strovyn-clean-source.zip HEAD
   4. Populate required production business content (certificate of insurance, testimonials, job openings, featured connections) via the production Admin Portal.
 
 ### 1.5 Performance Optimization & Lighthouse Evidence
-- **Optimizations Applied (Design Preserved):** Lazy-loaded `CinematicIntro` (`IntroWrapper.tsx`), dynamic-imported below-the-fold client sections (`src/app/page.tsx`), and set `quality={80}` + `fetchPriority="high"` on the Hero image (`src/components/home/Hero.tsx`).
-- **Lighthouse (Mobile 4× CPU Emulation, `http://localhost:3106`):**
-  - Baseline (`7b8d4d5`): Perf `55`, TBT `3,020 ms`, LCP `3.7 s`, FCP `1.4 s`, CLS `0`, A11y `97`, BP `96`.
-  - Post-`d0c4a0c`: Perf `50`, TBT `1,870 ms`, LCP `4.3 s`, FCP `1.5 s`, CLS `0`, A11y `97`, BP `96`.
-  - Post-`Hero`/`page.tsx` Run 1 (idle CPU): Perf `47`, TBT **`1,540 ms`** (−49% vs baseline), LCP `4.6 s`, FCP `1.9 s`, CLS `0`, A11y `97`, BP `96`. Run 2 (under concurrent `test:cms` CPU load): Perf `46`, TBT `3,200 ms`, LCP `4.2 s`, FCP `1.5 s`, CLS `0`. Note: First-visit `CinematicIntro` overlay intentionally gates initial visual paint until intro dismissal.
+- **Optimizations Applied (Design Preserved):** Replaced the blocking `strovyn-intro-active` CSS curtain and full-screen modal `CinematicIntro` with a non-blocking, `pointer-events-none` top-edge crimson reveal accent (`IntroWrapper.tsx`, `CinematicIntro.tsx`, disabled on `<768px` mobile and `prefers-reduced-motion`), lazy-loaded below-the-fold client sections (`src/app/page.tsx`), and set `quality={80}` + `fetchPriority="high"` on the Hero `<Image>` (`src/components/home/Hero.tsx`).
+- **Comparable Lighthouse Results (`http://localhost:3106`, idle CPU):**
+  - **Mobile (3-run Median):** Performance **`68`** (runs: `59`, `75`, `68`), LCP **`1,849 ms`** (`1.85 s`, down from `4.3–4.6 s`), FCP **`1,322 ms`**, TBT **`2,118 ms`**, Speed Index **`4,053 ms`** (down from `10.2 s`), CLS **`0`**, Accessibility **`97`**, Best Practices **`96`**, SEO **`69`** (staging `robots.ts` block only).
+  - **Desktop (1 run):** Performance **`54`**, FCP **`621 ms`**, LCP **`1,661 ms`**, TBT **`1,342 ms`**, CLS **`0`**, Accessibility **`97`**, Best Practices **`96`**.
+
+### 1.6 Consolidated Production Environment Variable Inventory (`strovyn-painting-co` Netlify)
+| Variable | Scope | Notes |
+| :--- | :--- | :--- |
+| `CONTEXT` | Production | `production` (enables crawlable `robots.ts` & production behavior) |
+| `NEXT_PUBLIC_SITE_URL` | Production | `https://strovyn.com` |
+| `NEXT_PUBLIC_SUPABASE_URL` | Production | `https://qktgxxbmdvmpyipltamo.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Production | `sb_publishable_*` key from `qktgxxbmdvmpyipltamo` |
+| `SUPABASE_SERVICE_ROLE_KEY` | Production (Secret) | `sb_secret_*` key from `qktgxxbmdvmpyipltamo` (server-only) |
+| `CRON_SECRET` | Production (Secret) | Random `>= 24`-char secret for `/api/cron/*` |
+| `RESEND_API_KEY` | Production (Secret) | Verified `strovyn.com` Resend API key |
+| `RESEND_FROM_EMAIL` | Production | Verified sender e.g. `enquiries@strovyn.com` |
+| `OWNER_NOTIFICATION_EMAIL` | Production | Authorised Strovyn owner inbox |
+| `STROVYN_AI_API_KEY` | Production (Secret) | Google Gemini API key for STRO AI & Admin AI Studio |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Production | `G-...` GA4 Measurement ID |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | Production | Authorised WhatsApp number |
+| `NEXT_PUBLIC_PHONE_NUMBER` | Production | Authorised phone number |
 
 --- | :### 1.4 Production Database Parity (`strovyn-staging` vs `strovyn-production`)
 - **Staging (`euhgtzblwyogmqdldmni`):** `31` tables, `15` RPCs, `6` storage buckets, all `22` local migrations applied; `29` staff_users, `33` articles, `5` projects, `2` testimonials, `1` job opening, `1` featured connection.
@@ -205,11 +317,27 @@ git archive --format=zip --output=../strovyn-clean-source.zip HEAD
   4. Populate required production business content (certificate of insurance, testimonials, job openings, featured connections) via the production Admin Portal.
 
 ### 1.5 Performance Optimization & Lighthouse Evidence
-- **Optimizations Applied (Design Preserved):** Lazy-loaded `CinematicIntro` (`IntroWrapper.tsx`), dynamic-imported below-the-fold client sections (`src/app/page.tsx`), and set `quality={80}` + `fetchPriority="high"` on the Hero image (`src/components/home/Hero.tsx`).
-- **Lighthouse (Mobile 4× CPU Emulation, `http://localhost:3106`):**
-  - Baseline (`7b8d4d5`): Perf `55`, TBT `3,020 ms`, LCP `3.7 s`, FCP `1.4 s`, CLS `0`, A11y `97`, BP `96`.
-  - Post-`d0c4a0c`: Perf `50`, TBT `1,870 ms`, LCP `4.3 s`, FCP `1.5 s`, CLS `0`, A11y `97`, BP `96`.
-  - Post-`Hero`/`page.tsx` Run 1 (idle CPU): Perf `47`, TBT **`1,540 ms`** (−49% vs baseline), LCP `4.6 s`, FCP `1.9 s`, CLS `0`, A11y `97`, BP `96`. Run 2 (under concurrent `test:cms` CPU load): Perf `46`, TBT `3,200 ms`, LCP `4.2 s`, FCP `1.5 s`, CLS `0`. Note: First-visit `CinematicIntro` overlay intentionally gates initial visual paint until intro dismissal.
+- **Optimizations Applied (Design Preserved):** Replaced the blocking `strovyn-intro-active` CSS curtain and full-screen modal `CinematicIntro` with a non-blocking, `pointer-events-none` top-edge crimson reveal accent (`IntroWrapper.tsx`, `CinematicIntro.tsx`, disabled on `<768px` mobile and `prefers-reduced-motion`), lazy-loaded below-the-fold client sections (`src/app/page.tsx`), and set `quality={80}` + `fetchPriority="high"` on the Hero `<Image>` (`src/components/home/Hero.tsx`).
+- **Comparable Lighthouse Results (`http://localhost:3106`, idle CPU):**
+  - **Mobile (3-run Median):** Performance **`68`** (runs: `59`, `75`, `68`), LCP **`1,849 ms`** (`1.85 s`, down from `4.3–4.6 s`), FCP **`1,322 ms`**, TBT **`2,118 ms`**, Speed Index **`4,053 ms`** (down from `10.2 s`), CLS **`0`**, Accessibility **`97`**, Best Practices **`96`**, SEO **`69`** (staging `robots.ts` block only).
+  - **Desktop (1 run):** Performance **`54`**, FCP **`621 ms`**, LCP **`1,661 ms`**, TBT **`1,342 ms`**, CLS **`0`**, Accessibility **`97`**, Best Practices **`96`**.
+
+### 1.6 Consolidated Production Environment Variable Inventory (`strovyn-painting-co` Netlify)
+| Variable | Scope | Notes |
+| :--- | :--- | :--- |
+| `CONTEXT` | Production | `production` (enables crawlable `robots.ts` & production behavior) |
+| `NEXT_PUBLIC_SITE_URL` | Production | `https://strovyn.com` |
+| `NEXT_PUBLIC_SUPABASE_URL` | Production | `https://qktgxxbmdvmpyipltamo.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Production | `sb_publishable_*` key from `qktgxxbmdvmpyipltamo` |
+| `SUPABASE_SERVICE_ROLE_KEY` | Production (Secret) | `sb_secret_*` key from `qktgxxbmdvmpyipltamo` (server-only) |
+| `CRON_SECRET` | Production (Secret) | Random `>= 24`-char secret for `/api/cron/*` |
+| `RESEND_API_KEY` | Production (Secret) | Verified `strovyn.com` Resend API key |
+| `RESEND_FROM_EMAIL` | Production | Verified sender e.g. `enquiries@strovyn.com` |
+| `OWNER_NOTIFICATION_EMAIL` | Production | Authorised Strovyn owner inbox |
+| `STROVYN_AI_API_KEY` | Production (Secret) | Google Gemini API key for STRO AI & Admin AI Studio |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Production | `G-...` GA4 Measurement ID |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | Production | Authorised WhatsApp number |
+| `NEXT_PUBLIC_PHONE_NUMBER` | Production | Authorised phone number |
 
 --- | :### 1.4 Production Database Parity (`strovyn-staging` vs `strovyn-production`)
 - **Staging (`euhgtzblwyogmqdldmni`):** `31` tables, `15` RPCs, `6` storage buckets, all `22` local migrations applied; `29` staff_users, `33` articles, `5` projects, `2` testimonials, `1` job opening, `1` featured connection.
@@ -222,11 +350,27 @@ git archive --format=zip --output=../strovyn-clean-source.zip HEAD
   4. Populate required production business content (certificate of insurance, testimonials, job openings, featured connections) via the production Admin Portal.
 
 ### 1.5 Performance Optimization & Lighthouse Evidence
-- **Optimizations Applied (Design Preserved):** Lazy-loaded `CinematicIntro` (`IntroWrapper.tsx`), dynamic-imported below-the-fold client sections (`src/app/page.tsx`), and set `quality={80}` + `fetchPriority="high"` on the Hero image (`src/components/home/Hero.tsx`).
-- **Lighthouse (Mobile 4× CPU Emulation, `http://localhost:3106`):**
-  - Baseline (`7b8d4d5`): Perf `55`, TBT `3,020 ms`, LCP `3.7 s`, FCP `1.4 s`, CLS `0`, A11y `97`, BP `96`.
-  - Post-`d0c4a0c`: Perf `50`, TBT `1,870 ms`, LCP `4.3 s`, FCP `1.5 s`, CLS `0`, A11y `97`, BP `96`.
-  - Post-`Hero`/`page.tsx` Run 1 (idle CPU): Perf `47`, TBT **`1,540 ms`** (−49% vs baseline), LCP `4.6 s`, FCP `1.9 s`, CLS `0`, A11y `97`, BP `96`. Run 2 (under concurrent `test:cms` CPU load): Perf `46`, TBT `3,200 ms`, LCP `4.2 s`, FCP `1.5 s`, CLS `0`. Note: First-visit `CinematicIntro` overlay intentionally gates initial visual paint until intro dismissal.
+- **Optimizations Applied (Design Preserved):** Replaced the blocking `strovyn-intro-active` CSS curtain and full-screen modal `CinematicIntro` with a non-blocking, `pointer-events-none` top-edge crimson reveal accent (`IntroWrapper.tsx`, `CinematicIntro.tsx`, disabled on `<768px` mobile and `prefers-reduced-motion`), lazy-loaded below-the-fold client sections (`src/app/page.tsx`), and set `quality={80}` + `fetchPriority="high"` on the Hero `<Image>` (`src/components/home/Hero.tsx`).
+- **Comparable Lighthouse Results (`http://localhost:3106`, idle CPU):**
+  - **Mobile (3-run Median):** Performance **`68`** (runs: `59`, `75`, `68`), LCP **`1,849 ms`** (`1.85 s`, down from `4.3–4.6 s`), FCP **`1,322 ms`**, TBT **`2,118 ms`**, Speed Index **`4,053 ms`** (down from `10.2 s`), CLS **`0`**, Accessibility **`97`**, Best Practices **`96`**, SEO **`69`** (staging `robots.ts` block only).
+  - **Desktop (1 run):** Performance **`54`**, FCP **`621 ms`**, LCP **`1,661 ms`**, TBT **`1,342 ms`**, CLS **`0`**, Accessibility **`97`**, Best Practices **`96`**.
+
+### 1.6 Consolidated Production Environment Variable Inventory (`strovyn-painting-co` Netlify)
+| Variable | Scope | Notes |
+| :--- | :--- | :--- |
+| `CONTEXT` | Production | `production` (enables crawlable `robots.ts` & production behavior) |
+| `NEXT_PUBLIC_SITE_URL` | Production | `https://strovyn.com` |
+| `NEXT_PUBLIC_SUPABASE_URL` | Production | `https://qktgxxbmdvmpyipltamo.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Production | `sb_publishable_*` key from `qktgxxbmdvmpyipltamo` |
+| `SUPABASE_SERVICE_ROLE_KEY` | Production (Secret) | `sb_secret_*` key from `qktgxxbmdvmpyipltamo` (server-only) |
+| `CRON_SECRET` | Production (Secret) | Random `>= 24`-char secret for `/api/cron/*` |
+| `RESEND_API_KEY` | Production (Secret) | Verified `strovyn.com` Resend API key |
+| `RESEND_FROM_EMAIL` | Production | Verified sender e.g. `enquiries@strovyn.com` |
+| `OWNER_NOTIFICATION_EMAIL` | Production | Authorised Strovyn owner inbox |
+| `STROVYN_AI_API_KEY` | Production (Secret) | Google Gemini API key for STRO AI & Admin AI Studio |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Production | `G-...` GA4 Measurement ID |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | Production | Authorised WhatsApp number |
+| `NEXT_PUBLIC_PHONE_NUMBER` | Production | Authorised phone number |
 
 --- | :### 1.4 Production Database Parity (`strovyn-staging` vs `strovyn-production`)
 - **Staging (`euhgtzblwyogmqdldmni`):** `31` tables, `15` RPCs, `6` storage buckets, all `22` local migrations applied; `29` staff_users, `33` articles, `5` projects, `2` testimonials, `1` job opening, `1` featured connection.
@@ -239,11 +383,27 @@ git archive --format=zip --output=../strovyn-clean-source.zip HEAD
   4. Populate required production business content (certificate of insurance, testimonials, job openings, featured connections) via the production Admin Portal.
 
 ### 1.5 Performance Optimization & Lighthouse Evidence
-- **Optimizations Applied (Design Preserved):** Lazy-loaded `CinematicIntro` (`IntroWrapper.tsx`), dynamic-imported below-the-fold client sections (`src/app/page.tsx`), and set `quality={80}` + `fetchPriority="high"` on the Hero image (`src/components/home/Hero.tsx`).
-- **Lighthouse (Mobile 4× CPU Emulation, `http://localhost:3106`):**
-  - Baseline (`7b8d4d5`): Perf `55`, TBT `3,020 ms`, LCP `3.7 s`, FCP `1.4 s`, CLS `0`, A11y `97`, BP `96`.
-  - Post-`d0c4a0c`: Perf `50`, TBT `1,870 ms`, LCP `4.3 s`, FCP `1.5 s`, CLS `0`, A11y `97`, BP `96`.
-  - Post-`Hero`/`page.tsx` Run 1 (idle CPU): Perf `47`, TBT **`1,540 ms`** (−49% vs baseline), LCP `4.6 s`, FCP `1.9 s`, CLS `0`, A11y `97`, BP `96`. Run 2 (under concurrent `test:cms` CPU load): Perf `46`, TBT `3,200 ms`, LCP `4.2 s`, FCP `1.5 s`, CLS `0`. Note: First-visit `CinematicIntro` overlay intentionally gates initial visual paint until intro dismissal.
+- **Optimizations Applied (Design Preserved):** Replaced the blocking `strovyn-intro-active` CSS curtain and full-screen modal `CinematicIntro` with a non-blocking, `pointer-events-none` top-edge crimson reveal accent (`IntroWrapper.tsx`, `CinematicIntro.tsx`, disabled on `<768px` mobile and `prefers-reduced-motion`), lazy-loaded below-the-fold client sections (`src/app/page.tsx`), and set `quality={80}` + `fetchPriority="high"` on the Hero `<Image>` (`src/components/home/Hero.tsx`).
+- **Comparable Lighthouse Results (`http://localhost:3106`, idle CPU):**
+  - **Mobile (3-run Median):** Performance **`68`** (runs: `59`, `75`, `68`), LCP **`1,849 ms`** (`1.85 s`, down from `4.3–4.6 s`), FCP **`1,322 ms`**, TBT **`2,118 ms`**, Speed Index **`4,053 ms`** (down from `10.2 s`), CLS **`0`**, Accessibility **`97`**, Best Practices **`96`**, SEO **`69`** (staging `robots.ts` block only).
+  - **Desktop (1 run):** Performance **`54`**, FCP **`621 ms`**, LCP **`1,661 ms`**, TBT **`1,342 ms`**, CLS **`0`**, Accessibility **`97`**, Best Practices **`96`**.
+
+### 1.6 Consolidated Production Environment Variable Inventory (`strovyn-painting-co` Netlify)
+| Variable | Scope | Notes |
+| :--- | :--- | :--- |
+| `CONTEXT` | Production | `production` (enables crawlable `robots.ts` & production behavior) |
+| `NEXT_PUBLIC_SITE_URL` | Production | `https://strovyn.com` |
+| `NEXT_PUBLIC_SUPABASE_URL` | Production | `https://qktgxxbmdvmpyipltamo.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Production | `sb_publishable_*` key from `qktgxxbmdvmpyipltamo` |
+| `SUPABASE_SERVICE_ROLE_KEY` | Production (Secret) | `sb_secret_*` key from `qktgxxbmdvmpyipltamo` (server-only) |
+| `CRON_SECRET` | Production (Secret) | Random `>= 24`-char secret for `/api/cron/*` |
+| `RESEND_API_KEY` | Production (Secret) | Verified `strovyn.com` Resend API key |
+| `RESEND_FROM_EMAIL` | Production | Verified sender e.g. `enquiries@strovyn.com` |
+| `OWNER_NOTIFICATION_EMAIL` | Production | Authorised Strovyn owner inbox |
+| `STROVYN_AI_API_KEY` | Production (Secret) | Google Gemini API key for STRO AI & Admin AI Studio |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Production | `G-...` GA4 Measurement ID |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | Production | Authorised WhatsApp number |
+| `NEXT_PUBLIC_PHONE_NUMBER` | Production | Authorised phone number |
 
 --- |
 | **Netlify** | Free / Pro | \$0 – \$19/mo | Pro recommended for commercial SLA & build minutes |

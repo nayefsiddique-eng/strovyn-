@@ -9,7 +9,7 @@ import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics';
 import { COMPANY_INFO, WHATSAPP_DETAILS } from '@/lib/constants';
 import './globals.css';
 
-const THEME_INIT_SCRIPT = `(function(){try{var k='strovyn-theme';var s=localStorage.getItem(k);var t=(s==='light'||s==='dark')?s:(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');var r=document.documentElement;r.classList.toggle('dark',t==='dark');r.dataset.theme=t;r.style.colorScheme=t;if(location.pathname==='/'&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){r.dataset.strovynIntroState='eligible';r.classList.add('strovyn-intro-active');var f=function(){if(r.dataset.strovynIntroState==='eligible'){r.dataset.strovynIntroState='timed-out';r.classList.remove('strovyn-intro-active');}};document.addEventListener('DOMContentLoaded',function(){setTimeout(f,4000);},{once:true});setTimeout(f,10000);}}catch(e){document.documentElement.classList.add('dark');}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var k='strovyn-theme';var s=localStorage.getItem(k);var t=(s==='light'||s==='dark')?s:(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');var r=document.documentElement;r.classList.toggle('dark',t==='dark');r.dataset.theme=t;r.style.colorScheme=t;}catch(e){document.documentElement.classList.add('dark');}})();`;
 
 const CANONICAL_SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL || COMPANY_INFO.websiteUrl || 'https://strovyn.com'
@@ -64,12 +64,6 @@ export default function RootLayout({
       className={`${plusJakartaSans.variable} ${anton.variable} ${spaceMono.variable} h-full`}
     >
       <body className="min-h-full bg-[var(--background)] text-[var(--foreground)] font-sans antialiased flex flex-col transition-colors duration-200">
-        <style
-          dangerouslySetInnerHTML={{
-            __html:
-              'html.strovyn-intro-active{overflow:hidden}html.strovyn-intro-active::after{content:"";position:fixed;inset:0;z-index:9998;background:#F5F3EF;pointer-events:none}html.dark.strovyn-intro-active::after{background:#0A0A0A}',
-          }}
-        />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <script
           type="application/ld+json"

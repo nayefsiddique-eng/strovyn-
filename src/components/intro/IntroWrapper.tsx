@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import { prefersReducedMotion } from '@/lib/motion/gsapConfig';
@@ -10,46 +10,34 @@ const CinematicIntro = dynamic(
   { ssr: false }
 );
 
-const useIsomorphicLayoutEffect =
-  typeof window !== 'undefined' ? useLayoutEffect : useEffect;
-
 /**
- * Plays the cinematic intro immediately on eligible first-visit homepage loads
- * (coordinated with the pre-paint `strovyn-intro-active` class in layout.tsx so
- * the homepage never flashes before the intro appears), and skips returning visits.
+ * Non-blocking studio reveal accent on desktop homepage loads.
+ * Hero, primary CTA, and navigation remain immediately visible and interactive.
+ * Skipped on mobile (< 768px) and when prefers-reduced-motion is enabled.
  */
 export const IntroWrapper = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
   const [showIntro, setShowIntro] = useState(false);
   const hasEvaluatedRef = useRef(false);
 
-  useIsomorphicLayoutEffect(() => {
+  useEffect(() => {
     if (hasEvaluatedRef.current) return;
     hasEvaluatedRef.current = true;
-
-    const root = document.documentElement;
-    const state = root.dataset.strovynIntroState;
 
     if (
       pathname !== '/' ||
       prefersReducedMotion() ||
-      state === 'timed-out' ||
-      state === 'completed' ||
-      state !== 'eligible'
+      typeof window === 'undefined' ||
+      window.innerWidth < 768
     ) {
-      root.classList.remove('strovyn-intro-active');
       return;
     }
 
-    root.dataset.strovynIntroState = 'intro-visible';
-    setShowIntro(true);
+    const rafId = window.requestAnimationFrame(() => setShowIntro(true));
+    return () => window.cancelAnimationFrame(rafId);
   }, [pathname]);
 
   const handleEnter = useCallback(() => {
-    const root = document.documentElement;
-    root.dataset.strovynIntroState = 'completed';
-    root.classList.remove('strovyn-intro-active');
-    document.body.style.overflow = '';
     setShowIntro(false);
   }, []);
 
