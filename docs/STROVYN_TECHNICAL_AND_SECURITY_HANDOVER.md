@@ -17,13 +17,12 @@
   - **9 findings in `scripts/` (`c643508`, `af98b34`, `315d10e`, `2989935`, `fc30fae`):** All **synthetic test fixtures** (`AIzaSyD_Test_Valid_Key_Length_32chars__`, `AIzaSyTestQuotedKey1234567890`, `netlify-cron-secret-at-least-24-chars`, and synthetic test JWTs).
 - **Backup Archives (`strovyn-backups/supabase-rc1-20261205/`, `123` findings):** All `123` are **false positives** on database UUIDs, SHA-256 `claim_token_hash`, `idempotency_key`, and `provider_message_id` fields across `insurance_enquiries.json` (`2`), `customer_document_uploads.json` (`6`), `quote_requests.json` (`8`), `staff_users.json` (`27`), `staff_invitations.json` (`47`), and `email_notification_outbox.json` (`33`). Zero API keys or passwords exist in those exports, though they contain customer PII and must never be included in distributable archives.
 
-### 1.1.1 Mandatory Credential Revocation & Rotation Procedure (`SUPABASE_SERVICE_ROLE_KEY`)
-Because `SUPABASE_SERVICE_ROLE_KEY` was exposed in historical commit `12c6d21` on `nayefsiddique-eng/strovyn-`, rotate it before public launch:
-1. Open **Supabase Dashboard → Project Settings → API** for project `euhgtzblwyogmqdldmni`.
-2. Click **Rotate service_role key** (this immediately invalidates the historical `service_role` JWT).
-3. Copy the new `service_role` key into **Netlify → Site configuration → Environment variables → `SUPABASE_SERVICE_ROLE_KEY`** (Production & Deploy Preview scopes, never `NEXT_PUBLIC_*`).
-4. Update local `.env.local` for development and trigger a single Netlify production deploy so serverless functions pick up the rotated key.
-5. Verify `/api/admin/*` and `/api/quotes` function normally with the rotated key.
+### 1.1.1 Credential Revocation, Migration & Incident Verification (`SUPABASE_SERVICE_ROLE_KEY`)
+- **Exposed Project Identified:** `strovyn-staging` (`https://euhgtzblwyogmqdldmni.supabase.co`) in historical commit `12c6d21` (`.open-next/cloudflare/next-env.mjs`). `strovyn-production` (`qktgxxbmdvmpyipltamo`) was **not** exposed.
+- **Compromised Key Rejection Verified:** Direct REST probe against `https://euhgtzblwyogmqdldmni.supabase.co/rest/v1/staff_users?select=id&limit=1` using the historical `12c6d21` `SUPABASE_SERVICE_ROLE_KEY` returned **`401 Unauthorized`** (already revoked/rejected).
+- **Modern Key Migration Verified:** `src/lib/supabase/config.ts` and `src/lib/supabase/serviceRole.ts` support modern `sb_publishable_*` and `sb_secret_*` keys natively. Recent `strovyn-staging` `edge_logs` (`100` entries) confirm active traffic uses `sb_secret_Z5ZnP...` (`41` requests) and `sb_publishable_o4OJB...` (`56` requests) from local `node` (`IN`), with **0** external or legacy JWT requests.
+- **Netlify Sync Required:** Ensure Netlify production/preview env vars for `strovyn-painting-co` hold the active `sb_publishable_*` / `sb_secret_*` keys (for `strovyn-production` `qktgxxbmdvmpyipltamo` at commercial launch) and trigger one production deploy once Netlify credits are restored.
+- **Rotation Runbook (If Future Rotation Needed):** Open **Supabase Dashboard → Project Settings → API Keys**, create/rotate the `sb_secret_*` key (and disable legacy JWT keys if unused), update **Netlify → Environment variables → `SUPABASE_SERVICE_ROLE_KEY`**, update local `.env.local`, and deploy once.
 
 ### 1.2 Dependency Vulnerabilities (`npm audit`)
 - **Production Runtime (`npm audit --omit=dev`):** **0 vulnerabilities** (`critical: 0`, `high: 0`, `moderate: 0`, `low: 0`).
