@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: 'Careers & Craftsmanship Guild',
   description:
     'Career opportunities and expressions of interest for experienced residential, commercial, and heritage painters across Greater Adelaide, SA.',
+  alternates: { canonical: '/careers' },
   openGraph: {
     title: 'Careers & Craftsmanship Guild | Strovyn Painting Co.',
     description:

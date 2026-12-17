@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: 'About Strovyn Painting Co. | Adelaide Painters',
   description:
     'Learn about Strovyn Painting Co. in Adelaide, South Australia — patient surface preparation, tidy worksites, and lasting interior, exterior, and heritage painting.',
+  alternates: { canonical: '/about' },
 };
 
 export default function AboutPage() {

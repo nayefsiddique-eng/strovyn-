@@ -29,7 +29,6 @@ const companyLinks = [
 
 export const Footer: React.FC<FooterProps> = ({ className }) => {
   const [adelaideTime, setAdelaideTime] = useState<string>("");
-  const [legalNotice, setLegalNotice] = useState<"privacy" | "terms" | null>(null);
 
   useEffect(() => {
     const updateClock = () => {
@@ -201,33 +200,17 @@ export const Footer: React.FC<FooterProps> = ({ className }) => {
             {COMPANY_INFO.abn ? ` · ABN ${COMPANY_INFO.abn}` : ""}. All rights reserved.
           </p>
           <div className="flex items-center gap-5 font-mono text-[10px] uppercase tracking-[0.18em]">
-            <button
-              type="button"
-              onClick={() => setLegalNotice((p) => (p === "privacy" ? null : "privacy"))}
-              className="hover:text-[#20211F] dark:hover:text-white cursor-pointer"
-            >
+            <Link href="/privacy" className="hover:text-[#20211F] dark:hover:text-white">
               Privacy
-            </button>
-            <button
-              type="button"
-              onClick={() => setLegalNotice((p) => (p === "terms" ? null : "terms"))}
-              className="hover:text-[#20211F] dark:hover:text-white cursor-pointer"
-            >
+            </Link>
+            <Link href="/terms" className="hover:text-[#20211F] dark:hover:text-white">
               Terms
-            </button>
+            </Link>
             <Link href="/admin" className="hover:text-[#20211F] dark:hover:text-white">
               Staff Portal
             </Link>
           </div>
         </div>
-
-        {legalNotice && (
-          <div className="mt-4 p-4 border border-black/10 dark:border-white/10 bg-[#FFFFFF] dark:bg-[#141414] text-xs text-[#67645F] dark:text-zinc-400 leading-relaxed">
-            {legalNotice === "privacy"
-              ? "Contact, quotation, career application, feedback, uploaded photos/documents, and STRO AI enquiries are used solely by Strovyn Painting Co. (ABN 50 847 246 528) to assess and respond to your enquiry in Adelaide, SA. Data is hosted via Netlify, Supabase, Resend, and Google Gemini with strict access controls; unclaimed temporary uploads expire automatically after 2 hours, and staff portal sessions use essential authentication cookies only."
-              : "All painting scopes, colour specifications, and timeframes are confirmed in writing following an on-site walkthrough."}
-          </div>
-        )}
       </div>
     </footer>
   );

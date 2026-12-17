@@ -5,6 +5,7 @@ import { Header, Footer } from '@/components/layout';
 import { PublicConversionWidgets } from '@/components/floating/PublicConversionWidgets';
 import { IntroWrapper } from '@/components/intro';
 import { ThemeProvider } from '@/components/theme/ThemeProvider';
+import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics';
 import { COMPANY_INFO, WHATSAPP_DETAILS } from '@/lib/constants';
 import './globals.css';
 
@@ -37,6 +38,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     siteName: 'Strovyn Painting Co.',
+    title: 'Strovyn Painting Co. | Adelaide Residential & Commercial Painters',
+    description:
+      'Interior, exterior, commercial, and heritage painting across Adelaide, South Australia.',
+    images: ['/images/painting/hero-painting-craft.jpg'],
+  },
+  twitter: {
+    card: 'summary_large_image',
     title: 'Strovyn Painting Co. | Adelaide Residential & Commercial Painters',
     description:
       'Interior, exterior, commercial, and heritage painting across Adelaide, South Australia.',
@@ -77,14 +85,30 @@ export default function RootLayout({
                 COMPANY_INFO.socialMedia.facebook,
                 COMPANY_INFO.socialMedia.instagram,
               ].filter(Boolean),
-              areaServed: {
-                '@type': 'City',
-                name: 'Adelaide',
-                containedInPlace: {
-                  '@type': 'State',
-                  name: 'South Australia',
+              areaServed: [
+                {
+                  '@type': 'City',
+                  name: 'Adelaide',
+                  containedInPlace: {
+                    '@type': 'State',
+                    name: 'South Australia',
+                  },
                 },
-              },
+                ...[
+                  'North Adelaide',
+                  'Norwood',
+                  'Unley',
+                  'Burnside',
+                  'Glenelg',
+                  'Prospect',
+                  'Mitcham',
+                  'Adelaide Hills',
+                  'Marion',
+                ].map((suburb) => ({
+                  '@type': 'Place',
+                  name: `${suburb}, SA`,
+                })),
+              ],
               address: {
                 '@type': 'PostalAddress',
                 addressLocality: 'Adelaide',
@@ -101,6 +125,7 @@ export default function RootLayout({
           </div>
           <Footer />
           <PublicConversionWidgets />
+          <GoogleAnalytics />
         </ThemeProvider>
       </body>
     </html>

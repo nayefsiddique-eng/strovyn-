@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: 'Request a Quotation & Adelaide Consultation',
   description:
     'Request a quotation or book an on-site substrate consultation across Greater Adelaide with Strovyn Painting Co. (WhatsApp: 0406 646 061).',
+  alternates: { canonical: '/contact' },
   openGraph: {
     title: 'Request a Quotation & Adelaide Consultation | Strovyn Painting Co.',
     description:

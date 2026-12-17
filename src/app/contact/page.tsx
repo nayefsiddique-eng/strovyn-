@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/Textarea';
 import { Select } from '@/components/ui/Select';
 import { PageHero } from '@/components/layout/PageHero';
 import { COMPANY_INFO, WHATSAPP_DETAILS } from '@/lib/constants';
+import { trackStrovynEvent } from '@/lib/analytics';
 import {
   DESIGN_PREVIEW_FORM_NOTICE,
   IS_CLIENT_DESIGN_PREVIEW,
@@ -181,6 +182,7 @@ function ContactFormContent() {
       }
 
       idempotencyKeyRef.current = '';
+      trackStrovynEvent('generate_lead', { form_type: 'quote_request', service_required: formState.serviceRequired, property_type: formState.propertyType });
       setSubmitted(true);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Submission error. Please verify fields.';

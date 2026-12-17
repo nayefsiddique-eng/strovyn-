@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
+import { trackStrovynEvent } from '@/lib/analytics';
 
 export default function FeedbackPage() {
   const [formState, setFormState] = useState({
@@ -55,6 +56,7 @@ export default function FeedbackPage() {
       }
 
       idempotencyKeyRef.current = '';
+      trackStrovynEvent('feedback_submit', { rating: formState.rating });
       setSubmitted(true);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Submission error. Please try again.';

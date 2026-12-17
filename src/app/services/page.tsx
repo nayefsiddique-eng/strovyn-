@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   title: 'Painting Services Adelaide',
   description:
     'Interior house painting, exterior facade painting, decorative finishes, heritage home restoration, and commercial painting across Adelaide SA.',
+  alternates: { canonical: '/services' },
 };
 
 export default function ServicesPage() {

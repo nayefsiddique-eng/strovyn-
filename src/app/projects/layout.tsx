@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: 'Painting Portfolio & Projects',
   description:
     'Selected Adelaide residential, commercial, and heritage painting projects, surface finishing studies, and coating schedules across Greater Adelaide, South Australia.',
+  alternates: { canonical: '/projects' },
   openGraph: {
     title: 'Painting Portfolio & Projects | Strovyn Painting Co.',
     description:

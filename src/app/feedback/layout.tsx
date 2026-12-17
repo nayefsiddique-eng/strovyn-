@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: 'Client Feedback & Project Evaluation',
   description:
     'Submit client project evaluations and craftsmanship feedback for Strovyn Painting Co. across Greater Adelaide, South Australia.',
+  alternates: { canonical: '/feedback' },
   openGraph: {
     title: 'Client Feedback & Project Evaluation | Strovyn Painting Co.',
     description:

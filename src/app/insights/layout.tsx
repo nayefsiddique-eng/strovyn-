@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: 'Painting Insights & Coatings Science',
   description:
     'Technical field notes on Level 5 plaster preparation, mineral silicate chemistry, decorative lime plasters, and premium painting finishes.',
+  alternates: { canonical: '/insights' },
   openGraph: {
     title: 'Painting Insights & Coatings Science | Strovyn Painting Co.',
     description:
