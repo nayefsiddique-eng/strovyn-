@@ -414,14 +414,11 @@ function makeMediaFormReq(url, fileBuffer, fileName, mimeType, altText, articleI
   form.append('file', new File([fileBuffer], fileName, { type: mimeType }));
   form.append('altText', altText);
   if (articleId) form.append('articleId', articleId);
-  return {
+  return new Request(url, {
     method: 'POST',
-    url,
     headers: new Headers({ host: 'strovyn.com', origin: 'https://strovyn.com' }),
-    async formData() {
-      return form;
-    },
-  };
+    body: form,
+  });
 }
 
 async function queryAnonPublicVisible(db, articleId) {
