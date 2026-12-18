@@ -426,14 +426,7 @@ function makeMediaFormReq(method, url, fileBuffer, fileName, mimeType, altText, 
   const headers = new Headers();
   if (host) headers.set('host', host);
   if (origin) headers.set('origin', origin);
-  return {
-    method,
-    url,
-    headers,
-    async formData() {
-      return form;
-    },
-  };
+  return new Request(url, { method, headers, body: form });
 }
 
 async function run() {
