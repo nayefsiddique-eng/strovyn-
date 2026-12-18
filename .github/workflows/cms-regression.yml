@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - migration/netlify-rehan
+      - hardening/hostinger-preflight
   workflow_dispatch:
 
 jobs:
@@ -34,6 +35,9 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://euhgtzblwyogmqdldmni.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder-ci-anon-key' }}
+
+      - name: Test streaming request body security
+        run: node --experimental-strip-types scripts/test-request-body-limits.mjs
 
       - name: Run all 8 CMS regression suites
         run: npm run test:cms
