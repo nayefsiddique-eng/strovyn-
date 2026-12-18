@@ -408,17 +408,8 @@ function makeReq(method, url, body, { origin = 'https://strovyn.com', host = 'st
   if (host) headers.set('host', host);
   if (origin) headers.set('origin', origin);
   const rawBody = body === undefined ? null : typeof body === 'string' ? body : JSON.stringify(body);
-  return {
-    method,
-    url,
-    headers,
-    async json() {
-      return rawBody ? JSON.parse(rawBody) : null;
-    },
-    async text() {
-      return rawBody ?? '';
-    },
-  };
+  if (rawBody !== null) headers.set('content-type', 'application/json');
+  return new Request(url, { method, headers, body: rawBody });
 }
 
 function makeMediaFormReq(method, url, fileBuffer, fileName, mimeType, altText, articleId, { origin = 'https://strovyn.com', host = 'strovyn.com' } = {}) {
