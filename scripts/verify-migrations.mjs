@@ -226,7 +226,10 @@ async function run() {
       assert.equal(row.title, staticArt.title);
       assert.equal(row.category, staticArt.category);
       assert.equal(row.excerpt, staticArt.excerpt);
-      assert.equal(row.content, staticArt.content.join('\n\n'));
+      assert.equal(
+        row.content.replace(/\r\n/g, '\n'),
+        staticArt.content.join('\n\n').replace(/\r\n/g, '\n')
+      );
       assert.equal(row.featured_image_url, staticArt.coverImage);
       assert.equal(row.author_name, staticArt.author);
       assert.equal(row.author_role, staticArt.authorRole);

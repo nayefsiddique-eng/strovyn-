@@ -83,6 +83,22 @@ export function validateUploadFile(
     };
   }
 
+  // 3b. Reject image polyglots containing embedded script/HTML/PHP markers
+  if (detectedType.startsWith('image/')) {
+    const headSample = buffer.subarray(0, Math.min(buffer.length, 65536)).toString('latin1').toLowerCase();
+    if (
+      headSample.includes('<script') ||
+      headSample.includes('<?php') ||
+      headSample.includes('<!doctype html') ||
+      headSample.includes('<html')
+    ) {
+      return {
+        valid: false,
+        error: 'Image file contains disallowed embedded script or markup content',
+      };
+    }
+  }
+
   // 4. Sanitize extension mapping
   const EXT_MAP: Record<string, string> = {
     'image/jpeg': '.jpg',

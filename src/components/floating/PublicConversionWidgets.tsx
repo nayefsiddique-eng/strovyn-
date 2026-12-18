@@ -28,10 +28,10 @@ export const PublicConversionWidgets: React.FC = () => {
       cancelIdleCallback?: (id: number) => void;
     };
     if (w.requestIdleCallback) {
-      const id = w.requestIdleCallback(() => setMountAi(true), { timeout: 1500 });
+      const id = w.requestIdleCallback(() => setMountAi(true), { timeout: 2500 });
       return () => w.cancelIdleCallback?.(id);
     }
-    const timer = window.setTimeout(() => setMountAi(true), 800);
+    const timer = window.setTimeout(() => setMountAi(true), 1500);
     return () => window.clearTimeout(timer);
   }, [pathname]);
 
