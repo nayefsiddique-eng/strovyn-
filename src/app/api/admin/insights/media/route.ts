@@ -13,7 +13,7 @@ import {
 } from '@/lib/cms/mediaService';
 import { requireStaffSession } from '@/lib/cms/staffAuth';
 import { UuidParamSchema } from '@/lib/cms/validators';
-import { readJsonBodyWithLimit } from '@/lib/security/requestLimits';
+import { readBodyWithLimit, readJsonBodyWithLimit } from '@/lib/security/requestLimits';
 
 export async function GET(req: Request) {
   try {
@@ -49,22 +49,17 @@ export async function POST(req: Request) {
     await enforceCmsRateLimit(req, 'media_upload', 30, 300_000);
     const staff = await requireStaffSession({ action: 'media:upload' });
 
-    const contentLengthHeader = req.headers.get('content-length');
-    if (contentLengthHeader !== null) {
-      const declaredLen = Number(contentLengthHeader);
-      // Allow modest multipart wrapper overhead beyond 5MB image payload
-      if (Number.isFinite(declaredLen) && declaredLen > MAX_EDITORIAL_IMAGE_BYTES + 256 * 1024) {
-        throw new EditorialHttpError(
-          413,
-          'PAYLOAD_TOO_LARGE',
-          'Uploaded media payload exceeds maximum allowed size.'
-        );
-      }
+    const bounded = await readBodyWithLimit(req, MAX_EDITORIAL_IMAGE_BYTES + 256 * 1024);
+    if (!bounded.ok) {
+      throw new EditorialHttpError(bounded.status, bounded.status === 413 ? 'PAYLOAD_TOO_LARGE' : 'BAD_REQUEST', bounded.error);
     }
-
     let formData: FormData;
     try {
-      formData = await req.formData();
+      formData = await new Request(req.url, {
+        method: 'POST',
+        headers: { 'Content-Type': req.headers.get('content-type') || '' },
+        body: bounded.bytes,
+      }).formData();
     } catch {
       throw new EditorialHttpError(400, 'BAD_REQUEST', 'Malformed multipart form upload.');
     }
