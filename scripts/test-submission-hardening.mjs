@@ -901,15 +901,14 @@ async function run() {
       form.append('slug', 'the-north-adelaide-residence');
       form.append('type', 'hero');
       form.append('url', directUrl);
-      const req = {
-        headers: new Headers({
+      const req = new Request('https://strovyn.com/api/admin/photos', {
+        method: 'POST',
+        headers: {
           host: 'strovyn.com',
           origin: 'https://strovyn.com',
-        }),
-        async formData() {
-          return form;
         },
-      };
+        body: form,
+      });
       return photosRoute.POST(req);
     }
 

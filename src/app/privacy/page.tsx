@@ -47,7 +47,7 @@ export default function PrivacyPolicyPage() {
             Your enquiry details are used solely to assess your painting or recruitment request,
             arrange site inspections, prepare written quotations, and send transactional email
             acknowledgements. Application data is hosted on Supabase (with row-level security and
-            private storage buckets for uploaded files) and delivered via Netlify and Resend.
+            private storage buckets for uploaded files) and delivered via managed cloud hosting and Resend.
             Unclaimed temporary uploads expire automatically after 2 hours.
           </p>
         </section>
