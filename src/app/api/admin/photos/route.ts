@@ -16,6 +16,7 @@ import {
   invalidateSession,
 } from '@/lib/security/auth';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { readBodyWithLimit, readJsonBodyWithLimit } from '@/lib/security/requestLimits';
 import { validateUploadFile } from '@/lib/security/fileValidation';
 import { resolveAuthenticatedStaff, StaffAuthError } from '@/lib/cms/staffAuth';
 import {
@@ -165,12 +166,11 @@ export async function POST(req: Request) {
 
   // 1. JSON Actions: Login & Logout
   if (contentType.includes('application/json')) {
-    let body: Record<string, unknown>;
-    try {
-      body = await req.json();
-    } catch {
-      return NextResponse.json({ success: false, error: 'Invalid JSON request format' }, { status: 400 });
+    const parsed = await readJsonBodyWithLimit(req, 16 * 1024);
+    if (!parsed.ok || !parsed.data || typeof parsed.data !== 'object' || Array.isArray(parsed.data)) {
+      return NextResponse.json({ success: false, error: parsed.error || 'Invalid JSON request format' }, { status: parsed.status || 400 });
     }
+    const body = parsed.data as Record<string, unknown>;
 
     // LOGIN ACTION
     if (body.action === 'login') {
@@ -234,11 +234,22 @@ export async function POST(req: Request) {
 
   // 3. Handle File Upload & Photo Replacement
   try {
-    const formData = await req.formData();
+    const bounded = await readBodyWithLimit(req, 11 * 1024 * 1024);
+    if (!bounded.ok) {
+      return NextResponse.json({ success: false, error: bounded.error }, { status: bounded.status });
+    }
+    let formData: FormData;
+    try {
+      formData = await new Request(req.url, {
+        method: 'POST', headers: { 'Content-Type': contentType }, body: bounded.bytes,
+      }).formData();
+    } catch {
+      return NextResponse.json({ success: false, error: 'Invalid multipart form data' }, { status: 400 });
+    }
     const slug = formData.get('slug') as string | null;
     const type = formData.get('type') as 'hero' | 'gallery' | null;
     const indexStr = formData.get('index') as string | null;
-    const file = formData.get('file') as File | null;
+    const file = formData.get('file');
     const directUrl = formData.get('url') as string | null;
 
     if (!slug) {
@@ -252,7 +263,13 @@ export async function POST(req: Request) {
 
     let finalImageUrl = '';
 
-    if (file) {
+    if (file !== null) {
+      if (!(file instanceof File)) {
+        return NextResponse.json({ success: false, error: 'Invalid image file.' }, { status: 400 });
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        return NextResponse.json({ success: false, error: 'Image exceeds 10MB.' }, { status: 413 });
+      }
       const allowedImageMimes = ['image/jpeg', 'image/png', 'image/webp'];
       const fileBuffer = Buffer.from(await file.arrayBuffer());
 
