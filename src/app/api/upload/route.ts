@@ -6,6 +6,7 @@ import {
   isServiceRoleConfigured,
 } from '@/lib/supabase/serviceRole';
 import { validateUploadFile } from '@/lib/security/fileValidation';
+import { readBodyWithLimit } from '@/lib/security/requestLimits';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
 import path from 'path';
 import fs from 'fs';
@@ -42,18 +43,42 @@ export async function POST(req: Request) {
       );
     }
 
-    const formData = await req.formData();
-    const file = formData.get('file') as File | null;
+    const contentType = req.headers.get('content-type') || '';
+    if (!/^multipart\/form-data(?:;|$)/i.test(contentType)) {
+      return NextResponse.json({ success: false, error: 'Expected multipart form data.' }, { status: 415 });
+    }
+
+    // Cap the whole multipart request (including field and boundary overhead)
+    // before parsing or allocating file buffers.
+    const bounded = await readBodyWithLimit(req, MAX_FILE_SIZE + 1024 * 1024);
+    if (!bounded.ok) {
+      return NextResponse.json({ success: false, error: bounded.error }, { status: bounded.status });
+    }
+    let formData: FormData;
+    try {
+      formData = await new Request(req.url, {
+        method: 'POST',
+        headers: { 'Content-Type': contentType },
+        body: bounded.bytes,
+      }).formData();
+    } catch {
+      return NextResponse.json({ success: false, error: 'Invalid multipart form data.' }, { status: 400 });
+    }
+    const file = formData.get('file');
     const categoryRaw = formData.get('category') as string | null;
 
-    if (!file) {
+    if (!(file instanceof File)) {
       return NextResponse.json({ success: false, error: 'No file provided.' }, { status: 400 });
     }
 
     // Customer documents and CVs go to the private bucket 'customer-documents'
     const category = categoryRaw === 'resumes' ? 'resumes' : 'documents';
 
-    // 2. Validate Extension, Size, and Magic Bytes
+    if (file.size > MAX_FILE_SIZE) {
+      return NextResponse.json({ success: false, error: 'File size exceeds 15MB.' }, { status: 413 });
+    }
+
+    // 2. Validate size and magic bytes
     const fileBuffer = Buffer.from(await file.arrayBuffer());
     const validation = validateUploadFile(
       fileBuffer,
