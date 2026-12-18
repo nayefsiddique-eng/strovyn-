@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import { readJsonBodyWithLimit, readBodyWithLimit } from '../src/lib/security/requestLimits.ts';
+const post = (body, headers={}) => new Request('https://example.test', {method:'POST',body,headers,duplex:'half'});
+assert.deepEqual(await readJsonBodyWithLimit(post('{"ok":true}'),32),{ok:true,data:{ok:true}});
+assert.equal((await readJsonBodyWithLimit(post('a'.repeat(33)),32)).status,413);
+assert.equal((await readJsonBodyWithLimit(post('x',{'Content-Length':'999'}),32)).status,413);
+assert.equal((await readJsonBodyWithLimit(post('x',{'Content-Length':'invalid'}),32)).status,400);
+assert.equal((await readJsonBodyWithLimit(post('  '),32)).status,400);
+assert.equal((await readJsonBodyWithLimit(post('{"x":'),32)).status,400);
+assert.equal((await readJsonBodyWithLimit(post(new Uint8Array([0xc3,0x28])),32)).status,400);
+let canceled=false;
+const stream=new ReadableStream({pull(c){c.enqueue(new Uint8Array(20))},cancel(){canceled=true}});
+assert.equal((await readBodyWithLimit(post(stream),32)).status,413);
+assert.equal(canceled,true);
+assert.deepEqual(await readBodyWithLimit(post(new Uint8Array([1,2,3])),3),{ok:true,bytes:new Uint8Array([1,2,3])});
+console.log('9 bounded-body security assertions passed');
