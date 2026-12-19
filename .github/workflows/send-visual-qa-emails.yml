@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      RESEND_VISUAL_QA_KEY: ${{ secrets.RESEND_VISUAL_QA_KEY }}
+      RESEND_VISUAL_QA_KEY: ${{ secrets.RESEND_VISUAL_QA_KEY || secrets.STROVYN_VISUAL_QA }}
       RESEND_FROM_EMAIL: "STROVYN Painting Co. <noreply@strovyn.com>"
     steps:
       - name: Checkout release/netlify-v1.0.0
