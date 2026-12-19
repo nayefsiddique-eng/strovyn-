@@ -104,7 +104,7 @@ jobs:
                 if (!v.value) { console.error("Missing env value for", v.key); process.exit(1); }
                 const body = [{
                   key: v.key,
-                  scopes: ["builds", "functions", "runtime", "post_processing"],
+                  scopes: v.secret ? ["builds", "functions", "runtime"] : ["builds", "functions", "runtime", "post_processing"],
                   values: [
                     { value: v.value, context: "deploy-preview" },
                     { value: v.value, context: "branch-deploy" }
