@@ -2,7 +2,7 @@ import { escapeHtml } from '@/lib/security/escapeHtml';
 
 const SITE_URL = 'https://strovyn.com';
 const LOGO_URL =
-  'https://qktgxxbmdvmpyipltamo.supabase.co/storage/v1/object/public/project-photos/brand/strovyn-logo-dark.png';
+  'https://qktgxxbmdvmpyipltamo.supabase.co/storage/v1/object/public/project-photos/brand/strovyn-logo.png';
 const BUSINESS_EMAIL = 'strovyn@gmail.com';
 const BUSINESS_PHONE = '+61 406 646 061';
 const BUSINESS_LOCATION = 'Adelaide, South Australia';
@@ -188,7 +188,7 @@ function renderBrandedEmailLayout(opts: {
                 <tr>
                   <td align="left" valign="middle">
                     <a href="${SITE_URL}" style="text-decoration:none;color:#F6F4F0;display:inline-block;">
-                      <img src="${LOGO_URL}" alt="STROVYN — A New Standard In Innovation" width="156" style="display:block;width:156px;max-width:100%;height:auto;border:0;font-family:${SANS_FONT};font-size:18px;font-weight:700;letter-spacing:0.04em;color:#F6F4F0;" />
+                      <img src="${LOGO_URL}" alt="STROVYN — A New Standard In Innovation" width="144" style="display:block;width:144px;max-width:100%;height:auto;border:0;font-family:${SANS_FONT};font-size:18px;font-weight:700;letter-spacing:0.04em;color:#F6F4F0;" />
                     </a>
                   </td>
                   <td align="right" valign="middle" class="email-loc" style="font-family:${SANS_FONT};font-size:11px;font-weight:500;letter-spacing:0.03em;color:#C9C3B9;">
