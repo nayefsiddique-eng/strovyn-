@@ -118,7 +118,7 @@ jobs:
               const site = await res.json();
               const pubId = site.published_deploy && site.published_deploy.id;
               console.log("POST_DEPLOY_PUBLISHED_ID:", pubId);
-              if (mode !== "prod" && pubId !== "6accd13e3eee587eeda712ee") {
+              if (mode !== "prod" && pubId !== "6b265a9dbf7e442b4ebc7195") {
                 console.error("ERROR: Draft mode altered published deploy!");
                 process.exit(1);
               }
