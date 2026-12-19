@@ -12,6 +12,54 @@ import {
   type EditorialRole,
   type StaffProfile,
 } from './roles';
+import {
+  sendNotificationEmail,
+  type ResendSendClient,
+} from '@/lib/resend/client';
+import {
+  buildStaffAccountDeactivatedEmail,
+  buildStaffPasswordChangedEmail,
+  buildStaffRoleChangedEmail,
+} from '@/lib/resend/templates';
+
+export interface StaffLifecycleEmailDeps {
+  sendEmail?: typeof sendNotificationEmail;
+  resendClient?: ResendSendClient | null;
+  retryDelayMs?: number;
+}
+
+async function dispatchStaffLifecycleEmail(
+  params: {
+    to: string;
+    subject: string;
+    html: string;
+    text?: string;
+    idempotencyKey: string;
+  },
+  deps?: StaffLifecycleEmailDeps
+): Promise<void> {
+  const sender = deps?.sendEmail ?? sendNotificationEmail;
+  try {
+    await sender(
+      {
+        to: params.to,
+        subject: params.subject,
+        html: params.html,
+        text: params.text,
+        idempotencyKey: params.idempotencyKey,
+      },
+      {
+        resendClient: deps?.resendClient,
+        retryDelayMs: deps?.retryDelayMs,
+      }
+    );
+  } catch (err) {
+    console.warn(
+      '[STAFF EMAIL] Non-fatal lifecycle email failure:',
+      err instanceof Error ? err.message : String(err)
+    );
+  }
+}
 
 export type StaffInvitationStatus = 'pending' | 'accepted' | 'revoked' | 'expired';
 
@@ -480,7 +528,8 @@ export async function updateStaffMember(
   actor: StaffProfile,
   targetStaffId: string,
   patch: { role?: EditorialRole; isActive?: boolean },
-  clientOverride?: SupabaseClient
+  clientOverride?: SupabaseClient,
+  emailDeps?: StaffLifecycleEmailDeps
 ): Promise<StaffProfile> {
   assertAdmin(actor);
   const client = getClient(clientOverride);
@@ -546,6 +595,20 @@ export async function updateStaffMember(
       action: 'role_changed',
       details: { from: target.role, to: nextRole },
     });
+    const roleEmail = buildStaffRoleChangedEmail({
+      recipientName: target.full_name || target.email,
+      newRole: nextRole,
+    });
+    await dispatchStaffLifecycleEmail(
+      {
+        to: target.email,
+        subject: roleEmail.subject,
+        html: roleEmail.html,
+        text: roleEmail.text,
+        idempotencyKey: `staff-role-${targetStaffId}-${target.role}-${nextRole}-${updated.updated_at || Date.now()}`,
+      },
+      emailDeps
+    );
   }
   if (nextActive !== target.is_active) {
     await appendStaffAudit(client, {
@@ -555,6 +618,21 @@ export async function updateStaffMember(
       action: nextActive ? 'access_reactivated' : 'access_disabled',
       details: {},
     });
+    if (!nextActive) {
+      const deactivatedEmail = buildStaffAccountDeactivatedEmail({
+        recipientName: target.full_name || target.email,
+      });
+      await dispatchStaffLifecycleEmail(
+        {
+          to: target.email,
+          subject: deactivatedEmail.subject,
+          html: deactivatedEmail.html,
+          text: deactivatedEmail.text,
+          idempotencyKey: `staff-deactivated-${targetStaffId}-${updated.updated_at || Date.now()}`,
+        },
+        emailDeps
+      );
+    }
   }
 
   return updated as StaffProfile;
@@ -712,7 +790,8 @@ export async function completeEmployeeActivation(
 
 export async function recordPasswordUpdatedAudit(
   staff: StaffProfile,
-  clientOverride?: SupabaseClient
+  clientOverride?: SupabaseClient,
+  emailDeps?: StaffLifecycleEmailDeps
 ): Promise<void> {
   const client = getClient(clientOverride);
   await appendStaffAudit(client, {
@@ -722,4 +801,17 @@ export async function recordPasswordUpdatedAudit(
     action: 'password_updated',
     details: {},
   });
+  const pwEmail = buildStaffPasswordChangedEmail({
+    recipientName: staff.full_name || staff.email,
+  });
+  await dispatchStaffLifecycleEmail(
+    {
+      to: staff.email,
+      subject: pwEmail.subject,
+      html: pwEmail.html,
+      text: pwEmail.text,
+      idempotencyKey: `staff-pw-updated-${staff.id}-${Math.floor(Date.now() / 60_000)}`,
+    },
+    emailDeps
+  );
 }

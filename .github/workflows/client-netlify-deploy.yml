@@ -45,8 +45,8 @@ jobs:
               console.log("VERIFIED_ACCOUNT:", user.email);
               console.log("VERIFIED_SITE:", site.name, site.id, "team:", site.account_slug);
               console.log("EXISTING_PUBLISHED_DEPLOY_ID:", site.published_deploy ? site.published_deploy.id : "none");
-              if (!site.published_deploy || site.published_deploy.id !== "6accd13e3eee587eeda712ee") {
-                console.error("ERROR: Expected preserved production deploy 6accd13e3eee587eeda712ee");
+              if (!site.published_deploy || site.published_deploy.id !== "6b265a9dbf7e442b4ebc7195") {
+                console.error("ERROR: Expected preserved production deploy 6b265a9dbf7e442b4ebc7195");
                 process.exit(1);
               }
             })();
@@ -94,7 +94,7 @@ jobs:
               const site = await res.json();
               const pubId = site.published_deploy && site.published_deploy.id;
               console.log("POST_DEPLOY_PUBLISHED_ID:", pubId);
-              if (pubId !== "6accd13e3eee587eeda712ee") {
+              if (pubId !== "6b265a9dbf7e442b4ebc7195") {
                 console.error("ERROR: Production deploy changed unexpectedly!");
                 process.exit(1);
               }

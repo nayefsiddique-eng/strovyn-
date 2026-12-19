@@ -897,7 +897,7 @@ export function buildSupabaseAuthTemplates() {
 }
 
 // ============================================================================
-// 4. TEMPLATE-READY STAFF LIFECYCLE NOTIFICATIONS (Not Yet Wired to Routes)
+// 4. STAFF LIFECYCLE NOTIFICATIONS (Wired to Staff Management Service)
 // ============================================================================
 
 export function buildStaffPasswordChangedEmail(input: {
