@@ -3,8 +3,8 @@ name: Client Production Preflight Audit (Read-Only)
 on:
   workflow_dispatch:
     inputs:
-      configure_prod_app_secrets:
-        description: "Set missing production-context app secrets (CRON_SECRET, ADMIN_SESSION_SECRET, SITE_URL, flags)"
+      send_test_email:
+        description: "Send one live outbound Resend verification email to ADMIN_EMAIL"
         required: false
         default: "false"
         type: boolean
@@ -17,67 +17,106 @@ jobs:
       NETLIFY_AUTH_TOKEN: ${{ secrets.STROVYN_CLIENT_NETLIFY_AUTH_TOKEN }}
       NETLIFY_SITE_ID: ${{ secrets.STROVYN_CLIENT_NETLIFY_SITE_ID }}
     steps:
-      - name: Configure missing production-context app secrets (preserving existing vars)
-        if: ${{ inputs.configure_prod_app_secrets == true }}
+      - name: Audit Netlify production env, Supabase, Resend outbound, and Gemini
         run: |
           node -e '
-            const crypto = require("crypto");
             const token = (process.env.NETLIFY_AUTH_TOKEN || "").trim();
             const siteId = (process.env.NETLIFY_SITE_ID || "").trim();
+            const sendTest = "${{ inputs.send_test_email }}" === "true";
+
             (async () => {
-              const envRes = await fetch("https://api.netlify.com/api/v1/accounts/strovyn/env?site_id=" + encodeURIComponent(siteId), {
+              const siteRes = await fetch("https://api.netlify.com/api/v1/sites/" + encodeURIComponent(siteId), {
+                headers: { Authorization: "Bearer " + token }
+              });
+              const site = await siteRes.json();
+              console.log("=== 1. NETLIFY SITE ===");
+              console.log("SITE:", site.name, site.id, "TEAM:", site.account_slug, "PUBLISHED_DEPLOY:", site.published_deploy && site.published_deploy.id);
+
+              const envRes = await fetch("https://api.netlify.com/api/v1/accounts/" + encodeURIComponent(site.account_slug) + "/env?site_id=" + encodeURIComponent(siteId), {
                 headers: { Authorization: "Bearer " + token }
               });
               const envVars = await envRes.json();
-              const byKey = Object.fromEntries(envVars.map(e => [e.key, e]));
-
-              function hasProdVal(key) {
-                const ev = byKey[key];
-                if (!ev || !Array.isArray(ev.values)) return false;
-                return ev.values.some(x => (x.context === "production" || x.context === "all") && x.value);
+              console.log("=== 2. NETLIFY ENV INVENTORY (COUNT=" + (Array.isArray(envVars) ? envVars.length : "err") + ") ===");
+              const prodMap = {};
+              for (const ev of envVars) {
+                const contexts = (ev.values || []).map(v => v.context);
+                console.log("ENV:", ev.key, "| secret=" + ev.is_secret, "| scopes=" + JSON.stringify(ev.scopes), "| contexts=" + JSON.stringify(contexts));
+                const prodVal = (ev.values || []).find(v => v.context === "production") || (ev.values || []).find(v => v.context === "all");
+                if (prodVal && prodVal.value) prodMap[ev.key] = prodVal.value;
               }
 
-              async function upsertProdContext(key, value, isSecret) {
-                const existing = byKey[key];
-                const existingValues = existing && Array.isArray(existing.values)
-                  ? existing.values.filter(v => v.context !== "production" && v.context !== "all")
-                  : [];
-                const nextValues = [...existingValues, { value, context: "production" }];
-                const payload = {
-                  key,
-                  scopes: isSecret ? ["builds", "functions", "runtime"] : ["builds", "functions", "runtime", "post_processing"],
-                  values: nextValues,
-                  is_secret: isSecret
-                };
-                if (existing) {
-                  const res = await fetch("https://api.netlify.com/api/v1/accounts/strovyn/env/" + encodeURIComponent(key) + "?site_id=" + encodeURIComponent(siteId), {
-                    method: "PUT",
-                    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
-                    body: JSON.stringify(payload)
-                  });
-                  if (!res.ok) throw new Error("PUT " + key + " failed: " + res.status + " " + await res.text());
+              console.log("=== 3. PRODUCTION SUPABASE ===");
+              const sbUrl = (prodMap.NEXT_PUBLIC_SUPABASE_URL || "").trim();
+              const sbAnon = (prodMap.NEXT_PUBLIC_SUPABASE_ANON_KEY || "").trim();
+              const sbService = (prodMap.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+              console.log("PROD_SUPABASE_URL_HOST:", sbUrl ? new URL(sbUrl).host : "MISSING");
+              console.log("PROD_SUPABASE_ANON_SET:", Boolean(sbAnon), "| PREFIX:", sbAnon ? sbAnon.slice(0, 14) + "..." : "none");
+              console.log("PROD_SUPABASE_SERVICE_SET:", Boolean(sbService), "| PREFIX:", sbService ? sbService.slice(0, 12) + "..." : "none");
+
+              if (sbUrl && sbService) {
+                const isJwt = sbService.startsWith("eyJ");
+                const headers = isJwt
+                  ? { apikey: sbService, Authorization: "Bearer " + sbService }
+                  : { apikey: sbService };
+                const r = await fetch(sbUrl + "/rest/v1/staff_users?select=id,email,role,is_active", { headers });
+                console.log("PROD_SB_STAFF_HTTP:", r.status, r.ok ? ("COUNT=" + (await r.json()).length) : await r.text());
+                const anonRes = await fetch(sbUrl + "/rest/v1/quote_requests?select=id", {
+                  headers: sbAnon.startsWith("eyJ") ? { apikey: sbAnon, Authorization: "Bearer " + sbAnon } : { apikey: sbAnon }
+                });
+                console.log("PROD_SB_ANON_RLS_HTTP:", anonRes.status);
+              }
+
+              console.log("=== 4. RESEND OUTBOUND ===");
+              const resendKey = (prodMap.RESEND_API_KEY || "").trim();
+              const fromEmail = (prodMap.RESEND_FROM_EMAIL || "").trim();
+              const adminEmail = (prodMap.ADMIN_EMAIL || "").trim();
+              console.log("RESEND_API_KEY_SET:", Boolean(resendKey));
+              console.log("RESEND_FROM_EMAIL:", fromEmail || "MISSING");
+              console.log("ADMIN_EMAIL:", adminEmail || "MISSING");
+              if (resendKey) {
+                const dRes = await fetch("https://api.resend.com/domains", {
+                  headers: { Authorization: "Bearer " + resendKey }
+                });
+                const dJson = await dRes.json();
+                console.log("RESEND_DOMAINS_HTTP:", dRes.status);
+                if (Array.isArray(dJson.data)) {
+                  for (const d of dJson.data) {
+                    console.log("DOMAIN:", d.name, "| status=" + d.status, "| region=" + d.region);
+                    if (Array.isArray(d.records)) {
+                      for (const rec of d.records) {
+                        console.log("  REC:", rec.record, rec.type, rec.name, "| status=" + rec.status);
+                      }
+                    }
+                  }
                 } else {
-                  const res = await fetch("https://api.netlify.com/api/v1/accounts/strovyn/env?site_id=" + encodeURIComponent(siteId), {
-                    method: "POST",
-                    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
-                    body: JSON.stringify([payload])
-                  });
-                  if (!res.ok) throw new Error("POST " + key + " failed: " + res.status + " " + await res.text());
+                  console.log("RESEND_DOMAINS_BODY:", JSON.stringify(dJson));
                 }
-                console.log("SET_PROD_ENV=" + key + " secret=" + isSecret);
+
+                if (sendTest && fromEmail && adminEmail) {
+                  const eRes = await fetch("https://api.resend.com/emails", {
+                    method: "POST",
+                    headers: { Authorization: "Bearer " + resendKey, "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      from: fromEmail,
+                      to: [adminEmail],
+                      subject: "STROVYN Production Outbound Email Verification",
+                      html: "<p>Automated production preflight verification: Resend outbound delivery for <strong>strovyn.com</strong> is operational.</p>"
+                    })
+                  });
+                  const eBody = await eRes.text();
+                  console.log("RESEND_TEST_SEND_HTTP:", eRes.status, eBody);
+                }
               }
 
-              await upsertProdContext("NEXT_PUBLIC_SITE_URL", "https://strovyn.com", false);
-              await upsertProdContext("PRODUCTION_DEPLOYMENT", "true", false);
-              await upsertProdContext("NODE_VERSION", "22", false);
-              await upsertProdContext("STROVYN_CRON_ENABLED", "true", false);
-              if (!hasProdVal("CRON_SECRET")) {
-                await upsertProdContext("CRON_SECRET", crypto.randomBytes(24).toString("hex"), true);
+              console.log("=== 5. GEMINI AI ===");
+              const gemKey = (prodMap.GEMINI_API_KEY || prodMap.STROVYN_AI_API_KEY || "").trim();
+              console.log("GEMINI_API_KEY_SET:", Boolean(gemKey));
+              if (gemKey) {
+                const gRes = await fetch("https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(gemKey));
+                console.log("GEMINI_MODELS_HTTP:", gRes.status);
               }
-              if (!hasProdVal("ADMIN_SESSION_SECRET")) {
-                await upsertProdContext("ADMIN_SESSION_SECRET", crypto.randomBytes(32).toString("hex"), true);
-              }
-              await upsertProdContext("NEXT_PUBLIC_PHONE_NUMBER", "+61406646061", false);
-              await upsertProdContext("NEXT_PUBLIC_WHATSAPP_NUMBER", "61406646061", false);
-            })().catch(err => { console.error(err.message); process.exit(1); });
+            })().catch(err => {
+              console.error("ERROR:", err.message);
+              process.exit(1);
+            });
           '
