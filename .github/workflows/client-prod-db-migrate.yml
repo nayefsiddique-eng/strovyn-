@@ -41,42 +41,26 @@ jobs:
           sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
           sudo apt-get install -y -qq postgresql-client-17
 
-      - name: Resolve working production PostgreSQL connection endpoint
+      - name: Verify production pooler authentication via PGPASSWORD
         run: |
-          ENC_PW=$(node -e 'console.log(encodeURIComponent(process.env.SUPABASE_DB_PASSWORD || ""))')
-          if [ -z "$ENC_PW" ]; then echo "ERROR: Missing STROVYN_PROD_DB_PASSWORD"; exit 1; fi
-          echo "::add-mask::$ENC_PW"
+          CLEAN_PW=$(printf '%s' "$SUPABASE_DB_PASSWORD" | tr -d '\r\n')
+          if [ -z "$CLEAN_PW" ]; then echo "ERROR: Missing STROVYN_PROD_DB_PASSWORD"; exit 1; fi
+          echo "::add-mask::$CLEAN_PW"
+          export PGPASSWORD="$CLEAN_PW"
+          export PGSSLMODE=require
 
-          CANDIDATES=(
-            "postgresql://postgres.qktgxxbmdvmpyipltamo:${ENC_PW}@aws-1-ap-southeast-2.pooler.supabase.com:5432/postgres?sslmode=require"
-            "postgresql://postgres.qktgxxbmdvmpyipltamo:${ENC_PW}@aws-0-ap-southeast-2.pooler.supabase.com:5432/postgres?sslmode=require"
-            "postgresql://postgres:${ENC_PW}@db.qktgxxbmdvmpyipltamo.supabase.co:5432/postgres?sslmode=require"
-          )
-
-          FOUND_URL=""
-          for C in "${CANDIDATES[@]}"; do
-            echo "::add-mask::$C"
-            HOST=$(echo "$C" | sed -E 's|^.*@([^:/?]+).*|\1|')
-            ERR_MSG=$(psql "$C" -c "SELECT 1;" 2>&1 >/dev/null || true)
-            if psql "$C" -c "SELECT 1;" >/dev/null 2>&1; then
-              echo "CONNECTED_ENDPOINT=$HOST"
-              FOUND_URL="$C"
-              break
-            else
-              echo "ENDPOINT_UNREACHABLE_OR_REJECTED=$HOST | $ERR_MSG"
-            fi
-          done
-
-          if [ -z "$FOUND_URL" ]; then
-            echo "ERROR: Could not connect to qktgxxbmdvmpyipltamo via pooler or direct host."
-            exit 1
-          fi
-          echo "DB_URL=$FOUND_URL" >> "$GITHUB_ENV"
+          psql -h aws-1-ap-southeast-2.pooler.supabase.com -p 5432 -U postgres.qktgxxbmdvmpyipltamo -d postgres -c "SELECT current_database(), current_user, version();"
+          echo "CONNECTED_ENDPOINT=aws-1-ap-southeast-2.pooler.supabase.com"
 
       - name: Create pre-migration PostgreSQL backup (schema + data)
         run: |
-          pg_dump "$DB_URL" --schema=public --schema=storage --schema=auth --schema-only -f prod_pre_migration_schema.sql
-          pg_dump "$DB_URL" --schema=public --schema=storage --data-only -f prod_pre_migration_data.sql
+          CLEAN_PW=$(printf '%s' "$SUPABASE_DB_PASSWORD" | tr -d '\r\n')
+          echo "::add-mask::$CLEAN_PW"
+          export PGPASSWORD="$CLEAN_PW"
+          export PGSSLMODE=require
+
+          pg_dump -h aws-1-ap-southeast-2.pooler.supabase.com -p 5432 -U postgres.qktgxxbmdvmpyipltamo -d postgres --schema=public --schema=storage --schema=auth --schema-only -f prod_pre_migration_schema.sql
+          pg_dump -h aws-1-ap-southeast-2.pooler.supabase.com -p 5432 -U postgres.qktgxxbmdvmpyipltamo -d postgres --schema=public --schema=storage --data-only -f prod_pre_migration_data.sql
           ls -lh prod_pre_migration_*.sql
           wc -l prod_pre_migration_schema.sql prod_pre_migration_data.sql
 
@@ -119,6 +103,11 @@ jobs:
 
       - name: Inspect pending migrations dry-run and apply 4 pending migrations
         run: |
+          ENC_PW=$(node -e 'console.log(encodeURIComponent((process.env.SUPABASE_DB_PASSWORD || "").trim()))')
+          DB_URL="postgresql://postgres.qktgxxbmdvmpyipltamo:${ENC_PW}@aws-1-ap-southeast-2.pooler.supabase.com:5432/postgres?sslmode=require"
+          echo "::add-mask::$ENC_PW"
+          echo "::add-mask::$DB_URL"
+
           echo "=== BEFORE MIGRATION ==="
           npx supabase migration list --db-url "$DB_URL"
           echo "=== DRY RUN ==="
@@ -130,14 +119,19 @@ jobs:
 
       - name: Verify production schema, RLS, and new tables after migrations
         run: |
-          psql "$DB_URL" -c "
+          CLEAN_PW=$(printf '%s' "$SUPABASE_DB_PASSWORD" | tr -d '\r\n')
+          echo "::add-mask::$CLEAN_PW"
+          export PGPASSWORD="$CLEAN_PW"
+          export PGSSLMODE=require
+
+          psql -h aws-1-ap-southeast-2.pooler.supabase.com -p 5432 -U postgres.qktgxxbmdvmpyipltamo -d postgres -c "
             SELECT table_name
             FROM information_schema.tables
             WHERE table_schema = 'public'
               AND table_name IN ('featured_connections', 'featured_connections_audit_log', 'quote_requests', 'projects', 'articles', 'testimonials', 'job_openings', 'public_liability_insurance')
             ORDER BY table_name;
           "
-          psql "$DB_URL" -c "
+          psql -h aws-1-ap-southeast-2.pooler.supabase.com -p 5432 -U postgres.qktgxxbmdvmpyipltamo -d postgres -c "
             SELECT tablename, rowsecurity
             FROM pg_tables
             WHERE schemaname = 'public'
