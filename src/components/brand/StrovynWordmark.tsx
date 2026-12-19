@@ -54,20 +54,20 @@ export const StrovynWordmark: React.FC<StrovynWordmarkProps> = ({
       <img
         src="/images/logo/strovyn-wordmark-light.png"
         alt="Strovyn Painting Co."
-        width={196}
-        height={30}
+        width={340}
+        height={56}
         loading="eager"
         decoding="sync"
-        className="block dark:hidden h-6 sm:h-[1.75rem] w-auto object-contain"
+        className="block dark:hidden h-8 sm:h-10 lg:h-11 w-auto object-contain"
       />
       <img
         src="/images/logo/strovyn-wordmark-dark.png"
         alt="Strovyn Painting Co."
-        width={196}
-        height={30}
+        width={340}
+        height={56}
         loading="eager"
         decoding="sync"
-        className="hidden dark:block h-6 sm:h-[1.75rem] w-auto object-contain"
+        className="hidden dark:block h-8 sm:h-10 lg:h-11 w-auto object-contain"
       />
     </span>
   );

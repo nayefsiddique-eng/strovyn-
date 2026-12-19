@@ -1,55 +1,52 @@
 'use client';
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import dynamic from 'next/dynamic';
+import React, { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { prefersReducedMotion } from '@/lib/motion/gsapConfig';
+import { CinematicIntro } from './CinematicIntro';
 
-const CinematicIntro = dynamic(
-  () => import('./CinematicIntro').then((m) => m.CinematicIntro),
-  { ssr: false }
-);
+const useIsomorphicLayoutEffect =
+  typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 /**
- * Restored STROVYN cinematic intro on homepage loads.
- * - Plays on every initial visit, normal refresh, hard refresh, and new tab.
- * - Never replays during ordinary internal client-side navigation (evaluated once per RootLayout mount).
- * - Never blocks Hero image loading, hydration, or navigation.
- * - Automatically bypassed when `prefers-reduced-motion: reduce` is active.
+ * IntroWrapper — Server-layout-safe client shell.
+ *
+ * Plays the architectural cinematic opening automatically once per browser session on `/`.
+ * Reduced-motion visitors receive the homepage immediately without delay.
+ * Internal routes render immediately without interruption.
  */
+/**
+ * In-memory per-document flag: resets on every full browser load/refresh,
+ * while preventing replay during client-side Next.js route transitions.
+ */
+let hasCompletedIntroInDocument = false;
+
 export const IntroWrapper = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
-  const [showIntro, setShowIntro] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
-  const hasEvaluatedRef = useRef(false);
+  const isHomepage = pathname === '/';
 
-  useEffect(() => {
-    if (hasEvaluatedRef.current) return;
-    hasEvaluatedRef.current = true;
+  const [showIntro, setShowIntro] = useState<boolean>(false);
 
-    if (
-      pathname !== '/' ||
-      prefersReducedMotion() ||
-      typeof window === 'undefined'
-    ) {
+  useIsomorphicLayoutEffect(() => {
+    document.documentElement.removeAttribute('data-intro-pending');
+
+    if (!isHomepage || prefersReducedMotion() || hasCompletedIntroInDocument) {
+      setShowIntro(false);
       return;
     }
 
-    const mobile = window.innerWidth < 768;
-    const rafId = window.requestAnimationFrame(() => {
-      setIsMobile(mobile);
-      setShowIntro(true);
-    });
-    return () => window.cancelAnimationFrame(rafId);
-  }, [pathname]);
+    setShowIntro(true);
+  }, [isHomepage]);
 
   const handleEnter = useCallback(() => {
+    hasCompletedIntroInDocument = true;
+    document.documentElement.removeAttribute('data-intro-pending');
     setShowIntro(false);
   }, []);
 
   return (
     <>
-      {showIntro && <CinematicIntro onEnter={handleEnter} isMobile={isMobile} />}
+      {showIntro && <CinematicIntro onEnter={handleEnter} />}
       {children}
     </>
   );

@@ -9,7 +9,7 @@ import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics';
 import { COMPANY_INFO, WHATSAPP_DETAILS } from '@/lib/constants';
 import './globals.css';
 
-const THEME_INIT_SCRIPT = `(function(){try{var k='strovyn-theme';var s=localStorage.getItem(k);var t=(s==='light'||s==='dark')?s:(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');var r=document.documentElement;r.classList.toggle('dark',t==='dark');r.dataset.theme=t;r.style.colorScheme=t;}catch(e){document.documentElement.classList.add('dark');}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var k='strovyn-theme';var s=localStorage.getItem(k);var t=(s==='light'||s==='dark')?s:(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');var r=document.documentElement;r.classList.toggle('dark',t==='dark');r.dataset.theme=t;r.style.colorScheme=t;if(location.pathname==='/'){var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(!rm){r.setAttribute('data-intro-pending','true');setTimeout(function(){r.removeAttribute('data-intro-pending');},1500);}}}catch(e){document.documentElement.classList.add('dark');}})();`;
 
 const CANONICAL_SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL || COMPANY_INFO.websiteUrl || 'https://strovyn.com'
