@@ -2,7 +2,7 @@ import { escapeHtml } from '@/lib/security/escapeHtml';
 
 const SITE_URL = 'https://strovyn.com';
 const LOGO_URL =
-  'https://qktgxxbmdvmpyipltamo.supabase.co/storage/v1/object/public/project-photos/brand/strovyn-email-wordmark.png';
+  'https://qktgxxbmdvmpyipltamo.supabase.co/storage/v1/object/public/project-photos/brand/strovyn-email-wordmark-ivory.png';
 const BUSINESS_EMAIL = 'strovyn@gmail.com';
 const BUSINESS_PHONE = '+61 406 646 061';
 const BUSINESS_LOCATION = 'Adelaide, South Australia';
@@ -78,13 +78,13 @@ function renderKeyValueRows(rows: Array<[string, string]>): string {
     .map(
       ([label, value], idx) => `
         <tr>
-          <td style="padding:11px 16px;${
-            idx < rows.length - 1 ? 'border-bottom:1px solid #EAE6DE;' : ''
+          <td class="email-label ${idx < rows.length - 1 ? 'email-cell-border' : ''}" style="padding:11px 16px;${
+            idx < rows.length - 1 ? 'border-bottom:1px solid #E6E1D8;' : ''
           }width:34%;font-family:${SANS_FONT};font-size:12px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;color:#6B6560;vertical-align:top;">
             ${escapeHtml(label)}
           </td>
-          <td style="padding:11px 16px;${
-            idx < rows.length - 1 ? 'border-bottom:1px solid #EAE6DE;' : ''
+          <td class="email-text ${idx < rows.length - 1 ? 'email-cell-border' : ''}" style="padding:11px 16px;${
+            idx < rows.length - 1 ? 'border-bottom:1px solid #E6E1D8;' : ''
           }font-family:${SANS_FONT};font-size:14px;line-height:1.55;color:#201D1D;vertical-align:top;word-break:break-word;">
             ${escapeHtml(value)}
           </td>
@@ -113,37 +113,85 @@ function renderBrandedEmailLayout(opts: {
     : '';
   const safeFootnote = opts.footnote ? escapeHtml(opts.footnote) : '';
 
+  const darkCompatibleBody = opts.bodyHtml
+    .replace(
+      /<p style="margin:([^"]*?)color:#201D1D;/g,
+      '<p class="email-text" style="margin:$1color:#201D1D;'
+    )
+    .replace(
+      /<p style="margin:([^"]*?)color:#6B6560;/g,
+      '<p class="email-muted" style="margin:$1color:#6B6560;'
+    )
+    .replace(
+      /style="border:1px solid #EAE6DE;background-color:#FAF8F5;/g,
+      'class="email-summary" style="border:1px solid #E6E1D8;background-color:#F4F1EA;'
+    );
+
   return `<!DOCTYPE html>
-<html lang="en-AU">
+<html lang="en-AU" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1.0" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="supported-color-schemes" content="light dark" />
   <title>${safeHeading}</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      supported-color-schemes: light dark;
+    }
+    @media only screen and (max-width: 620px) {
+      .email-outer-pad { padding: 16px 10px !important; }
+      .email-header-pad { padding: 20px 20px 18px 20px !important; }
+      .email-pad { padding: 26px 20px 24px 20px !important; }
+      .email-footer-pad { padding: 20px !important; }
+      .email-loc { display: none !important; }
+    }
+    @media (prefers-color-scheme: dark) {
+      body, .email-bg { background-color: #141212 !important; color: #F2EFEA !important; }
+      .email-card { background-color: #1D1A1A !important; border-color: #302B2B !important; }
+      .email-header { background-color: #161414 !important; border-bottom-color: #961E32 !important; }
+      .email-summary { background-color: #262222 !important; border-color: #383232 !important; }
+      .email-cell-border { border-bottom-color: #363030 !important; }
+      .email-footer { background-color: #171414 !important; border-top-color: #302B2B !important; }
+      .email-heading, .email-text { color: #F2EFEA !important; }
+      .email-muted, .email-label { color: #B5AFA6 !important; }
+      .email-eyebrow { color: #E26A7D !important; }
+      .email-link { color: #E26A7D !important; }
+      .email-btn-td { background-color: #A82238 !important; }
+      .email-btn-a { background-color: #A82238 !important; border-color: #A82238 !important; color: #FFFFFF !important; }
+      .email-footnote { border-top-color: #302B2B !important; color: #B5AFA6 !important; }
+    }
+    [data-ogsc] .email-bg { background-color: #141212 !important; }
+    [data-ogsb] .email-card { background-color: #1D1A1A !important; border-color: #302B2B !important; }
+    [data-ogsb] .email-header { background-color: #161414 !important; }
+    [data-ogsb] .email-summary { background-color: #262222 !important; border-color: #383232 !important; }
+    [data-ogsb] .email-footer { background-color: #171414 !important; border-top-color: #302B2B !important; }
+    [data-ogsc] .email-heading, [data-ogsc] .email-text { color: #F2EFEA !important; }
+    [data-ogsc] .email-muted, [data-ogsc] .email-label { color: #B5AFA6 !important; }
+    [data-ogsc] .email-eyebrow, [data-ogsc] .email-link { color: #E26A7D !important; }
+  </style>
 </head>
-<body style="margin:0;padding:0;background-color:#F6F4F0;color:#201D1D;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
-  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#F6F4F0;">
+<body class="email-bg" style="margin:0;padding:0;background-color:#EDE9E2;color:#201D1D;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
+  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#EDE9E2;">
     ${safePreheader}
   </div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F6F4F0;width:100%;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="email-bg" bgcolor="#EDE9E2" style="background-color:#EDE9E2;width:100%;">
     <tr>
-      <td align="center" style="padding:32px 16px;">
-        <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#FFFFFF;border:1px solid #E6E1D8;">
-          <!-- Refined Crimson Accent Rule -->
+      <td align="center" class="email-outer-pad" style="padding:32px 16px;">
+        <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" class="email-card" bgcolor="#FAF8F5" style="width:100%;max-width:600px;background-color:#FAF8F5;border:1px solid #DFD9CE;">
+          <!-- Dark-Mode-Safe Charcoal Header with Ivory Wordmark -->
           <tr>
-            <td style="height:3px;background-color:#961E32;font-size:0;line-height:0;">&nbsp;</td>
-          </tr>
-          <!-- Restrained Editorial Header -->
-          <tr>
-            <td style="padding:26px 36px 22px 36px;border-bottom:1px solid #EAE6DE;background-color:#FFFFFF;">
+            <td class="email-header email-header-pad" bgcolor="#201D1D" style="padding:24px 36px 22px 36px;background-color:#201D1D;border-bottom:3px solid #961E32;">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                 <tr>
                   <td align="left" valign="middle">
-                    <a href="${SITE_URL}" style="text-decoration:none;color:#201D1D;display:inline-block;">
-                      <img src="${LOGO_URL}" alt="STROVYN Painting Co." width="144" style="display:block;width:144px;max-width:100%;height:auto;border:0;font-family:${SANS_FONT};font-size:20px;font-weight:700;letter-spacing:0.04em;color:#201D1D;" />
+                    <a href="${SITE_URL}" style="text-decoration:none;color:#F6F4F0;display:inline-block;">
+                      <img src="${LOGO_URL}" alt="STROVYN Painting Co." width="168" style="display:block;width:168px;max-width:100%;height:auto;border:0;font-family:${SANS_FONT};font-size:18px;font-weight:700;letter-spacing:0.06em;color:#F6F4F0;" />
                     </a>
                   </td>
-                  <td align="right" valign="middle" style="font-family:${SANS_FONT};font-size:11px;font-weight:500;letter-spacing:0.04em;color:#6B6560;">
+                  <td align="right" valign="middle" class="email-loc" style="font-family:${SANS_FONT};font-size:11px;font-weight:500;letter-spacing:0.04em;color:#C9C3B9;">
                     ${BUSINESS_LOCATION}
                   </td>
                 </tr>
@@ -152,20 +200,20 @@ function renderBrandedEmailLayout(opts: {
           </tr>
           <!-- Main Content -->
           <tr>
-            <td style="padding:34px 36px 30px 36px;">
-              <p style="margin:0 0 8px 0;font-family:${SANS_FONT};font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#961E32;">
+            <td class="email-pad" style="padding:34px 36px 30px 36px;">
+              <p class="email-eyebrow" style="margin:0 0 8px 0;font-family:${SANS_FONT};font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#961E32;">
                 ${safeEyebrow}
               </p>
-              <h1 style="margin:0 0 20px 0;font-family:${SANS_FONT};font-size:25px;line-height:1.25;font-weight:700;letter-spacing:-0.015em;color:#201D1D;">
+              <h1 class="email-heading" style="margin:0 0 20px 0;font-family:${SANS_FONT};font-size:25px;line-height:1.25;font-weight:700;letter-spacing:-0.015em;color:#201D1D;">
                 ${safeHeading}
               </h1>
-              ${opts.bodyHtml}
+              ${darkCompatibleBody}
               ${
                 safeCtaHref && safeCtaLabel
                   ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:26px 0 6px 0;">
                       <tr>
-                        <td align="center" bgcolor="#961E32" style="background-color:#961E32;border-radius:2px;">
-                          <a href="${safeCtaHref}" style="display:inline-block;padding:13px 26px;font-family:${SANS_FONT};font-size:13px;font-weight:600;letter-spacing:0.04em;color:#FFFFFF;text-decoration:none;border:1px solid #961E32;">
+                        <td align="center" class="email-btn-td" bgcolor="#961E32" style="background-color:#961E32;border-radius:2px;">
+                          <a href="${safeCtaHref}" class="email-btn-a" style="display:inline-block;padding:13px 26px;font-family:${SANS_FONT};font-size:13px;font-weight:600;letter-spacing:0.04em;color:#FFFFFF;text-decoration:none;border:1px solid #961E32;">
                             ${safeCtaLabel}
                           </a>
                         </td>
@@ -175,15 +223,15 @@ function renderBrandedEmailLayout(opts: {
               }
               ${
                 safeSecondaryHref
-                  ? `<p style="margin:14px 0 0 0;font-family:${SANS_FONT};font-size:12px;line-height:1.55;color:#6B6560;word-break:break-all;">
+                  ? `<p class="email-muted" style="margin:14px 0 0 0;font-family:${SANS_FONT};font-size:12px;line-height:1.55;color:#6B6560;word-break:break-all;">
                       If the button does not open, copy and paste this link into your browser:<br />
-                      <a href="${safeSecondaryHref}" style="color:#961E32;text-decoration:underline;">${safeSecondaryHref}</a>
+                      <a href="${safeSecondaryHref}" class="email-link" style="color:#961E32;text-decoration:underline;">${safeSecondaryHref}</a>
                     </p>`
                   : ''
               }
               ${
                 safeFootnote
-                  ? `<p style="margin:22px 0 0 0;padding-top:18px;border-top:1px solid #EAE6DE;font-family:${SANS_FONT};font-size:12px;line-height:1.6;color:#6B6560;">
+                  ? `<p class="email-footnote" style="margin:22px 0 0 0;padding-top:18px;border-top:1px solid #E6E1D8;font-family:${SANS_FONT};font-size:12px;line-height:1.6;color:#6B6560;">
                       ${safeFootnote}
                     </p>`
                   : ''
@@ -192,21 +240,21 @@ function renderBrandedEmailLayout(opts: {
           </tr>
           <!-- Sophisticated Footer -->
           <tr>
-            <td style="padding:22px 36px;background-color:#FAF8F5;border-top:1px solid #EAE6DE;">
-              <p style="margin:0 0 6px 0;font-family:${SANS_FONT};font-size:12px;font-weight:600;color:#201D1D;">
+            <td class="email-footer email-footer-pad" bgcolor="#F2EFE8" style="padding:22px 36px;background-color:#F2EFE8;border-top:1px solid #E6E1D8;">
+              <p class="email-text" style="margin:0 0 6px 0;font-family:${SANS_FONT};font-size:12px;font-weight:600;color:#201D1D;">
                 Strovyn Painting Co. &middot; ABN ${BUSINESS_ABN}
               </p>
-              <p style="margin:0 0 10px 0;font-family:${SANS_FONT};font-size:12px;line-height:1.6;color:#6B6560;">
+              <p class="email-muted" style="margin:0 0 10px 0;font-family:${SANS_FONT};font-size:12px;line-height:1.6;color:#6B6560;">
                 ${BUSINESS_LOCATION} &middot;
-                <a href="tel:${BUSINESS_PHONE.replace(/\s+/g, '')}" style="color:#201D1D;text-decoration:none;">${BUSINESS_PHONE}</a> &middot;
-                <a href="mailto:${BUSINESS_EMAIL}" style="color:#201D1D;text-decoration:none;">${BUSINESS_EMAIL}</a>
+                <a href="tel:${BUSINESS_PHONE.replace(/\s+/g, '')}" class="email-text" style="color:#201D1D;text-decoration:none;">${BUSINESS_PHONE}</a> &middot;
+                <a href="mailto:${BUSINESS_EMAIL}" class="email-text" style="color:#201D1D;text-decoration:none;">${BUSINESS_EMAIL}</a>
               </p>
-              <p style="margin:0;font-family:${SANS_FONT};font-size:11px;color:#6B6560;">
-                <a href="${SITE_URL}" style="color:#961E32;text-decoration:none;">strovyn.com</a>
+              <p class="email-muted" style="margin:0;font-family:${SANS_FONT};font-size:11px;color:#6B6560;">
+                <a href="${SITE_URL}" class="email-link" style="color:#961E32;text-decoration:none;">strovyn.com</a>
                 &nbsp;&middot;&nbsp;
-                <a href="${INSTAGRAM_URL}" style="color:#6B6560;text-decoration:none;">Instagram</a>
+                <a href="${INSTAGRAM_URL}" class="email-muted" style="color:#6B6560;text-decoration:none;">Instagram</a>
                 &nbsp;&middot;&nbsp;
-                <a href="${FACEBOOK_URL}" style="color:#6B6560;text-decoration:none;">Facebook</a>
+                <a href="${FACEBOOK_URL}" class="email-muted" style="color:#6B6560;text-decoration:none;">Facebook</a>
               </p>
             </td>
           </tr>

@@ -48,18 +48,27 @@ export const StrovynWordmark: React.FC<StrovynWordmarkProps> = ({
     );
   }
 
-  // Header & default compact lockup
+  // Header & default compact lockup — official transparent light/dark logo variants
   return (
-    <span className={cn('inline-flex items-center gap-2.5 select-none', className)}>
-      <span className="font-display uppercase text-2xl sm:text-[1.75rem] leading-none tracking-[0.04em] text-[#20211F] dark:text-white transition-colors duration-200 group-hover:text-[#CC0000] dark:group-hover:text-zinc-200">
-        STROVYN
-      </span>
-      <span className="w-1.5 h-1.5 bg-[#CC0000] inline-block shrink-0" aria-hidden="true" />
-      {showSublabel && (
-        <span className="hidden sm:inline lg:hidden xl:inline font-mono text-[10px] uppercase tracking-[0.24em] text-[#67645F] dark:text-zinc-400 border-l border-black/15 dark:border-white/15 pl-2.5">
-          PAINTING CO.
-        </span>
-      )}
+    <span className={cn('inline-flex items-center select-none', className)}>
+      <img
+        src="/images/logo/strovyn-wordmark-light.png"
+        alt="Strovyn Painting Co."
+        width={196}
+        height={30}
+        loading="eager"
+        decoding="sync"
+        className="block dark:hidden h-6 sm:h-[1.75rem] w-auto object-contain"
+      />
+      <img
+        src="/images/logo/strovyn-wordmark-dark.png"
+        alt="Strovyn Painting Co."
+        width={196}
+        height={30}
+        loading="eager"
+        decoding="sync"
+        className="hidden dark:block h-6 sm:h-[1.75rem] w-auto object-contain"
+      />
     </span>
   );
 };
