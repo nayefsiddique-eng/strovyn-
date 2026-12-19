@@ -2,17 +2,20 @@ import {
   buildCustomerQuoteReceivedEmail,
   buildCustomerContactConfirmationEmail,
   buildCustomerApplicationConfirmationEmail,
+  buildCustomerFeedbackAckEmail,
   buildQuoteNotificationEmail,
+  buildApplicationNotificationEmail,
   buildSupabaseAuthTemplates,
 } from '../src/lib/resend/templates';
 
 const TARGET_RECIPIENT = 'nayefsiddique42@gmail.com';
+const DEFAULT_FROM = 'STROVYN Painting Co. <noreply@strovyn.com>';
 
 async function sendOne(
   apiKey: string,
   from: string,
   label: string,
-  payload: { subject: string; html: string; text?: string }
+  payload: { subject: string; html: string; text: string }
 ) {
   const qaSubject = `[VISUAL QA] ${payload.subject}`;
   const res = await fetch('https://api.resend.com/emails', {
@@ -27,7 +30,7 @@ async function sendOne(
       reply_to: 'strovyn@gmail.com',
       subject: qaSubject,
       html: payload.html,
-      ...(payload.text ? { text: payload.text } : {}),
+      text: payload.text,
     }),
   });
 
@@ -43,19 +46,21 @@ async function sendOne(
 }
 
 async function main() {
-  const apiKey = (process.env.RESEND_API_KEY || '').trim();
-  const from = (process.env.RESEND_FROM_EMAIL || 'STROVYN <noreply@strovyn.com>').trim();
+  const apiKey = (process.env.RESEND_VISUAL_QA_KEY || process.env.RESEND_API_KEY || '').trim();
+  const from = (process.env.RESEND_FROM_EMAIL || DEFAULT_FROM).trim();
 
   if (!apiKey) {
-    console.error('RESEND_API_KEY is required in environment.');
+    console.error('RESEND_VISUAL_QA_KEY (or RESEND_API_KEY) is required in environment.');
     process.exit(1);
   }
 
   const authTemplates = buildSupabaseAuthTemplates();
+  const inviteUrl = 'https://strovyn.com/admin/activate?token=visual-qa-preview-only';
+  const recoveryUrl = 'https://strovyn.com/admin/activate?type=recovery&token=visual-qa-preview-only';
 
-  const batch: Array<{ label: string; payload: { subject: string; html: string; text?: string } }> = [
+  const batch: Array<{ label: string; payload: { subject: string; html: string; text: string } }> = [
     {
-      label: '1. Customer Quotation Confirmation',
+      label: '1. Quotation Request Confirmation',
       payload: buildCustomerQuoteReceivedEmail({
         recipientName: 'Nayef Siddique',
         referenceId: 'qa-preview-quote-001',
@@ -64,7 +69,7 @@ async function main() {
       }),
     },
     {
-      label: '2. General Contact Acknowledgement',
+      label: '2. General Enquiry Acknowledgement',
       payload: buildCustomerContactConfirmationEmail({
         recipientName: 'Nayef Siddique',
         referenceId: 'qa-preview-contact-002',
@@ -78,7 +83,13 @@ async function main() {
       }),
     },
     {
-      label: '4. Internal Quotation Notification',
+      label: '4. Customer Feedback Acknowledgement',
+      payload: buildCustomerFeedbackAckEmail({
+        recipientName: 'Nayef Siddique',
+      }),
+    },
+    {
+      label: '5. Internal Quotation Notification',
       payload: buildQuoteNotificationEmail({
         fullName: 'Visual QA Synthetic Client',
         email: 'nayefsiddique42@gmail.com',
@@ -91,23 +102,30 @@ async function main() {
       }),
     },
     {
-      label: '5. Staff Invitation Template Preview',
+      label: '6. Internal Recruitment Notification',
+      payload: buildApplicationNotificationEmail({
+        fullName: 'Visual QA Synthetic Applicant',
+        email: 'nayefsiddique42@gmail.com',
+        phone: '0406 646 061',
+        position: 'Senior Architectural Painter',
+        yearsOfExperience: 8,
+        hasResume: true,
+      }),
+    },
+    {
+      label: '7. Staff Invitation Preview',
       payload: {
         subject: authTemplates.invite.subject,
-        html: authTemplates.invite.html.replaceAll(
-          '{{ .ConfirmationURL }}',
-          'https://strovyn.com/admin/activate?token=visual-qa-preview-only'
-        ),
+        html: authTemplates.invite.html.replaceAll('{{ .ConfirmationURL }}', inviteUrl),
+        text: `You have been invited to Strovyn Staff Portal.\n\nAccept your invitation: ${inviteUrl}\n\nThis link expires automatically and can only be used once.`,
       },
     },
     {
-      label: '6. Password Recovery Template Preview',
+      label: '8. Password Recovery Preview',
       payload: {
         subject: authTemplates.recovery.subject,
-        html: authTemplates.recovery.html.replaceAll(
-          '{{ .ConfirmationURL }}',
-          'https://strovyn.com/admin/activate?type=recovery&token=visual-qa-preview-only'
-        ),
+        html: authTemplates.recovery.html.replaceAll('{{ .ConfirmationURL }}', recoveryUrl),
+        text: `Reset your Strovyn Staff Portal password.\n\nReset password: ${recoveryUrl}\n\nThis link expires automatically and can only be used once.`,
       },
     },
   ];
@@ -119,7 +137,7 @@ async function main() {
     await new Promise((r) => setTimeout(r, 650));
   }
 
-  console.log(JSON.stringify({ recipient: TARGET_RECIPIENT, results }, null, 2));
+  console.log(JSON.stringify({ recipient: TARGET_RECIPIENT, from, results }, null, 2));
 
   if (results.some((r) => !r.delivered)) {
     process.exit(1);
