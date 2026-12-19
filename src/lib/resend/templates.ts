@@ -123,6 +123,10 @@ function renderBrandedEmailLayout(opts: {
       '<p class="email-muted" style="margin:$1color:#6B6560;'
     )
     .replace(
+      /<strong style="color:#201D1D;">/g,
+      '<strong class="email-text" style="color:#201D1D;">'
+    )
+    .replace(
       /style="border:1px solid #EAE6DE;background-color:#FAF8F5;/g,
       'class="email-summary" style="border:1px solid #E6E1D8;background-color:#F4F1EA;'
     );
