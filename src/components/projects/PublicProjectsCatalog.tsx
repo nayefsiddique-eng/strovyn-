@@ -46,6 +46,7 @@ export function PublicProjectsCatalog({
         </p>
 
         {/* Filter Controls */}
+        {initialProjects.length > 0 && (
         <div className="mt-12 flex flex-col md:flex-row md:items-center justify-between gap-6 pt-8 border-t border-warm-grey/30">
           <div className="flex flex-wrap gap-2">
             {CATEGORIES.map((cat) => (
@@ -82,11 +83,29 @@ export function PublicProjectsCatalog({
             ))}
           </div>
         </div>
+        )}
       </section>
 
       {/* Projects Grid */}
       <section className="py-20 px-6 sm:px-8 lg:px-12 max-w-7xl mx-auto">
-        {filteredProjects.length === 0 ? (
+        {initialProjects.length === 0 ? (
+          <div className="bg-white border border-warm-grey/40 p-12 text-center space-y-5">
+            <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-bronze block">
+              Portfolio Under Curation
+            </span>
+            <h2 className="type-card-title text-2xl sm:text-3xl text-charcoal">
+              Verified Project Case Studies Coming Soon
+            </h2>
+            <p className="font-sans text-base text-charcoal/75 max-w-xl mx-auto leading-relaxed">
+              Strovyn Painting Co. publishes only verified Adelaide residential, heritage, and commercial projects with client photography approval. Request a consultation or colour specification below.
+            </p>
+            <div className="pt-2">
+              <Button href="/contact" variant="primary" size="md">
+                Request a Consultation
+              </Button>
+            </div>
+          </div>
+        ) : filteredProjects.length === 0 ? (
           <div className="bg-white border border-warm-grey/40 p-12 text-center space-y-4">
             <p className="font-sans text-base text-charcoal/80">
               No published portfolio case studies match the selected filters.

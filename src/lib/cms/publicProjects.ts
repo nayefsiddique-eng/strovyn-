@@ -1,6 +1,6 @@
 import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { PROJECTS_DATA, type ProjectData } from '@/data/projectsData';
+import type { ProjectData } from '@/data/projectsData';
 import {
   createPublicSupabaseClient,
   isPublicSupabaseConfigured,
@@ -124,7 +124,7 @@ function mapDbProjectRow(
     row.main_image_url ||
     coverRecord?.image_url ||
     galleryRecords[0]?.image_url ||
-    '/images/projects/adelaide-luxury-residence/living-dining-2.jpg';
+    '';
 
   const dbGalleryUrls = images
     .filter((i) => i.image_role === 'gallery')
@@ -135,7 +135,9 @@ function mapDbProjectRow(
       ? override.galleryImages
       : dbGalleryUrls.length > 0
         ? dbGalleryUrls
-        : [heroImage];
+        : heroImage
+          ? [heroImage]
+          : [];
 
   const scopeArr = Array.isArray(row.scope)
     ? row.scope.filter((s): s is string => typeof s === 'string' && s.trim().length > 0)
@@ -171,13 +173,7 @@ export async function listPublishedProjectsFromDb(options?: {
   overridesMap?: Record<string, { heroImage?: string; galleryImages?: string[] }>;
 }): Promise<PublicProjectDetail[]> {
   if (!options?.clientOverride && !isPublicSupabaseConfigured()) {
-    return PROJECTS_DATA.filter((p) => !p.isDemonstrationSpec).map((p) => ({
-      ...p,
-      seoTitle: p.title,
-      seoDescription: p.description,
-      isFeatured: p.slug === 'the-north-adelaide-residence',
-      beforeAfterPairs: [],
-    }));
+    return [];
   }
 
   const client = options?.clientOverride ?? createPublicSupabaseClient();
@@ -236,15 +232,7 @@ export async function getPublishedProjectBySlugFromDb(
   }
 
   if (!options?.clientOverride && !isPublicSupabaseConfigured()) {
-    const fallback = PROJECTS_DATA.find((p) => p.slug === slug && !p.isDemonstrationSpec);
-    if (!fallback) return null;
-    return {
-      ...fallback,
-      seoTitle: fallback.title,
-      seoDescription: fallback.description,
-      isFeatured: true,
-      beforeAfterPairs: [],
-    };
+    return null;
   }
 
   const client = options?.clientOverride ?? createPublicSupabaseClient();

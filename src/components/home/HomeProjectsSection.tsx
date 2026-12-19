@@ -8,9 +8,12 @@ export async function HomeProjectsSection({ className }: { className?: string })
   const projects = await getProjectsWithOverridesAsync();
   const featured =
     projects.find((p) => p.isFeatured) ??
-    projects.find((p) => p.slug === 'the-north-adelaide-residence') ??
     projects[0] ??
     null;
+
+  if (!featured) {
+    return null;
+  }
 
   return <SelectedWorkShowcase featuredProject={featured} className={className} />;
 }

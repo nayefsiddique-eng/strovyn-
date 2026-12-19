@@ -102,7 +102,7 @@ export const SERVICES_DATA: ServiceDetail[] = [
     features: [
       'Accelerated After-Hours & Phased Night Shift Handover',
       'Extreme Scuff-Resistant Acrylic Technology',
-      'Anti-Microbial & Food-Safe Certified Surfaces',
+      'Anti-Microbial & Food-Safe Surface Specifications',
       'Acoustic Ceiling & High-Volume Spray Solutions',
       'SWMS & Commercial EHS Compliance',
     ],

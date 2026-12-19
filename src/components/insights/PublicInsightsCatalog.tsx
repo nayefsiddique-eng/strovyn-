@@ -82,6 +82,7 @@ export function PublicInsightsCatalog({
         </p>
 
         {/* Search & Category Filter */}
+        {articles.length > 0 && (
         <div className="mt-12 flex flex-col md:flex-row md:items-center justify-between gap-6 pt-8 border-t border-warm-grey/30">
           <div className="flex flex-wrap gap-2">
             {categories.map((cat) => (
@@ -111,6 +112,7 @@ export function PublicInsightsCatalog({
             />
           </div>
         </div>
+        )}
       </section>
 
       {/* Featured Article Monograph (Displayed when unfiltered) */}
@@ -174,6 +176,32 @@ export function PublicInsightsCatalog({
           isUnfiltered && featuredArticle ? (
             <div className="text-xs font-mono text-warm-grey-dark">
               Showing featured monograph above. Additional publications will appear here once released.
+            </div>
+          ) : articles.length === 0 ? (
+            <div className="text-center py-20 bg-white border border-warm-grey/30 p-12 space-y-4">
+              <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-bronze block">
+                Editorial Desk
+              </span>
+              <h2 className="type-card-title text-2xl sm:text-3xl text-charcoal">
+                Insights &amp; Coatings Guides Coming Soon
+              </h2>
+              <p className="font-sans text-sm sm:text-base text-charcoal/75 max-w-lg mx-auto leading-relaxed">
+                Strovyn Painting Co. is preparing Adelaide-specific technical guides on surface preparation, low-VOC coatings, and heritage finishes.
+              </p>
+              <div className="pt-2 flex flex-wrap justify-center gap-3">
+                <Link
+                  href="/visualiser"
+                  className="px-6 py-2.5 bg-charcoal text-white font-mono text-xs uppercase tracking-widest hover:bg-black transition-colors"
+                >
+                  Open Colour Studio
+                </Link>
+                <Link
+                  href="/contact"
+                  className="px-6 py-2.5 border border-warm-grey/50 text-charcoal font-mono text-xs uppercase tracking-widest hover:border-charcoal transition-colors"
+                >
+                  Request a Consultation
+                </Link>
+              </div>
             </div>
           ) : (
             <div className="text-center py-24 bg-white border border-warm-grey/30 p-12">

@@ -35,7 +35,7 @@ export const COMPANY_INFO: CompanySettings = {
     title: 'Strovyn Painting Co. | Premium Painters Adelaide, South Australia',
     description:
       'Strovyn Painting Co. — Premium residential and commercial painters in Adelaide, South Australia. Precision prep, flawless finish, and free on-site consultations.',
-    ogImage: '/images/projects/adelaide-luxury-residence/living-dining-2.jpg',
+    ogImage: '/images/painting/hero-painting-craft.jpg',
   },
 };
 
