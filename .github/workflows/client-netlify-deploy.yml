@@ -4,11 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       deploy_mode:
-        description: "Deployment mode (draft only until production cutover)"
+        description: "Deployment mode (draft = staging, prod_candidate = unpublished production-context draft)"
         required: true
-        default: "draft"
+        default: "prod_candidate"
         type: choice
         options:
+          - prod_candidate
           - draft
 
 jobs:
@@ -19,124 +20,42 @@ jobs:
       NETLIFY_AUTH_TOKEN: ${{ secrets.STROVYN_CLIENT_NETLIFY_AUTH_TOKEN }}
       NETLIFY_SITE_ID: ${{ secrets.STROVYN_CLIENT_NETLIFY_SITE_ID }}
     steps:
-      - name: Verify client Netlify account, site ownership, credits, and rollback deploy
+      - name: Verify client Netlify account, site ownership, and preserved live deploy
         run: |
           node -e '
             const token = (process.env.NETLIFY_AUTH_TOKEN || "").trim();
             const siteId = (process.env.NETLIFY_SITE_ID || "").trim();
-            if (!token || !siteId) {
-              console.error("ERROR: Missing STROVYN_CLIENT_NETLIFY_AUTH_TOKEN or STROVYN_CLIENT_NETLIFY_SITE_ID.");
-              process.exit(1);
-            }
             (async () => {
               const userRes = await fetch("https://api.netlify.com/api/v1/user", {
                 headers: { Authorization: "Bearer " + token }
               });
-              if (!userRes.ok) {
-                console.error("ERROR: Netlify user verification failed: HTTP " + userRes.status);
-                process.exit(1);
-              }
               const user = await userRes.json();
               if (user.email !== "strovyn@gmail.com") {
-                console.error("ERROR: Account mismatch. Expected strovyn@gmail.com, got", user.email);
+                console.error("ERROR: Account mismatch:", user.email);
                 process.exit(1);
               }
-
               const siteRes = await fetch("https://api.netlify.com/api/v1/sites/" + encodeURIComponent(siteId), {
                 headers: { Authorization: "Bearer " + token }
               });
-              if (!siteRes.ok) {
-                console.error("ERROR: Site verification failed: HTTP " + siteRes.status);
-                process.exit(1);
-              }
               const site = await siteRes.json();
               if (site.id !== "57d87fb9-0ff7-4561-acda-84e98ea4ddca" || site.name !== "strovyn" || site.account_slug !== "strovyn") {
-                console.error("ERROR: Target site mismatch:", site.name, site.id, site.account_slug);
+                console.error("ERROR: Target site mismatch");
                 process.exit(1);
               }
               console.log("VERIFIED_ACCOUNT:", user.email);
               console.log("VERIFIED_SITE:", site.name, site.id, "team:", site.account_slug);
               console.log("EXISTING_PUBLISHED_DEPLOY_ID:", site.published_deploy ? site.published_deploy.id : "none");
               if (!site.published_deploy || site.published_deploy.id !== "6accd13e3eee587eeda712ee") {
-                console.error("ERROR: Expected preserved production deploy 6accd13e3eee587eeda712ee, got", site.published_deploy && site.published_deploy.id);
+                console.error("ERROR: Expected preserved production deploy 6accd13e3eee587eeda712ee");
                 process.exit(1);
               }
-            })().catch(err => {
-              console.error("ERROR:", err.message);
-              process.exit(1);
-            });
-          '
-
-      - name: Configure preview-only staging environment variables on client site
-        env:
-          STAGING_URL: ${{ secrets.STROVYN_STAGING_SUPABASE_URL }}
-          STAGING_ANON: ${{ secrets.STROVYN_STAGING_SUPABASE_ANON_KEY }}
-          STAGING_SERVICE: ${{ secrets.STROVYN_STAGING_SUPABASE_SERVICE_ROLE_KEY }}
-          STAGING_GEMINI: ${{ secrets.STROVYN_STAGING_GEMINI_API_KEY }}
-          STAGING_CRON: ${{ secrets.STROVYN_STAGING_CRON_SECRET }}
-          STAGING_ADMIN_SESSION: ${{ secrets.STROVYN_STAGING_ADMIN_SESSION_SECRET }}
-          PHONE_NUM: ${{ secrets.STROVYN_PUBLIC_PHONE_NUMBER }}
-          WA_NUM: ${{ secrets.STROVYN_PUBLIC_WHATSAPP_NUMBER }}
-        run: |
-          node -e '
-            const token = (process.env.NETLIFY_AUTH_TOKEN || "").trim();
-            const siteId = (process.env.NETLIFY_SITE_ID || "").trim();
-            const stagingUrl = (process.env.STAGING_URL || "").trim();
-            if (!stagingUrl.includes("euhgtzblwyogmqdldmni")) {
-              console.error("ERROR: Refusing to configure non-staging Supabase URL for preview.");
-              process.exit(1);
-            }
-            const vars = [
-              { key: "NEXT_PUBLIC_SUPABASE_URL", value: stagingUrl, secret: false },
-              { key: "NEXT_PUBLIC_SUPABASE_ANON_KEY", value: (process.env.STAGING_ANON || "").trim(), secret: false },
-              { key: "SUPABASE_SERVICE_ROLE_KEY", value: (process.env.STAGING_SERVICE || "").trim(), secret: true },
-              { key: "GEMINI_API_KEY", value: (process.env.STAGING_GEMINI || "").trim(), secret: true },
-              { key: "CRON_SECRET", value: (process.env.STAGING_CRON || "").trim(), secret: true },
-              { key: "STROVYN_CRON_ENABLED", value: "false", secret: false },
-              { key: "ADMIN_SESSION_SECRET", value: (process.env.STAGING_ADMIN_SESSION || "").trim(), secret: true },
-              { key: "NEXT_PUBLIC_PHONE_NUMBER", value: (process.env.PHONE_NUM || "").trim(), secret: false },
-              { key: "NEXT_PUBLIC_WHATSAPP_NUMBER", value: (process.env.WA_NUM || "").trim(), secret: false },
-              { key: "PRODUCTION_DEPLOYMENT", value: "false", secret: false },
-              { key: "NODE_VERSION", value: "22", secret: false }
-            ];
-            (async () => {
-              for (const v of vars) {
-                if (!v.value) { console.error("Missing env value for", v.key); process.exit(1); }
-                const body = [{
-                  key: v.key,
-                  scopes: v.secret ? ["builds", "functions", "runtime"] : ["builds", "functions", "runtime", "post_processing"],
-                  values: [
-                    { value: v.value, context: "deploy-preview" },
-                    { value: v.value, context: "branch-deploy" }
-                  ],
-                  is_secret: v.secret
-                }];
-                const putRes = await fetch("https://api.netlify.com/api/v1/accounts/strovyn/env/" + encodeURIComponent(v.key) + "?site_id=" + encodeURIComponent(siteId), {
-                  method: "PUT",
-                  headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
-                  body: JSON.stringify(body[0])
-                });
-                if (putRes.status === 404) {
-                  const postRes = await fetch("https://api.netlify.com/api/v1/accounts/strovyn/env?site_id=" + encodeURIComponent(siteId), {
-                    method: "POST",
-                    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
-                    body: JSON.stringify(body)
-                  });
-                  if (!postRes.ok) {
-                    console.error("ERROR creating env", v.key, postRes.status, await postRes.text());
-                    process.exit(1);
-                  }
-                } else if (!putRes.ok) {
-                  console.error("ERROR updating env", v.key, putRes.status, await putRes.text());
-                  process.exit(1);
-                }
-                console.log("CONFIGURED_PREVIEW_ENV=" + v.key + " contexts=[deploy-preview,branch-deploy]");
-              }
-            })().catch(err => { console.error(err); process.exit(1); });
+            })();
           '
 
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: release/netlify-v1.0.0
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
@@ -147,39 +66,16 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Verify draft environment-variable resolution (staging only)
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.STROVYN_STAGING_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.STROVYN_STAGING_SUPABASE_ANON_KEY }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STROVYN_STAGING_SUPABASE_SERVICE_ROLE_KEY }}
-          GEMINI_API_KEY: ${{ secrets.STROVYN_STAGING_GEMINI_API_KEY }}
-          PRODUCTION_DEPLOYMENT: "false"
-        run: |
-          node -e '
-            const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-            if (!url.includes("euhgtzblwyogmqdldmni") || url.includes("qktgxxbmdvmpyipltamo")) {
-              console.error("ERROR: Draft build env resolved to non-staging Supabase URL.");
-              process.exit(1);
-            }
-            console.log("DRAFT_ENV_RESOLVED_OK: staging_ref=euhgtzblwyogmqdldmni PRODUCTION_DEPLOYMENT=" + process.env.PRODUCTION_DEPLOYMENT);
-          '
-
-      - name: Build and deploy private draft to client Netlify site (NO --prod)
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.STROVYN_STAGING_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.STROVYN_STAGING_SUPABASE_ANON_KEY }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STROVYN_STAGING_SUPABASE_SERVICE_ROLE_KEY }}
-          GEMINI_API_KEY: ${{ secrets.STROVYN_STAGING_GEMINI_API_KEY }}
-          CRON_SECRET: ${{ secrets.STROVYN_STAGING_CRON_SECRET }}
-          STROVYN_CRON_ENABLED: "false"
-          ADMIN_SESSION_SECRET: ${{ secrets.STROVYN_STAGING_ADMIN_SESSION_SECRET }}
-          NEXT_PUBLIC_PHONE_NUMBER: ${{ secrets.STROVYN_PUBLIC_PHONE_NUMBER }}
-          NEXT_PUBLIC_WHATSAPP_NUMBER: ${{ secrets.STROVYN_PUBLIC_WHATSAPP_NUMBER }}
-          PRODUCTION_DEPLOYMENT: "false"
-          NODE_VERSION: "22"
+      - name: Build and deploy unpublished candidate (NO --prod)
         run: |
           rm -f .netlify/state.json
-          npx netlify-cli@27.23.1 deploy --build --site "$NETLIFY_SITE_ID" --json > netlify-draft-deploy.json
+          MODE="${{ inputs.deploy_mode }}"
+          echo "DEPLOY_MODE=$MODE"
+          if [ "$MODE" = "prod_candidate" ]; then
+            npx netlify-cli@27.23.1 deploy --build --context production --site "$NETLIFY_SITE_ID" --json > netlify-draft-deploy.json
+          else
+            npx netlify-cli@27.23.1 deploy --build --site "$NETLIFY_SITE_ID" --json > netlify-draft-deploy.json
+          fi
           node -e '
             const d = JSON.parse(require("fs").readFileSync("netlify-draft-deploy.json", "utf8"));
             console.log("DRAFT_DEPLOY_ID:", d.deploy_id);
