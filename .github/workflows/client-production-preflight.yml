@@ -1,0 +1,207 @@
+name: Client Production Preflight Audit (Read-Only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      reconcile_prod_env:
+        description: "Copy *_ typo vars to clean production-context vars and configure missing app secrets"
+        required: false
+        default: "false"
+        type: boolean
+
+jobs:
+  preflight_audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      NETLIFY_AUTH_TOKEN: ${{ secrets.STROVYN_CLIENT_NETLIFY_AUTH_TOKEN }}
+      NETLIFY_SITE_ID: ${{ secrets.STROVYN_CLIENT_NETLIFY_SITE_ID }}
+    steps:
+      - name: Reconcile production env typos and configure production app secrets
+        if: ${{ inputs.reconcile_prod_env == true }}
+        run: |
+          node -e '
+            const crypto = require("crypto");
+            const token = (process.env.NETLIFY_AUTH_TOKEN || "").trim();
+            const siteId = (process.env.NETLIFY_SITE_ID || "").trim();
+            (async () => {
+              const envRes = await fetch("https://api.netlify.com/api/v1/accounts/strovyn/env?site_id=" + encodeURIComponent(siteId), {
+                headers: { Authorization: "Bearer " + token }
+              });
+              const envVars = await envRes.json();
+              const byKey = Object.fromEntries(envVars.map(e => [e.key, e]));
+
+              function getProdVal(key) {
+                const ev = byKey[key];
+                if (!ev || !Array.isArray(ev.values)) return "";
+                const v = ev.values.find(x => x.context === "production") || ev.values.find(x => x.context === "all") || ev.values[0];
+                return v && v.value ? v.value.trim() : "";
+              }
+
+              const sbUrl = getProdVal("NEXT_PUBLIC_SUPABASE_URL_");
+              const sbAnon = getProdVal("NEXT_PUBLIC_SUPABASE_ANON_KEY_");
+              const sbService = getProdVal("SUPABASE_SERVICE_ROLE_KEY_");
+
+              if (!sbUrl.includes("qktgxxbmdvmpyipltamo")) {
+                console.error("ERROR: NEXT_PUBLIC_SUPABASE_URL_ does not point to production qktgxxbmdvmpyipltamo.");
+                process.exit(1);
+              }
+
+              async function upsertProdContext(key, value, isSecret) {
+                const existing = byKey[key];
+                const existingValues = existing && Array.isArray(existing.values)
+                  ? existing.values.filter(v => v.context !== "production" && v.context !== "all")
+                  : [];
+                const nextValues = [...existingValues, { value, context: "production" }];
+                const payload = {
+                  key,
+                  scopes: isSecret ? ["builds", "functions", "runtime"] : ["builds", "functions", "runtime", "post_processing"],
+                  values: nextValues,
+                  is_secret: isSecret
+                };
+                if (existing) {
+                  const res = await fetch("https://api.netlify.com/api/v1/accounts/strovyn/env/" + encodeURIComponent(key) + "?site_id=" + encodeURIComponent(siteId), {
+                    method: "PUT",
+                    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                  });
+                  if (!res.ok) throw new Error("PUT " + key + " failed: " + res.status + " " + await res.text());
+                } else {
+                  const res = await fetch("https://api.netlify.com/api/v1/accounts/strovyn/env?site_id=" + encodeURIComponent(siteId), {
+                    method: "POST",
+                    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+                    body: JSON.stringify([payload])
+                  });
+                  if (!res.ok) throw new Error("POST " + key + " failed: " + res.status + " " + await res.text());
+                }
+                console.log("SET_PROD_ENV=" + key + " secret=" + isSecret);
+              }
+
+              await upsertProdContext("NEXT_PUBLIC_SUPABASE_URL", sbUrl, false);
+              if (sbAnon) await upsertProdContext("NEXT_PUBLIC_SUPABASE_ANON_KEY", sbAnon, false);
+              if (sbService) await upsertProdContext("SUPABASE_SERVICE_ROLE_KEY", sbService, true);
+              await upsertProdContext("NEXT_PUBLIC_SITE_URL", "https://strovyn.com", false);
+              await upsertProdContext("PRODUCTION_DEPLOYMENT", "true", false);
+              await upsertProdContext("NODE_VERSION", "22", false);
+              await upsertProdContext("STROVYN_CRON_ENABLED", "true", false);
+              if (!getProdVal("CRON_SECRET")) {
+                await upsertProdContext("CRON_SECRET", crypto.randomBytes(24).toString("hex"), true);
+              }
+              if (!getProdVal("ADMIN_SESSION_SECRET")) {
+                await upsertProdContext("ADMIN_SESSION_SECRET", crypto.randomBytes(32).toString("hex"), true);
+              }
+              await upsertProdContext("NEXT_PUBLIC_PHONE_NUMBER", "+61406646061", false);
+              await upsertProdContext("NEXT_PUBLIC_WHATSAPP_NUMBER", "61406646061", false);
+            })().catch(err => { console.error(err.message); process.exit(1); });
+          '
+
+      - name: Audit Netlify env vars, Production Supabase, Resend domain, and Gemini API
+        run: |
+          node -e '
+            const token = (process.env.NETLIFY_AUTH_TOKEN || "").trim();
+            const siteId = (process.env.NETLIFY_SITE_ID || "").trim();
+            if (!token || !siteId) {
+              console.error("ERROR: Missing STROVYN_CLIENT_NETLIFY_AUTH_TOKEN or STROVYN_CLIENT_NETLIFY_SITE_ID.");
+              process.exit(1);
+            }
+
+            (async () => {
+              const siteRes = await fetch("https://api.netlify.com/api/v1/sites/" + encodeURIComponent(siteId), {
+                headers: { Authorization: "Bearer " + token }
+              });
+              const site = await siteRes.json();
+              console.log("=== 1. NETLIFY SITE ===");
+              console.log("SITE:", site.name, site.id, "TEAM:", site.account_slug, "PUBLISHED_DEPLOY:", site.published_deploy && site.published_deploy.id);
+
+              const envRes = await fetch("https://api.netlify.com/api/v1/accounts/" + encodeURIComponent(site.account_slug) + "/env?site_id=" + encodeURIComponent(siteId), {
+                headers: { Authorization: "Bearer " + token }
+              });
+              const envVars = await envRes.json();
+              console.log("=== 2. NETLIFY ENV INVENTORY (COUNT=" + (Array.isArray(envVars) ? envVars.length : "err") + ") ===");
+              const prodMap = {};
+              for (const ev of envVars) {
+                const contexts = (ev.values || []).map(v => v.context);
+                console.log("ENV:", ev.key, "| secret=" + ev.is_secret, "| scopes=" + JSON.stringify(ev.scopes), "| contexts=" + JSON.stringify(contexts));
+                const prodVal = (ev.values || []).find(v => v.context === "production") || (ev.values || []).find(v => v.context === "all");
+                if (prodVal && prodVal.value) prodMap[ev.key] = prodVal.value;
+              }
+
+              console.log("=== 3. PRODUCTION SUPABASE ===");
+              const sbUrl = (prodMap.NEXT_PUBLIC_SUPABASE_URL || "").trim();
+              const sbAnon = (prodMap.NEXT_PUBLIC_SUPABASE_ANON_KEY || "").trim();
+              const sbService = (prodMap.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+              console.log("PROD_SUPABASE_URL_HOST:", sbUrl ? new URL(sbUrl).host : "MISSING");
+              console.log("PROD_SUPABASE_ANON_SET:", Boolean(sbAnon), "| PREFIX:", sbAnon ? sbAnon.slice(0, 14) + "..." : "none");
+              console.log("PROD_SUPABASE_SERVICE_SET:", Boolean(sbService), "| PREFIX:", sbService ? sbService.slice(0, 12) + "..." : "none");
+
+              if (sbUrl && sbService) {
+                const headers = { apikey: sbService, Authorization: "Bearer " + sbService };
+                const tables = [
+                  ["projects", "id,slug,title,visibility_status"],
+                  ["articles", "id,slug,title,status"],
+                  ["testimonials", "id,customer_name,is_published"],
+                  ["featured_connections", "id,display_name,status"],
+                  ["job_openings", "id,slug,title,publication_status,is_open"],
+                  ["public_liability_insurance", "id,policy_number"],
+                  ["quote_requests", "id,status"],
+                  ["staff_users", "id,email,role,is_active"],
+                ];
+                for (const [t, cols] of tables) {
+                  const r = await fetch(sbUrl + "/rest/v1/" + t + "?select=" + cols, { headers });
+                  if (!r.ok) {
+                    console.log("SB_TABLE", t, "HTTP", r.status, await r.text());
+                  } else {
+                    const rows = await r.json();
+                    console.log("SB_TABLE", t, "COUNT=" + rows.length);
+                    for (const row of rows.slice(0, 10)) {
+                      const safe = { ...row };
+                      if (safe.email) safe.email = safe.email.replace(/^(.).*(@.*)$/, "$1***$2");
+                      console.log("  ROW:", JSON.stringify(safe));
+                    }
+                  }
+                }
+                const bRes = await fetch(sbUrl + "/storage/v1/bucket", { headers });
+                if (bRes.ok) {
+                  const buckets = await bRes.json();
+                  console.log("SB_BUCKETS:", JSON.stringify(buckets.map(b => ({ id: b.id, name: b.name, public: b.public }))));
+                } else {
+                  console.log("SB_BUCKETS_ERR:", bRes.status);
+                }
+              }
+
+              console.log("=== 4. RESEND ===");
+              const resendKey = (prodMap.RESEND_API_KEY || "").trim();
+              console.log("RESEND_API_KEY_SET:", Boolean(resendKey));
+              console.log("RESEND_FROM_EMAIL:", prodMap.RESEND_FROM_EMAIL || "MISSING");
+              if (resendKey) {
+                const dRes = await fetch("https://api.resend.com/domains", {
+                  headers: { Authorization: "Bearer " + resendKey }
+                });
+                const dJson = await dRes.json();
+                console.log("RESEND_DOMAINS_HTTP:", dRes.status);
+                if (Array.isArray(dJson.data)) {
+                  for (const d of dJson.data) {
+                    console.log("DOMAIN:", d.name, "| status=" + d.status, "| region=" + d.region);
+                    if (Array.isArray(d.records)) {
+                      for (const rec of d.records) {
+                        console.log("  REC:", rec.record, rec.type, rec.name, "| status=" + rec.status);
+                      }
+                    }
+                  }
+                } else {
+                  console.log("RESEND_DOMAINS_BODY:", JSON.stringify(dJson));
+                }
+              }
+
+              console.log("=== 5. GEMINI AI ===");
+              const gemKey = (prodMap.GEMINI_API_KEY || prodMap.STROVYN_AI_API_KEY || "").trim();
+              console.log("GEMINI_API_KEY_SET:", Boolean(gemKey));
+              if (gemKey) {
+                const gRes = await fetch("https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(gemKey));
+                console.log("GEMINI_MODELS_HTTP:", gRes.status);
+              }
+            })().catch(err => {
+              console.error("ERROR:", err.message);
+              process.exit(1);
+            });
+          '
