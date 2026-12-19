@@ -10,7 +10,27 @@ import { createClient } from '@/lib/supabase/client';
 type ActivationErrorKind = 'expired' | 'used_or_invalid' | null;
 
 // Deduplicate token exchanges across React Strict Mode double-mounts
-const inFlightUrlExchanges = new Map<string, Promise<void>>();
+const inFlightUrlExchanges = new Map<string, Promise<string | null>>();
+
+const AUTH_TIMEOUT_MS = 12_000;
+
+function withAuthTimeout<T>(promise: Promise<T>, label: string, ms = AUTH_TIMEOUT_MS): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = window.setTimeout(() => {
+      reject(new Error(`${label} timed out after ${Math.round(ms / 1000)}s. Please retry or request a new link.`));
+    }, ms);
+    promise.then(
+      (val) => {
+        window.clearTimeout(timer);
+        resolve(val);
+      },
+      (err) => {
+        window.clearTimeout(timer);
+        reject(err);
+      }
+    );
+  });
+}
 
 function classifyAuthUrlError(rawCode: string, rawDesc: string): {
   kind: ActivationErrorKind;
@@ -126,42 +146,62 @@ export function StaffActivateCard() {
         if (exchangeKey) {
           let pending = inFlightUrlExchanges.get(exchangeKey);
           if (!pending) {
-            pending = (async () => {
-              // Wait briefly in case createBrowserClient auto-detection already populated the session
-              const pre = await supabase.auth.getSession();
-              if (pre.data.session?.user?.email) {
-                resolvedEmail = pre.data.session.user.email;
-                return;
+            pending = (async (): Promise<string | null> => {
+              const pre = await withAuthTimeout(
+                supabase.auth.getSession(),
+                'Session lookup',
+                8_000
+              ).catch(() => null);
+              if (pre?.data.session?.user?.email) {
+                return pre.data.session.user.email;
               }
               if (code) {
-                const ex = await supabase.auth.exchangeCodeForSession(code).catch(() => null);
-                resolvedEmail = ex?.data?.user?.email ?? ex?.data?.session?.user?.email ?? null;
-              } else if (tokenHash) {
-                const vo = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: otpType }).catch(() => null);
-                resolvedEmail = vo?.data?.user?.email ?? vo?.data?.session?.user?.email ?? null;
-              } else if (accessToken && refreshToken) {
-                const ss = await supabase.auth
-                  .setSession({
+                const ex = await withAuthTimeout(
+                  supabase.auth.exchangeCodeForSession(code),
+                  'Invitation code exchange'
+                ).catch(() => null);
+                return ex?.data?.user?.email ?? ex?.data?.session?.user?.email ?? null;
+              }
+              if (tokenHash) {
+                const vo = await withAuthTimeout(
+                  supabase.auth.verifyOtp({ token_hash: tokenHash, type: otpType }),
+                  'Token verification'
+                ).catch(() => null);
+                return vo?.data?.user?.email ?? vo?.data?.session?.user?.email ?? null;
+              }
+              if (accessToken && refreshToken) {
+                const ss = await withAuthTimeout(
+                  supabase.auth.setSession({
                     access_token: accessToken,
                     refresh_token: refreshToken,
-                  })
-                  .catch(() => null);
-                resolvedEmail = ss?.data?.user?.email ?? ss?.data?.session?.user?.email ?? null;
+                  }),
+                  'Session initialisation'
+                ).catch(() => null);
+                return ss?.data?.user?.email ?? ss?.data?.session?.user?.email ?? null;
               }
+              return null;
             })();
             inFlightUrlExchanges.set(exchangeKey, pending);
           }
 
-          await pending;
+          resolvedEmail = await pending;
         }
 
         // Fallback to local session / getUser only if exchange did not already return email
         if (!resolvedEmail) {
-          const sessRes = await supabase.auth.getSession().catch(() => null);
+          const sessRes = await withAuthTimeout(
+            supabase.auth.getSession(),
+            'Session check',
+            8_000
+          ).catch(() => null);
           resolvedEmail = sessRes?.data?.session?.user?.email ?? null;
         }
         if (!resolvedEmail) {
-          const userRes = await supabase.auth.getUser().catch(() => null);
+          const userRes = await withAuthTimeout(
+            supabase.auth.getUser(),
+            'User verification',
+            8_000
+          ).catch(() => null);
           resolvedEmail = userRes?.data?.user?.email ?? null;
         }
 
@@ -220,19 +260,27 @@ export function StaffActivateCard() {
 
     submittingRef.current = true;
     setSubmitting(true);
+    setStatusMessage('Updating your password...');
+    const controller = new AbortController();
+    const fetchTimeout = window.setTimeout(() => controller.abort(), AUTH_TIMEOUT_MS);
     try {
       const supabase = createClient();
-      const { error: pwErr } = await supabase.auth.updateUser({ password });
+      const { error: pwErr } = await withAuthTimeout(
+        supabase.auth.updateUser({ password }),
+        'Password update'
+      );
       if (pwErr) {
+        setStatusMessage(null);
         setErrorMessage(pwErr.message || 'Unable to update password for this link.');
         return;
       }
 
       if (flowMode === 'recovery') {
-        // Record password change audit for active staff (ignore if non-fatal)
+        setStatusMessage('Finalising password recovery...');
         await fetch('/api/admin/staff/password', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
         }).catch(() => {});
 
         setPassword('');
@@ -242,9 +290,11 @@ export function StaffActivateCard() {
         return;
       }
 
+      setStatusMessage('Activating your staff permissions...');
       const res = await fetch('/api/admin/staff/activate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
       });
       const json = (await res.json().catch(() => null)) as
         | { success: true; staff: { role: string } }
@@ -253,6 +303,7 @@ export function StaffActivateCard() {
 
       if (!res.ok || !json || !json.success) {
         await supabase.auth.signOut().catch(() => {});
+        setStatusMessage(null);
         setErrorMessage(
           (json && !json.success && json.error) ||
             'Account activation was denied. Contact your Strovyn administrator.'
@@ -267,9 +318,17 @@ export function StaffActivateCard() {
       setStatusMessage(
         `Your staff account is now active (${json.staff.role}).`
       );
-    } catch {
-      setErrorMessage('Unable to complete your request right now.');
+    } catch (err) {
+      setStatusMessage(null);
+      setErrorMessage(
+        err instanceof DOMException && err.name === 'AbortError'
+          ? 'Activation request timed out. Please try again.'
+          : err instanceof Error && err.message
+            ? err.message
+            : 'Unable to complete your request right now.'
+      );
     } finally {
+      window.clearTimeout(fetchTimeout);
       submittingRef.current = false;
       setSubmitting(false);
     }

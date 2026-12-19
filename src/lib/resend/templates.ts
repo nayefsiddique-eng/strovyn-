@@ -289,10 +289,10 @@ export function buildQuoteNotificationEmail(input: {
   const adminHref = buildAdminHref('/admin/quotes');
 
   const bodyHtml = `
-    <p style="margin:0 0 20px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
-      A new quotation enquiry has been submitted through strovyn.com.
+    <p style="margin:0 0 18px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
+      You are receiving this internal operational notice because a prospective client has submitted a quotation enquiry through strovyn.com.
     </p>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #EAE6DE;background-color:#FAF8F5;margin:0 0 8px 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #EAE6DE;background-color:#FAF8F5;margin:0 0 18px 0;">
       ${renderKeyValueRows([
         ['Client', input.fullName],
         ['Email', input.email],
@@ -304,17 +304,22 @@ export function buildQuoteNotificationEmail(input: {
         ['Attachment', attachmentText],
         ['Project Scope', input.description],
       ])}
-    </table>`;
+    </table>
+    <p style="margin:0 0 6px 0;font-family:${SANS_FONT};font-size:14px;line-height:1.65;color:#6B6560;">
+      <strong style="color:#201D1D;">Next steps:</strong> Sign in to the protected Staff &amp; CMS Portal to review the scope, assign an estimator, and respond via the client&apos;s preferred contact method.
+    </p>`;
 
   return {
     subject: `New Quotation Request: ${input.fullName} (${input.serviceRequired})`,
     html: renderBrandedEmailLayout({
       preheader: `New quotation request from ${input.fullName} for ${input.serviceRequired}.`,
-      eyebrow: 'Internal Notification · Quotations',
+      eyebrow: 'Internal Operations · Quotations',
       heading: 'New Strovyn Quotation Request',
       bodyHtml,
-      ctaLabel: 'Open Quote Requests',
+      ctaLabel: 'Review in Quote Queue',
       ctaHref: adminHref,
+      footnote:
+        'Sent to authorised Strovyn Painting Co. staff. Do not forward sensitive client contact details outside approved company channels.',
     }),
     text: [
       'NEW STROVYN QUOTATION REQUEST',
@@ -349,10 +354,10 @@ export function buildApplicationNotificationEmail(input: {
   const adminHref = buildAdminHref('/admin/applications');
 
   const bodyHtml = `
-    <p style="margin:0 0 20px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
-      A candidate has submitted a recruitment application via strovyn.com.
+    <p style="margin:0 0 18px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
+      You are receiving this internal recruitment notice because a candidate has submitted an employment application through strovyn.com.
     </p>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #EAE6DE;background-color:#FAF8F5;margin:0 0 8px 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #EAE6DE;background-color:#FAF8F5;margin:0 0 18px 0;">
       ${renderKeyValueRows([
         ['Applicant', input.fullName],
         ['Position', input.position],
@@ -362,17 +367,22 @@ export function buildApplicationNotificationEmail(input: {
         ['CV / Resume', resumeText],
         ['Portfolio', portfolio],
       ])}
-    </table>`;
+    </table>
+    <p style="margin:0 0 6px 0;font-family:${SANS_FONT};font-size:14px;line-height:1.65;color:#6B6560;">
+      <strong style="color:#201D1D;">Next steps:</strong> Sign in to the Careers &amp; Applications section of the Staff Portal to review the applicant&apos;s details and download any attached CV securely.
+    </p>`;
 
   return {
     subject: `New Candidate Application: ${input.fullName} (${input.position})`,
     html: renderBrandedEmailLayout({
       preheader: `New candidate application from ${input.fullName} for ${input.position}.`,
-      eyebrow: 'Internal Notification · Careers',
+      eyebrow: 'Internal Operations · Recruitment',
       heading: 'New Candidate Application',
       bodyHtml,
-      ctaLabel: 'Open Job Applications',
+      ctaLabel: 'Review Application in Portal',
       ctaHref: adminHref,
+      footnote:
+        'Applicant documents remain stored in private encrypted storage and are accessible only to authorised hiring staff.',
     }),
     text: [
       'NEW STROVYN CANDIDATE APPLICATION',
@@ -398,27 +408,32 @@ export function buildContactEnquiryNotificationEmail(input: {
   const adminHref = buildAdminHref('/admin/feedback');
 
   const bodyHtml = `
-    <p style="margin:0 0 20px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
-      A new client feedback submission has been recorded for management review.
+    <p style="margin:0 0 18px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
+      You are receiving this internal notice because a client has submitted feedback for management review.
     </p>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #EAE6DE;background-color:#FAF8F5;margin:0 0 8px 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #EAE6DE;background-color:#FAF8F5;margin:0 0 18px 0;">
       ${renderKeyValueRows([
         ['Client', input.customerName],
         ['Rating', `${input.rating} / 5`],
         ['Project Reference', projectRef],
         ['Message', input.message],
       ])}
-    </table>`;
+    </table>
+    <p style="margin:0 0 6px 0;font-family:${SANS_FONT};font-size:14px;line-height:1.65;color:#6B6560;">
+      <strong style="color:#201D1D;">Next steps:</strong> Review the submission in the Feedback queue to follow up or approve publication as a verified testimonial if permission was granted.
+    </p>`;
 
   return {
     subject: `New Client Evaluation (${input.rating}/5): ${input.customerName}`,
     html: renderBrandedEmailLayout({
       preheader: `Client feedback (${input.rating}/5) received from ${input.customerName}.`,
-      eyebrow: 'Internal Notification · Feedback',
+      eyebrow: 'Internal Operations · Client Feedback',
       heading: 'New Client Evaluation',
       bodyHtml,
-      ctaLabel: 'Review Client Feedback',
+      ctaLabel: 'Review Feedback in Portal',
       ctaHref: adminHref,
+      footnote:
+        'Sent to authorised Strovyn Painting Co. staff for quality assurance and testimonial moderation.',
     }),
     text: [
       'NEW STROVYN CLIENT EVALUATION',
@@ -777,78 +792,183 @@ export function buildCustomerAcknowledgmentEmail(input: {
 export function buildSupabaseAuthTemplates() {
   return {
     invite: {
-      subject: 'Invitation to the Strovyn Staff Portal',
+      subject: 'Welcome to Strovyn Painting Co. — Activate Your Staff Portal Account',
       html: renderBrandedEmailLayout({
-        preheader: 'Accept your invitation to activate your Strovyn Painting Co. staff account.',
-        eyebrow: 'Staff Portal · Invitation',
-        heading: 'You have been invited to Strovyn Staff Portal.',
+        preheader:
+          'You have been invited to the Strovyn Painting Co. Staff & CMS Portal. Activate your account to get started.',
+        eyebrow: 'Staff Onboarding · Account Invitation',
+        heading: 'Welcome to the Strovyn Staff Portal.',
         bodyHtml: `
           <p style="margin:0 0 14px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
-            An administrator has invited you to access the Strovyn Painting Co. Staff &amp; CMS Portal.
+            Welcome to Strovyn Painting Co. An administrator has provisioned a staff account for you to access the Strovyn Staff &amp; CMS Portal.
           </p>
-          <p style="margin:0 0 6px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
-            Select the button below to confirm your email address and set your password.
+          <p style="margin:0 0 18px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
+            The Staff Portal provides role-based access to Adelaide client quotation queues, project galleries, editorial articles, recruitment records, and operational tools.
+          </p>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #EAE6DE;background-color:#FAF8F5;margin:0 0 18px 0;">
+            ${renderKeyValueRows([
+              ['Step 1 · Activate', 'Select "Accept Invitation & Activate Account" below to verify your email address.'],
+              ['Step 2 · Password', 'Create a strong, unique password for your Strovyn staff account.'],
+              ['Step 3 · Sign In', 'Access the Staff Portal anytime at strovyn.com/admin using your email and password.'],
+            ])}
+          </table>
+          <p style="margin:0 0 6px 0;font-family:${SANS_FONT};font-size:14px;line-height:1.65;color:#6B6560;">
+            <strong style="color:#201D1D;">Security &amp; Support:</strong> Do not forward or share this invitation link. If you have any difficulty activating your account, please contact ${BUSINESS_EMAIL} or call ${BUSINESS_PHONE}.
           </p>`,
-        ctaLabel: 'Accept Invitation',
+        ctaLabel: 'Accept Invitation & Activate Account',
         ctaHref: '{{ .ConfirmationURL }}',
         secondaryLinkHref: '{{ .ConfirmationURL }}',
         footnote:
-          'This invitation link expires automatically and can only be used once. If you did not expect this invitation, you may safely ignore this email.',
+          'This invitation link expires automatically and can only be used once. If you were not expecting an invitation from Strovyn Painting Co., you may safely disregard this email or notify strovyn@gmail.com.',
       }),
     },
     confirmation: {
-      subject: 'Confirm your Strovyn Staff Portal account',
+      subject: 'Confirm Your Staff Account — Strovyn Painting Co.',
       html: renderBrandedEmailLayout({
-        preheader: 'Confirm your email address to activate your Strovyn Staff Portal account.',
+        preheader: 'Confirm your email address to complete activation of your Strovyn Staff Portal account.',
         eyebrow: 'Staff Portal · Account Activation',
         heading: 'Confirm your staff account.',
         bodyHtml: `
-          <p style="margin:0 0 10px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
-            Please confirm your email address to complete activation of your Strovyn Painting Co. Staff Portal account.
+          <p style="margin:0 0 14px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
+            You are receiving this message to verify your email address and complete activation of your Strovyn Painting Co. Staff &amp; CMS Portal account.
+          </p>
+          <p style="margin:0 0 6px 0;font-family:${SANS_FONT};font-size:14px;line-height:1.65;color:#6B6560;">
+            <strong style="color:#201D1D;">Next steps:</strong> Select the button below to confirm your email address. Once verified, you can sign in immediately with your credentials.
           </p>`,
-        ctaLabel: 'Activate Account',
+        ctaLabel: 'Activate Staff Account',
         ctaHref: '{{ .ConfirmationURL }}',
         secondaryLinkHref: '{{ .ConfirmationURL }}',
         footnote:
-          'For security, this activation link is single-use and time-limited. If you did not request this, ignore this email.',
+          'For security, this activation link is single-use and time-limited. If you did not expect this message, please contact strovyn@gmail.com.',
       }),
     },
     recovery: {
-      subject: 'Reset your Strovyn Staff Portal password',
+      subject: 'Password Reset Request — Strovyn Staff Portal',
       html: renderBrandedEmailLayout({
-        preheader: 'Use this secure link to reset your Strovyn Staff Portal password.',
-        eyebrow: 'Staff Portal · Password Recovery',
-        heading: 'Reset your password.',
+        preheader: 'Use this secure single-use link to reset your Strovyn Painting Co. Staff Portal password.',
+        eyebrow: 'Staff Portal · Security & Recovery',
+        heading: 'Reset your Staff Portal password.',
         bodyHtml: `
           <p style="margin:0 0 14px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
-            We received a request to reset the password for your Strovyn Painting Co. Staff Portal account.
+            We received a request to reset the password for your Strovyn Painting Co. Staff &amp; CMS Portal account.
           </p>
-          <p style="margin:0 0 6px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
-            Select the button below to choose a new password.
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #EAE6DE;background-color:#FAF8F5;margin:0 0 18px 0;">
+            ${renderKeyValueRows([
+              ['Action Required', 'Select "Reset Password" below and enter a strong new password.'],
+              ['Link Security', 'This recovery link is single-use and expires automatically.'],
+              ['Unsolicited Request', 'If you did not request a reset, ignore this email — your existing password remains unchanged.'],
+            ])}
+          </table>
+          <p style="margin:0 0 6px 0;font-family:${SANS_FONT};font-size:14px;line-height:1.65;color:#6B6560;">
+            If you suspect unauthorised access to your account, please notify an administrator at ${BUSINESS_EMAIL} or ${BUSINESS_PHONE} immediately.
           </p>`,
         ctaLabel: 'Reset Password',
         ctaHref: '{{ .ConfirmationURL }}',
         secondaryLinkHref: '{{ .ConfirmationURL }}',
         footnote:
-          'This reset link expires automatically and can only be used once. If you did not request a password reset, no changes have been made to your account.',
+          'Never share your password or reset link with anyone. Strovyn Painting Co. staff will never ask for your password by email or phone.',
       }),
     },
     email_change: {
-      subject: 'Confirm your new email address — Strovyn Staff Portal',
+      subject: 'Confirm Your New Email Address — Strovyn Staff Portal',
       html: renderBrandedEmailLayout({
-        preheader: 'Confirm your updated email address for the Strovyn Staff Portal.',
-        eyebrow: 'Staff Portal · Email Update',
+        preheader: 'Confirm your updated email address for the Strovyn Painting Co. Staff Portal.',
+        eyebrow: 'Staff Portal · Account Security',
         heading: 'Confirm your new email address.',
         bodyHtml: `
-          <p style="margin:0 0 10px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
-            Please confirm updating your Strovyn Painting Co. Staff Portal email address from {{ .Email }} to {{ .NewEmail }}.
+          <p style="margin:0 0 14px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
+            A request was submitted to update the sign-in email address for your Strovyn Painting Co. Staff Portal account from {{ .Email }} to {{ .NewEmail }}.
+          </p>
+          <p style="margin:0 0 6px 0;font-family:${SANS_FONT};font-size:14px;line-height:1.65;color:#6B6560;">
+            <strong style="color:#201D1D;">Next steps:</strong> Select the button below to confirm this change. This link is single-use and expires automatically.
           </p>`,
         ctaLabel: 'Confirm Email Change',
         ctaHref: '{{ .ConfirmationURL }}',
         secondaryLinkHref: '{{ .ConfirmationURL }}',
         footnote:
-          'If you did not request this email address change, please contact an administrator immediately.',
+          'If you did not request this email address update, do not click the link and contact strovyn@gmail.com immediately.',
       }),
     },
+  };
+}
+
+// ============================================================================
+// 4. TEMPLATE-READY STAFF LIFECYCLE NOTIFICATIONS (Not Yet Wired to Routes)
+// ============================================================================
+
+export function buildStaffPasswordChangedEmail(input: {
+  recipientName: string;
+}): BrandedEmailPayload {
+  const adminHref = buildAdminHref('/admin');
+  return {
+    subject: 'Your Staff Portal password was updated — Strovyn Painting Co.',
+    html: renderBrandedEmailLayout({
+      preheader: 'Security confirmation that your Strovyn Staff Portal password was changed.',
+      eyebrow: 'Staff Portal · Security Notice',
+      heading: 'Your password has been updated.',
+      bodyHtml: `
+        <p style="margin:0 0 14px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
+          Hello ${escapeHtml(input.recipientName)},
+        </p>
+        <p style="margin:0 0 14px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
+          This is a confirmation that the password for your Strovyn Painting Co. Staff Portal account was recently changed.
+        </p>
+        <p style="margin:0 0 6px 0;font-family:${SANS_FONT};font-size:14px;line-height:1.65;color:#6B6560;">
+          If you made this change, no further action is required. If you did not authorise this change, contact ${BUSINESS_EMAIL} or ${BUSINESS_PHONE} immediately.
+        </p>`,
+      ctaLabel: 'Open Staff Portal',
+      ctaHref: adminHref,
+    }),
+    text: `Hello ${input.recipientName},\n\nYour Strovyn Painting Co. Staff Portal password was recently changed. If you did not authorise this change, contact ${BUSINESS_EMAIL} or ${BUSINESS_PHONE} immediately.\n\nStaff Portal: ${adminHref}`,
+  };
+}
+
+export function buildStaffRoleChangedEmail(input: {
+  recipientName: string;
+  newRole: string;
+}): BrandedEmailPayload {
+  const adminHref = buildAdminHref('/admin');
+  return {
+    subject: 'Staff Portal permissions updated — Strovyn Painting Co.',
+    html: renderBrandedEmailLayout({
+      preheader: `Your Strovyn Staff Portal role has been updated to ${input.newRole}.`,
+      eyebrow: 'Staff Portal · Role Update',
+      heading: 'Your portal permissions were updated.',
+      bodyHtml: `
+        <p style="margin:0 0 14px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
+          Hello ${escapeHtml(input.recipientName)},
+        </p>
+        <p style="margin:0 0 16px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
+          An administrator has updated your access role in the Strovyn Painting Co. Staff &amp; CMS Portal.
+        </p>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #EAE6DE;background-color:#FAF8F5;margin:0 0 8px 0;">
+          ${renderKeyValueRows([['Assigned Role', input.newRole]])}
+        </table>`,
+      ctaLabel: 'Open Staff Portal',
+      ctaHref: adminHref,
+      footnote: `Questions about your permissions? Contact ${BUSINESS_EMAIL}.`,
+    }),
+    text: `Hello ${input.recipientName},\n\nYour Strovyn Staff Portal role has been updated to: ${input.newRole}.\nStaff Portal: ${adminHref}`,
+  };
+}
+
+export function buildStaffAccountDeactivatedEmail(input: {
+  recipientName: string;
+}): BrandedEmailPayload {
+  return {
+    subject: 'Staff Portal access deactivated — Strovyn Painting Co.',
+    html: renderBrandedEmailLayout({
+      preheader: 'Your Strovyn Painting Co. Staff Portal account has been deactivated.',
+      eyebrow: 'Staff Portal · Access Notice',
+      heading: 'Your Staff Portal access has been deactivated.',
+      bodyHtml: `
+        <p style="margin:0 0 14px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
+          Hello ${escapeHtml(input.recipientName)},
+        </p>
+        <p style="margin:0 0 6px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
+          Your access to the Strovyn Painting Co. Staff &amp; CMS Portal has been deactivated by an administrator. If you believe this was done in error, please contact ${BUSINESS_EMAIL} or ${BUSINESS_PHONE}.
+        </p>`,
+    }),
+    text: `Hello ${input.recipientName},\n\nYour Strovyn Painting Co. Staff Portal access has been deactivated by an administrator. Contact ${BUSINESS_EMAIL} or ${BUSINESS_PHONE} if you believe this was done in error.`,
   };
 }

@@ -193,15 +193,26 @@ export function StaffSignInCard({
 
     setIsSubmitting(true);
     setErrorMessage(null);
+    setStatusMessage('Signing in to Strovyn Staff Portal...');
+
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 12_000);
 
     try {
       const supabase = createClient();
-      const { data, error } = await supabase.auth.signInWithPassword({
+      const signInPromise = supabase.auth.signInWithPassword({
         email: trimmedEmail,
         password,
       });
+      const { data, error } = await Promise.race([
+        signInPromise,
+        new Promise<never>((_, reject) => {
+          window.setTimeout(() => reject(new Error('AUTH_TIMEOUT')), 12_000);
+        }),
+      ]);
 
       if (error || !data?.user) {
+        setStatusMessage(null);
         const msg = (error?.message || '').toLowerCase();
         setErrorMessage(
           msg.includes('rate') || msg.includes('limit') || error?.status === 429
@@ -211,9 +222,11 @@ export function StaffSignInCard({
         return;
       }
 
+      setStatusMessage('Verifying staff permissions...');
       const sessionRes = await fetch('/api/admin/insights/session', {
         method: 'GET',
         cache: 'no-store',
+        signal: controller.signal,
       });
       const sessionJson = (await sessionRes.json().catch(() => null)) as
         | { success: true; staff: StaffViewerIdentity }
@@ -222,18 +235,16 @@ export function StaffSignInCard({
 
       if (sessionRes.ok && sessionJson && sessionJson.success) {
         setPassword('');
+        setStatusMessage('Opening Staff Workspace...');
         if (onAuthorized) {
           onAuthorized(sessionJson.staff);
         }
-        if (safeRedirect !== window.location.pathname + window.location.search) {
-          router.push(safeRedirect);
-        } else {
-          router.refresh();
-        }
+        window.location.assign(safeRedirect);
         return;
       }
 
       if (sessionRes.status === 403 || sessionRes.status === 503) {
+        setStatusMessage(null);
         const deniedPayload: AccessDeniedState = {
           code:
             (sessionJson && !sessionJson.success && sessionJson.code) ||
@@ -250,13 +261,21 @@ export function StaffSignInCard({
         return;
       }
 
+      setStatusMessage(null);
       setErrorMessage(
         (sessionJson && !sessionJson.success && sessionJson.error) ||
           'Authentication session could not be established.'
       );
-    } catch {
-      setErrorMessage('Unable to reach authentication service. Try again shortly.');
+    } catch (err) {
+      setStatusMessage(null);
+      setErrorMessage(
+        (err instanceof Error && err.message === 'AUTH_TIMEOUT') ||
+          (err instanceof DOMException && err.name === 'AbortError')
+          ? 'Sign-in timed out after 12 seconds. Please check your connection and try again.'
+          : 'Unable to reach authentication service. Try again shortly.'
+      );
     } finally {
+      window.clearTimeout(timeoutId);
       setIsSubmitting(false);
     }
   };
