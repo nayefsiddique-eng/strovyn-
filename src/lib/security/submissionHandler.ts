@@ -151,10 +151,22 @@ export async function executeIdempotentSubmission(options: {
     }
 
     if (acknowledgmentPayload) {
-      await sendOptionalCustomerAcknowledgment({
-        ...acknowledgmentPayload,
-        idempotencyKey: dedupKey,
-      }).catch(() => {});
+      try {
+        const ackResult = await sendOptionalCustomerAcknowledgment({
+          ...acknowledgmentPayload,
+          idempotencyKey: dedupKey,
+        });
+        if (!ackResult.success && ackResult.configured) {
+          console.warn(
+            `${logLabel} ${saved.id} persisted, but customer acknowledgment email was not delivered.`
+          );
+        }
+      } catch (err) {
+        console.warn(
+          `${logLabel} ${saved.id} persisted, but customer acknowledgment threw:`,
+          err instanceof Error ? err.message : 'Unknown error'
+        );
+      }
     }
 
     return {
