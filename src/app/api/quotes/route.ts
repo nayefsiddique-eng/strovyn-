@@ -106,6 +106,8 @@ export async function POST(req: Request) {
         ...buildCustomerAcknowledgmentEmail({
           recipientName: validated.fullName,
           submissionType: 'quote',
+          serviceRequired: validated.serviceRequired,
+          projectLocation: validated.projectLocation,
         }),
       },
       persistFn: (idempotencyKey) =>

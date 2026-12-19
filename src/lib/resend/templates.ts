@@ -1,13 +1,16 @@
 import { escapeHtml } from '@/lib/security/escapeHtml';
 
 const SITE_URL = 'https://strovyn.com';
-const LOGO_URL = 'https://strovyn.com/images/logo/strovyn-logo.png';
+const LOGO_URL = 'https://strovyn.com/images/logo/strovyn-email-wordmark.png';
 const BUSINESS_EMAIL = 'strovyn@gmail.com';
 const BUSINESS_PHONE = '+61 406 646 061';
 const BUSINESS_LOCATION = 'Adelaide, South Australia';
 const BUSINESS_ABN = '50 847 246 528';
 const FACEBOOK_URL = 'https://www.facebook.com/share/19n6ZBXcxs/?mibextid=wwXIfr';
 const INSTAGRAM_URL = 'https://www.instagram.com/strovyn.official/';
+
+const SANS_FONT =
+  "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 
 export interface BrandedEmailPayload {
   subject: string;
@@ -31,15 +34,57 @@ function buildAdminHref(path: string): string {
   return `${resolveAdminBaseUrl()}${path}`;
 }
 
+function resolveServiceCta(
+  serviceRequired?: string
+): { label: string; href: string } | null {
+  if (!serviceRequired) return null;
+  const s = serviceRequired.toLowerCase();
+  if (s.includes('interior')) {
+    return {
+      label: 'Explore Interior Painting',
+      href: `${SITE_URL}/services/interior-architectural-painting`,
+    };
+  }
+  if (s.includes('exterior')) {
+    return {
+      label: 'Explore Exterior Painting',
+      href: `${SITE_URL}/services/exterior-facade-restoration`,
+    };
+  }
+  if (s.includes('heritage') || s.includes('historic')) {
+    return {
+      label: 'Explore Heritage Conservation',
+      href: `${SITE_URL}/services/historic-heritage-conservation`,
+    };
+  }
+  if (s.includes('commercial') || s.includes('hospitality')) {
+    return {
+      label: 'Explore Commercial Finishes',
+      href: `${SITE_URL}/services/commercial-hospitality-finishes`,
+    };
+  }
+  if (s.includes('colour') || s.includes('color') || s.includes('visualis')) {
+    return {
+      label: 'Open Colour Studio',
+      href: `${SITE_URL}/visualiser`,
+    };
+  }
+  return null;
+}
+
 function renderKeyValueRows(rows: Array<[string, string]>): string {
   return rows
     .map(
-      ([label, value]) => `
+      ([label, value], idx) => `
         <tr>
-          <td style="padding:10px 14px;border-bottom:1px solid #EAE6DE;width:36%;font-family:'Space Mono',Courier,monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#67645F;vertical-align:top;">
+          <td style="padding:11px 16px;${
+            idx < rows.length - 1 ? 'border-bottom:1px solid #EAE6DE;' : ''
+          }width:34%;font-family:${SANS_FONT};font-size:12px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;color:#6B6560;vertical-align:top;">
             ${escapeHtml(label)}
           </td>
-          <td style="padding:10px 14px;border-bottom:1px solid #EAE6DE;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:14px;line-height:1.5;color:#20211F;vertical-align:top;word-break:break-word;">
+          <td style="padding:11px 16px;${
+            idx < rows.length - 1 ? 'border-bottom:1px solid #EAE6DE;' : ''
+          }font-family:${SANS_FONT};font-size:14px;line-height:1.55;color:#201D1D;vertical-align:top;word-break:break-word;">
             ${escapeHtml(value)}
           </td>
         </tr>`
@@ -55,7 +100,7 @@ function renderBrandedEmailLayout(opts: {
   ctaLabel?: string;
   ctaHref?: string;
   secondaryLinkHref?: string;
-  securityNote?: string;
+  footnote?: string;
 }): string {
   const safePreheader = escapeHtml(opts.preheader);
   const safeEyebrow = escapeHtml(opts.eyebrow);
@@ -65,7 +110,7 @@ function renderBrandedEmailLayout(opts: {
   const safeSecondaryHref = opts.secondaryLinkHref
     ? escapeHtml(opts.secondaryLinkHref)
     : '';
-  const safeSecurityNote = opts.securityNote ? escapeHtml(opts.securityNote) : '';
+  const safeFootnote = opts.footnote ? escapeHtml(opts.footnote) : '';
 
   return `<!DOCTYPE html>
 <html lang="en-AU">
@@ -75,51 +120,51 @@ function renderBrandedEmailLayout(opts: {
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <title>${safeHeading}</title>
 </head>
-<body style="margin:0;padding:0;background-color:#F5F3EF;color:#20211F;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
-  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#F5F3EF;">
+<body style="margin:0;padding:0;background-color:#F6F4F0;color:#201D1D;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
+  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#F6F4F0;">
     ${safePreheader}
   </div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F5F3EF;width:100%;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F6F4F0;width:100%;">
     <tr>
       <td align="center" style="padding:32px 16px;">
-        <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#FFFFFF;border:1px solid #E2DDD4;">
-          <!-- Crimson Accent Rule -->
+        <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#FFFFFF;border:1px solid #E6E1D8;">
+          <!-- Refined Crimson Accent Rule -->
           <tr>
-            <td style="height:4px;background-color:#CC0000;font-size:0;line-height:0;">&nbsp;</td>
+            <td style="height:3px;background-color:#961E32;font-size:0;line-height:0;">&nbsp;</td>
           </tr>
-          <!-- Branded Header -->
+          <!-- Restrained Editorial Header -->
           <tr>
-            <td style="padding:28px 32px 22px 32px;border-bottom:1px solid #EAE6DE;background-color:#FFFFFF;">
+            <td style="padding:26px 36px 22px 36px;border-bottom:1px solid #EAE6DE;background-color:#FFFFFF;">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                 <tr>
                   <td align="left" valign="middle">
-                    <a href="${SITE_URL}" style="text-decoration:none;color:#20211F;">
-                      <img src="${LOGO_URL}" alt="STROVYN Painting Co." width="132" style="display:block;width:132px;max-width:100%;height:auto;border:0;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:18px;font-weight:700;letter-spacing:0.14em;color:#20211F;" />
+                    <a href="${SITE_URL}" style="text-decoration:none;color:#201D1D;display:inline-block;">
+                      <img src="${LOGO_URL}" alt="STROVYN Painting Co." width="144" style="display:block;width:144px;max-width:100%;height:auto;border:0;font-family:${SANS_FONT};font-size:20px;font-weight:700;letter-spacing:0.04em;color:#201D1D;" />
                     </a>
                   </td>
-                  <td align="right" valign="middle" style="font-family:'Space Mono',Courier,monospace;font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:#67645F;">
+                  <td align="right" valign="middle" style="font-family:${SANS_FONT};font-size:11px;font-weight:500;letter-spacing:0.04em;color:#6B6560;">
                     ${BUSINESS_LOCATION}
                   </td>
                 </tr>
               </table>
             </td>
           </tr>
-          <!-- Content Body -->
+          <!-- Main Content -->
           <tr>
-            <td style="padding:32px 32px 28px 32px;">
-              <p style="margin:0 0 10px 0;font-family:'Space Mono',Courier,monospace;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#CC0000;">
+            <td style="padding:34px 36px 30px 36px;">
+              <p style="margin:0 0 8px 0;font-family:${SANS_FONT};font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#961E32;">
                 ${safeEyebrow}
               </p>
-              <h1 style="margin:0 0 18px 0;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:24px;line-height:1.25;font-weight:700;letter-spacing:-0.015em;color:#20211F;">
+              <h1 style="margin:0 0 20px 0;font-family:${SANS_FONT};font-size:25px;line-height:1.25;font-weight:700;letter-spacing:-0.015em;color:#201D1D;">
                 ${safeHeading}
               </h1>
               ${opts.bodyHtml}
               ${
                 safeCtaHref && safeCtaLabel
-                  ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0 8px 0;">
+                  ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:26px 0 6px 0;">
                       <tr>
-                        <td align="center" bgcolor="#CC0000" style="background-color:#CC0000;">
-                          <a href="${safeCtaHref}" style="display:inline-block;padding:13px 24px;font-family:'Space Mono',Courier,monospace;font-size:12px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#FFFFFF;text-decoration:none;border:1px solid #CC0000;">
+                        <td align="center" bgcolor="#961E32" style="background-color:#961E32;border-radius:2px;">
+                          <a href="${safeCtaHref}" style="display:inline-block;padding:13px 26px;font-family:${SANS_FONT};font-size:13px;font-weight:600;letter-spacing:0.04em;color:#FFFFFF;text-decoration:none;border:1px solid #961E32;">
                             ${safeCtaLabel}
                           </a>
                         </td>
@@ -129,38 +174,38 @@ function renderBrandedEmailLayout(opts: {
               }
               ${
                 safeSecondaryHref
-                  ? `<p style="margin:14px 0 0 0;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:12px;line-height:1.5;color:#67645F;word-break:break-all;">
-                      If the button does not open, copy and paste this link:<br />
-                      <a href="${safeSecondaryHref}" style="color:#CC0000;text-decoration:underline;">${safeSecondaryHref}</a>
+                  ? `<p style="margin:14px 0 0 0;font-family:${SANS_FONT};font-size:12px;line-height:1.55;color:#6B6560;word-break:break-all;">
+                      If the button does not open, copy and paste this link into your browser:<br />
+                      <a href="${safeSecondaryHref}" style="color:#961E32;text-decoration:underline;">${safeSecondaryHref}</a>
                     </p>`
                   : ''
               }
               ${
-                safeSecurityNote
-                  ? `<p style="margin:18px 0 0 0;padding-top:16px;border-top:1px solid #EAE6DE;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:12px;line-height:1.55;color:#67645F;">
-                      ${safeSecurityNote}
+                safeFootnote
+                  ? `<p style="margin:22px 0 0 0;padding-top:18px;border-top:1px solid #EAE6DE;font-family:${SANS_FONT};font-size:12px;line-height:1.6;color:#6B6560;">
+                      ${safeFootnote}
                     </p>`
                   : ''
               }
             </td>
           </tr>
-          <!-- Branded Footer -->
+          <!-- Sophisticated Footer -->
           <tr>
-            <td style="padding:22px 32px;background-color:#FAF8F5;border-top:1px solid #EAE6DE;">
-              <p style="margin:0 0 6px 0;font-family:'Space Mono',Courier,monospace;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#20211F;">
-                STROVYN Painting Co. &middot; ABN ${BUSINESS_ABN}
+            <td style="padding:22px 36px;background-color:#FAF8F5;border-top:1px solid #EAE6DE;">
+              <p style="margin:0 0 6px 0;font-family:${SANS_FONT};font-size:12px;font-weight:600;color:#201D1D;">
+                Strovyn Painting Co. &middot; ABN ${BUSINESS_ABN}
               </p>
-              <p style="margin:0 0 10px 0;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:12px;line-height:1.55;color:#67645F;">
+              <p style="margin:0 0 10px 0;font-family:${SANS_FONT};font-size:12px;line-height:1.6;color:#6B6560;">
                 ${BUSINESS_LOCATION} &middot;
-                <a href="tel:${BUSINESS_PHONE.replace(/\s+/g, '')}" style="color:#20211F;text-decoration:none;">${BUSINESS_PHONE}</a> &middot;
-                <a href="mailto:${BUSINESS_EMAIL}" style="color:#20211F;text-decoration:none;">${BUSINESS_EMAIL}</a>
+                <a href="tel:${BUSINESS_PHONE.replace(/\s+/g, '')}" style="color:#201D1D;text-decoration:none;">${BUSINESS_PHONE}</a> &middot;
+                <a href="mailto:${BUSINESS_EMAIL}" style="color:#201D1D;text-decoration:none;">${BUSINESS_EMAIL}</a>
               </p>
-              <p style="margin:0;font-family:'Space Mono',Courier,monospace;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:#67645F;">
-                <a href="${SITE_URL}" style="color:#CC0000;text-decoration:none;">Website</a>
+              <p style="margin:0;font-family:${SANS_FONT};font-size:11px;color:#6B6560;">
+                <a href="${SITE_URL}" style="color:#961E32;text-decoration:none;">strovyn.com</a>
                 &nbsp;&middot;&nbsp;
-                <a href="${INSTAGRAM_URL}" style="color:#67645F;text-decoration:none;">Instagram</a>
+                <a href="${INSTAGRAM_URL}" style="color:#6B6560;text-decoration:none;">Instagram</a>
                 &nbsp;&middot;&nbsp;
-                <a href="${FACEBOOK_URL}" style="color:#67645F;text-decoration:none;">Facebook</a>
+                <a href="${FACEBOOK_URL}" style="color:#6B6560;text-decoration:none;">Facebook</a>
               </p>
             </td>
           </tr>
@@ -190,15 +235,15 @@ export function buildQuoteNotificationEmail(input: {
   const location = input.projectLocation || 'Metro Adelaide, SA';
   const propertyType = input.propertyType || 'Not specified';
   const attachmentText = input.hasAttachment
-    ? 'Uploaded securely (sign in to Admin Portal to view)'
+    ? 'Uploaded securely (sign in to the Admin Portal to download)'
     : 'None';
   const adminHref = buildAdminHref('/admin/quotes');
 
   const bodyHtml = `
-    <p style="margin:0 0 18px 0;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:15px;line-height:1.6;color:#20211F;">
-      A new quotation enquiry has been recorded via strovyn.com.
+    <p style="margin:0 0 20px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
+      A new quotation enquiry has been submitted through strovyn.com.
     </p>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #EAE6DE;margin:0 0 18px 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #EAE6DE;background-color:#FAF8F5;margin:0 0 8px 0;">
       ${renderKeyValueRows([
         ['Client', input.fullName],
         ['Email', input.email],
@@ -250,15 +295,15 @@ export function buildApplicationNotificationEmail(input: {
   const exp = input.yearsOfExperience || '1+';
   const portfolio = input.portfolioUrl || 'None provided';
   const resumeText = input.hasResume
-    ? 'Uploaded securely (sign in to Admin Portal to view)'
+    ? 'Uploaded securely (sign in to the Admin Portal to view)'
     : 'None attached';
   const adminHref = buildAdminHref('/admin/applications');
 
   const bodyHtml = `
-    <p style="margin:0 0 18px 0;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:15px;line-height:1.6;color:#20211F;">
-      A candidate has submitted a recruitment application on strovyn.com.
+    <p style="margin:0 0 20px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
+      A candidate has submitted a recruitment application via strovyn.com.
     </p>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #EAE6DE;margin:0 0 18px 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #EAE6DE;background-color:#FAF8F5;margin:0 0 8px 0;">
       ${renderKeyValueRows([
         ['Applicant', input.fullName],
         ['Position', input.position],
@@ -304,10 +349,10 @@ export function buildContactEnquiryNotificationEmail(input: {
   const adminHref = buildAdminHref('/admin/feedback');
 
   const bodyHtml = `
-    <p style="margin:0 0 18px 0;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:15px;line-height:1.6;color:#20211F;">
-      A new client feedback submission has been recorded for editorial review.
+    <p style="margin:0 0 20px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
+      A new client feedback submission has been recorded for management review.
     </p>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #EAE6DE;margin:0 0 18px 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #EAE6DE;background-color:#FAF8F5;margin:0 0 8px 0;">
       ${renderKeyValueRows([
         ['Client', input.customerName],
         ['Rating', `${input.rating} / 5`],
@@ -351,16 +396,16 @@ export function buildInsuranceNotificationEmail(input: {
   const adminHref = buildAdminHref('/admin/insurance');
 
   const bodyHtml = `
-    <p style="margin:0 0 18px 0;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:15px;line-height:1.6;color:#20211F;">
-      A new insurance enquiry has been securely logged. No customer PII or attachment URLs are included in this alert.
+    <p style="margin:0 0 20px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
+      A new insurance enquiry has been logged securely. Customer contact details and private attachment links are omitted from email transit.
     </p>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #EAE6DE;margin:0 0 18px 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #EAE6DE;background-color:#FAF8F5;margin:0 0 8px 0;">
       ${renderKeyValueRows([
         ['Reference Code', input.referenceCode],
         ['Enquiry Type', kindLabel],
         ['Category', input.subCategoryLabel],
-        ['Urgent Flag', input.isUrgent ? 'Yes' : 'No'],
-        ['Attachments', `${input.attachmentCount} file(s) stored privately`],
+        ['Priority', input.isUrgent ? 'Urgent — Prompt Review Required' : 'Standard'],
+        ['Attachments', `${input.attachmentCount} private file(s)`],
       ])}
     </table>`;
 
@@ -379,7 +424,7 @@ export function buildInsuranceNotificationEmail(input: {
       `Reference Code: ${input.referenceCode}`,
       `Enquiry Type: ${kindLabel}`,
       `Category: ${input.subCategoryLabel}`,
-      `Urgent: ${input.isUrgent ? 'Yes' : 'No'}`,
+      `Priority: ${input.isUrgent ? 'Urgent' : 'Standard'}`,
       `Attachments: ${input.attachmentCount} private file(s)`,
       `Admin Portal: ${adminHref}`,
     ].join('\n'),
@@ -397,48 +442,55 @@ export function buildCustomerQuoteReceivedEmail(input: {
   projectLocation?: string;
 }): BrandedEmailPayload {
   const safeName = escapeHtml(input.recipientName);
-  const rows: Array<[string, string]> = [];
-  if (input.referenceId) rows.push(['Reference', input.referenceId]);
-  if (input.serviceRequired) rows.push(['Service', input.serviceRequired]);
-  if (input.projectLocation) rows.push(['Location', input.projectLocation]);
+  const serviceLabel = input.serviceRequired?.trim() || 'Painting Consultation';
+  const rows: Array<[string, string]> = [
+    ['Client', input.recipientName],
+    ...(input.referenceId ? ([['Reference', input.referenceId]] as Array<[string, string]>) : []),
+    ['Selected Service', serviceLabel],
+    ...(input.projectLocation ? ([['Location', input.projectLocation]] as Array<[string, string]>) : []),
+    ['Status', 'Received — Under Review'],
+  ];
+
+  const cta = resolveServiceCta(input.serviceRequired);
 
   const bodyHtml = `
-    <p style="margin:0 0 16px 0;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:15px;line-height:1.65;color:#20211F;">
-      Hello ${safeName},
+    <p style="margin:0 0 14px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
+      Dear ${safeName},
     </p>
-    <p style="margin:0 0 18px 0;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:15px;line-height:1.65;color:#20211F;">
-      Thank you for contacting Strovyn Painting Co. We have received your quotation request and our team will review your project details.
+    <p style="margin:0 0 20px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
+      Thank you for contacting Strovyn Painting Co. We have received your quotation enquiry and our Adelaide estimating team is reviewing your project scope.
     </p>
-    ${
-      rows.length > 0
-        ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #EAE6DE;margin:0 0 18px 0;">
-            ${renderKeyValueRows(rows)}
-          </table>`
-        : ''
-    }`;
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #EAE6DE;background-color:#FAF8F5;margin:0 0 20px 0;">
+      ${renderKeyValueRows(rows)}
+    </table>
+    <p style="margin:0 0 6px 0;font-family:${SANS_FONT};font-size:14px;line-height:1.65;color:#201D1D;">
+      <strong>Next steps:</strong> Our team will review your substrate and finish requirements and contact you via your preferred method to discuss the scope or arrange an on-site consultation.
+    </p>`;
 
   return {
-    subject: 'We received your quotation request — Strovyn Painting Co.',
+    subject: `Quotation enquiry received — Strovyn Painting Co.`,
     html: renderBrandedEmailLayout({
-      preheader: 'Thank you for contacting Strovyn Painting Co. Your quotation request is confirmed.',
+      preheader: 'Thank you for your quotation enquiry with Strovyn Painting Co.',
       eyebrow: 'Quotation Confirmation',
-      heading: 'Quotation Request Received',
+      heading: 'Your project starts here.',
       bodyHtml,
-      ctaLabel: 'Explore Colour Studio',
-      ctaHref: `${SITE_URL}/visualiser`,
-      securityNote: `This confirmation acknowledges receipt and does not constitute a quotation or binding offer. Need to add project details? Reply directly to this email or call ${BUSINESS_PHONE}.`,
+      ...(cta ? { ctaLabel: cta.label, ctaHref: cta.href } : {}),
+      footnote: `This confirmation acknowledges receipt and does not constitute a quotation or binding offer. To share additional project details, simply reply to this email or call ${BUSINESS_PHONE}.`,
     }),
     text: [
-      `Hello ${input.recipientName},`,
+      `Dear ${input.recipientName},`,
       '',
-      'Thank you for contacting Strovyn Painting Co. We have received your quotation request and our team will review your project details.',
-      'This confirmation acknowledges receipt and does not constitute a quotation or binding offer.',
+      'Thank you for contacting Strovyn Painting Co. We have received your quotation enquiry and our Adelaide estimating team is reviewing your project scope.',
+      '',
       ...(input.referenceId ? [`Reference: ${input.referenceId}`] : []),
-      ...(input.serviceRequired ? [`Service: ${input.serviceRequired}`] : []),
+      `Selected Service: ${serviceLabel}`,
       ...(input.projectLocation ? [`Location: ${input.projectLocation}`] : []),
+      'Status: Received — Under Review',
       '',
-      `Website: ${SITE_URL}`,
-      `Phone: ${BUSINESS_PHONE}`,
+      'Next steps: Our team will review your requirements and contact you via your preferred method to discuss the scope or arrange an on-site consultation.',
+      'This confirmation acknowledges receipt and does not constitute a quotation or binding offer.',
+      ...(cta ? ['', `${cta.label}: ${cta.href}`] : []),
+      `Contact: ${BUSINESS_PHONE} · ${BUSINESS_EMAIL}`,
     ].join('\n'),
   };
 }
@@ -448,37 +500,38 @@ export function buildCustomerContactConfirmationEmail(input: {
   referenceId?: string;
 }): BrandedEmailPayload {
   const safeName = escapeHtml(input.recipientName);
+  const rows: Array<[string, string]> = [
+    ['Client', input.recipientName],
+    ...(input.referenceId ? ([['Reference', input.referenceId]] as Array<[string, string]>) : []),
+    ['Status', 'Received'],
+  ];
+
   const bodyHtml = `
-    <p style="margin:0 0 16px 0;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:15px;line-height:1.65;color:#20211F;">
-      Hello ${safeName},
+    <p style="margin:0 0 14px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
+      Dear ${safeName},
     </p>
-    <p style="margin:0 0 18px 0;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:15px;line-height:1.65;color:#20211F;">
-      Thank you for reaching out to Strovyn Painting Co. Your enquiry has been logged and a member of our Adelaide team will follow up with you.
+    <p style="margin:0 0 20px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
+      Thank you for reaching out to Strovyn Painting Co. Your enquiry has been recorded and a member of our Adelaide team will be in touch.
     </p>
-    ${
-      input.referenceId
-        ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #EAE6DE;margin:0 0 18px 0;">
-            ${renderKeyValueRows([['Reference', input.referenceId]])}
-          </table>`
-        : ''
-    }`;
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #EAE6DE;background-color:#FAF8F5;margin:0 0 8px 0;">
+      ${renderKeyValueRows(rows)}
+    </table>`;
 
   return {
     subject: 'We received your enquiry — Strovyn Painting Co.',
     html: renderBrandedEmailLayout({
-      preheader: 'Your enquiry to Strovyn Painting Co. has been received.',
+      preheader: 'Your enquiry to Strovyn Painting Co. has been recorded.',
       eyebrow: 'Enquiry Confirmation',
-      heading: 'Enquiry Received',
+      heading: 'Thank you for getting in touch.',
       bodyHtml,
-      ctaLabel: 'View Our Services',
-      ctaHref: `${SITE_URL}/services`,
+      footnote: `If your enquiry is urgent, please call us directly on ${BUSINESS_PHONE}.`,
     }),
     text: [
-      `Hello ${input.recipientName},`,
+      `Dear ${input.recipientName},`,
       '',
-      'Thank you for reaching out to Strovyn Painting Co. Your enquiry has been logged and our Adelaide team will follow up with you.',
+      'Thank you for reaching out to Strovyn Painting Co. Your enquiry has been recorded and a member of our Adelaide team will be in touch.',
       ...(input.referenceId ? [`Reference: ${input.referenceId}`] : []),
-      `Website: ${SITE_URL}`,
+      `Phone: ${BUSINESS_PHONE}`,
     ].join('\n'),
   };
 }
@@ -489,14 +542,17 @@ export function buildCustomerInsuranceConfirmationEmail(input: {
 }): BrandedEmailPayload {
   const safeName = escapeHtml(input.recipientName);
   const bodyHtml = `
-    <p style="margin:0 0 16px 0;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:15px;line-height:1.65;color:#20211F;">
-      Hello ${safeName},
+    <p style="margin:0 0 14px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
+      Dear ${safeName},
     </p>
-    <p style="margin:0 0 18px 0;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:15px;line-height:1.65;color:#20211F;">
+    <p style="margin:0 0 20px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
       Your insurance enquiry has been securely recorded. Please keep the reference code below for any follow-up correspondence.
     </p>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #EAE6DE;margin:0 0 18px 0;">
-      ${renderKeyValueRows([['Reference Code', input.referenceCode]])}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #EAE6DE;background-color:#FAF8F5;margin:0 0 8px 0;">
+      ${renderKeyValueRows([
+        ['Reference Code', input.referenceCode],
+        ['Status', 'Logged for Administrative Review'],
+      ])}
     </table>`;
 
   return {
@@ -504,17 +560,16 @@ export function buildCustomerInsuranceConfirmationEmail(input: {
     html: renderBrandedEmailLayout({
       preheader: `Confirmation for insurance enquiry ${input.referenceCode}.`,
       eyebrow: 'Compliance Confirmation',
-      heading: 'Insurance Enquiry Recorded',
+      heading: 'Insurance enquiry recorded.',
       bodyHtml,
-      ctaLabel: 'Visit Strovyn',
-      ctaHref: SITE_URL,
-      securityNote: 'For privacy, submitted details and attachments are stored securely and omitted from this confirmation.',
+      footnote:
+        'For privacy, submitted details and any supporting files are stored securely and omitted from this email.',
     }),
     text: [
-      `Hello ${input.recipientName},`,
+      `Dear ${input.recipientName},`,
       '',
       `Your insurance enquiry has been securely recorded. Reference Code: ${input.referenceCode}.`,
-      `Website: ${SITE_URL}`,
+      `Phone: ${BUSINESS_PHONE}`,
     ].join('\n'),
   };
 }
@@ -524,28 +579,26 @@ export function buildCustomerFeedbackAckEmail(input: {
 }): BrandedEmailPayload {
   const safeName = escapeHtml(input.recipientName);
   const bodyHtml = `
-    <p style="margin:0 0 16px 0;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:15px;line-height:1.65;color:#20211F;">
-      Hello ${safeName},
+    <p style="margin:0 0 14px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
+      Dear ${safeName},
     </p>
-    <p style="margin:0 0 18px 0;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:15px;line-height:1.65;color:#20211F;">
-      Thank you for sharing your feedback with Strovyn Painting Co. All client reviews are reviewed by management prior to any publication.
+    <p style="margin:0 0 10px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
+      Thank you for taking the time to share your feedback with Strovyn Painting Co. All client evaluations are reviewed by management prior to any publication.
     </p>`;
 
   return {
     subject: 'Thank you for your feedback — Strovyn Painting Co.',
     html: renderBrandedEmailLayout({
-      preheader: 'Thank you for submitting client feedback to Strovyn Painting Co.',
-      eyebrow: 'Feedback Acknowledgement',
-      heading: 'Feedback Received',
+      preheader: 'Thank you for sharing your experience with Strovyn Painting Co.',
+      eyebrow: 'Client Feedback',
+      heading: 'Thank you for your feedback.',
       bodyHtml,
-      ctaLabel: 'Return to Website',
-      ctaHref: SITE_URL,
+      footnote: `Strovyn Painting Co. · ${BUSINESS_LOCATION}`,
     }),
     text: [
-      `Hello ${input.recipientName},`,
+      `Dear ${input.recipientName},`,
       '',
-      'Thank you for sharing your feedback with Strovyn Painting Co. All client reviews are reviewed by management prior to publication.',
-      `Website: ${SITE_URL}`,
+      'Thank you for taking the time to share your feedback with Strovyn Painting Co. All client evaluations are reviewed by management prior to any publication.',
     ].join('\n'),
   };
 }
@@ -555,37 +608,40 @@ export function buildCustomerApplicationConfirmationEmail(input: {
   position?: string;
 }): BrandedEmailPayload {
   const safeName = escapeHtml(input.recipientName);
+  const rows: Array<[string, string]> = [
+    ['Applicant', input.recipientName],
+    ...(input.position ? ([['Position', input.position]] as Array<[string, string]>) : []),
+    ['Status', 'Application Received'],
+  ];
+
   const bodyHtml = `
-    <p style="margin:0 0 16px 0;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:15px;line-height:1.65;color:#20211F;">
-      Hello ${safeName},
+    <p style="margin:0 0 14px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
+      Dear ${safeName},
     </p>
-    <p style="margin:0 0 18px 0;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:15px;line-height:1.65;color:#20211F;">
-      Thank you for applying to join Strovyn Painting Co. We have received your application and will review your details carefully.
+    <p style="margin:0 0 20px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
+      Thank you for applying to join Strovyn Painting Co. We have received your application and will review your experience carefully.
     </p>
-    ${
-      input.position
-        ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #EAE6DE;margin:0 0 18px 0;">
-            ${renderKeyValueRows([['Position', input.position]])}
-          </table>`
-        : ''
-    }`;
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #EAE6DE;background-color:#FAF8F5;margin:0 0 8px 0;">
+      ${renderKeyValueRows(rows)}
+    </table>`;
 
   return {
     subject: 'Application received — Strovyn Painting Co. Careers',
     html: renderBrandedEmailLayout({
       preheader: 'Your application to Strovyn Painting Co. has been received.',
       eyebrow: 'Careers Confirmation',
-      heading: 'Application Received',
+      heading: 'Your application has been received.',
       bodyHtml,
       ctaLabel: 'View Careers',
       ctaHref: `${SITE_URL}/careers`,
+      footnote: 'If your background matches our current team needs, we will contact you directly.',
     }),
     text: [
-      `Hello ${input.recipientName},`,
+      `Dear ${input.recipientName},`,
       '',
-      'Thank you for applying to join Strovyn Painting Co. We have received your application and will review your details carefully.',
+      'Thank you for applying to join Strovyn Painting Co. We have received your application and will review your experience carefully.',
       ...(input.position ? [`Position: ${input.position}`] : []),
-      `Website: ${SITE_URL}`,
+      `Careers: ${SITE_URL}/careers`,
     ].join('\n'),
   };
 }
@@ -600,17 +656,17 @@ export function buildCustomerStatusUpdateEmail(input: {
   const rows: Array<[string, string]> = [
     ['Reference', input.referenceId],
     ['Updated Status', input.newStatus],
+    ...(input.note ? ([['Details', input.note]] as Array<[string, string]>) : []),
   ];
-  if (input.note) rows.push(['Note', input.note]);
 
   const bodyHtml = `
-    <p style="margin:0 0 16px 0;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:15px;line-height:1.65;color:#20211F;">
-      Hello ${safeName},
+    <p style="margin:0 0 14px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
+      Dear ${safeName},
     </p>
-    <p style="margin:0 0 18px 0;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:15px;line-height:1.65;color:#20211F;">
+    <p style="margin:0 0 20px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
       There is an update regarding your enquiry with Strovyn Painting Co.
     </p>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #EAE6DE;margin:0 0 18px 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #EAE6DE;background-color:#FAF8F5;margin:0 0 8px 0;">
       ${renderKeyValueRows(rows)}
     </table>`;
 
@@ -618,18 +674,18 @@ export function buildCustomerStatusUpdateEmail(input: {
     subject: `Enquiry Update (${input.referenceId}) — Strovyn Painting Co.`,
     html: renderBrandedEmailLayout({
       preheader: `Status update for reference ${input.referenceId}: ${input.newStatus}.`,
-      eyebrow: 'Enquiry Status Update',
-      heading: 'Status Update',
+      eyebrow: 'Enquiry Update',
+      heading: 'An update on your enquiry.',
       bodyHtml,
       ctaLabel: 'Contact Strovyn',
       ctaHref: `${SITE_URL}/contact`,
     }),
     text: [
-      `Hello ${input.recipientName},`,
+      `Dear ${input.recipientName},`,
       '',
       `Status update for reference ${input.referenceId}: ${input.newStatus}.`,
-      ...(input.note ? [`Note: ${input.note}`] : []),
-      `Website: ${SITE_URL}`,
+      ...(input.note ? [`Details: ${input.note}`] : []),
+      `Contact: ${SITE_URL}/contact`,
     ].join('\n'),
   };
 }
@@ -640,16 +696,28 @@ export function buildCustomerStatusUpdateEmail(input: {
 export function buildCustomerAcknowledgmentEmail(input: {
   recipientName: string;
   submissionType: 'quote' | 'application' | 'feedback' | 'contact';
+  serviceRequired?: string;
+  projectLocation?: string;
 }): BrandedEmailPayload {
   switch (input.submissionType) {
     case 'quote':
-      return buildCustomerQuoteReceivedEmail({ recipientName: input.recipientName });
+      return buildCustomerQuoteReceivedEmail({
+        recipientName: input.recipientName,
+        serviceRequired: input.serviceRequired,
+        projectLocation: input.projectLocation,
+      });
     case 'application':
-      return buildCustomerApplicationConfirmationEmail({ recipientName: input.recipientName });
+      return buildCustomerApplicationConfirmationEmail({
+        recipientName: input.recipientName,
+      });
     case 'feedback':
-      return buildCustomerFeedbackAckEmail({ recipientName: input.recipientName });
+      return buildCustomerFeedbackAckEmail({
+        recipientName: input.recipientName,
+      });
     case 'contact':
-      return buildCustomerContactConfirmationEmail({ recipientName: input.recipientName });
+      return buildCustomerContactConfirmationEmail({
+        recipientName: input.recipientName,
+      });
   }
 }
 
@@ -660,22 +728,22 @@ export function buildCustomerAcknowledgmentEmail(input: {
 export function buildSupabaseAuthTemplates() {
   return {
     invite: {
-      subject: 'You have been invited to the Strovyn Staff Portal',
+      subject: 'Invitation to the Strovyn Staff Portal',
       html: renderBrandedEmailLayout({
         preheader: 'Accept your invitation to activate your Strovyn Painting Co. staff account.',
         eyebrow: 'Staff Portal · Invitation',
-        heading: 'Activate Your Staff Account',
+        heading: 'You have been invited to Strovyn Staff Portal.',
         bodyHtml: `
-          <p style="margin:0 0 16px 0;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:15px;line-height:1.65;color:#20211F;">
-            You have been invited to join the Strovyn Painting Co. Staff &amp; CMS Portal.
+          <p style="margin:0 0 14px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
+            An administrator has invited you to access the Strovyn Painting Co. Staff &amp; CMS Portal.
           </p>
-          <p style="margin:0 0 8px 0;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:15px;line-height:1.65;color:#20211F;">
-            Select the button below to verify your email address and set your password.
+          <p style="margin:0 0 6px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
+            Select the button below to confirm your email address and set your password.
           </p>`,
         ctaLabel: 'Accept Invitation',
         ctaHref: '{{ .ConfirmationURL }}',
         secondaryLinkHref: '{{ .ConfirmationURL }}',
-        securityNote:
+        footnote:
           'This invitation link expires automatically and can only be used once. If you did not expect this invitation, you may safely ignore this email.',
       }),
     },
@@ -684,16 +752,16 @@ export function buildSupabaseAuthTemplates() {
       html: renderBrandedEmailLayout({
         preheader: 'Confirm your email address to activate your Strovyn Staff Portal account.',
         eyebrow: 'Staff Portal · Account Activation',
-        heading: 'Confirm Your Account',
+        heading: 'Confirm your staff account.',
         bodyHtml: `
-          <p style="margin:0 0 16px 0;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:15px;line-height:1.65;color:#20211F;">
+          <p style="margin:0 0 10px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
             Please confirm your email address to complete activation of your Strovyn Painting Co. Staff Portal account.
           </p>`,
-        ctaLabel: 'Confirm Account',
+        ctaLabel: 'Activate Account',
         ctaHref: '{{ .ConfirmationURL }}',
         secondaryLinkHref: '{{ .ConfirmationURL }}',
-        securityNote:
-          'For your security, this verification link is single-use and time-limited. If you did not request this activation, ignore this email.',
+        footnote:
+          'For security, this activation link is single-use and time-limited. If you did not request this, ignore this email.',
       }),
     },
     recovery: {
@@ -701,19 +769,19 @@ export function buildSupabaseAuthTemplates() {
       html: renderBrandedEmailLayout({
         preheader: 'Use this secure link to reset your Strovyn Staff Portal password.',
         eyebrow: 'Staff Portal · Password Recovery',
-        heading: 'Reset Your Password',
+        heading: 'Reset your password.',
         bodyHtml: `
-          <p style="margin:0 0 16px 0;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:15px;line-height:1.65;color:#20211F;">
+          <p style="margin:0 0 14px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
             We received a request to reset the password for your Strovyn Painting Co. Staff Portal account.
           </p>
-          <p style="margin:0 0 8px 0;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:15px;line-height:1.65;color:#20211F;">
+          <p style="margin:0 0 6px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
             Select the button below to choose a new password.
           </p>`,
         ctaLabel: 'Reset Password',
         ctaHref: '{{ .ConfirmationURL }}',
         secondaryLinkHref: '{{ .ConfirmationURL }}',
-        securityNote:
-          'This password reset link expires automatically and can only be used once. If you did not request a password reset, no changes have been made to your account.',
+        footnote:
+          'This reset link expires automatically and can only be used once. If you did not request a password reset, no changes have been made to your account.',
       }),
     },
     email_change: {
@@ -721,15 +789,15 @@ export function buildSupabaseAuthTemplates() {
       html: renderBrandedEmailLayout({
         preheader: 'Confirm your updated email address for the Strovyn Staff Portal.',
         eyebrow: 'Staff Portal · Email Update',
-        heading: 'Confirm Email Change',
+        heading: 'Confirm your new email address.',
         bodyHtml: `
-          <p style="margin:0 0 16px 0;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:15px;line-height:1.65;color:#20211F;">
+          <p style="margin:0 0 10px 0;font-family:${SANS_FONT};font-size:15px;line-height:1.65;color:#201D1D;">
             Please confirm updating your Strovyn Painting Co. Staff Portal email address from {{ .Email }} to {{ .NewEmail }}.
           </p>`,
         ctaLabel: 'Confirm Email Change',
         ctaHref: '{{ .ConfirmationURL }}',
         secondaryLinkHref: '{{ .ConfirmationURL }}',
-        securityNote:
+        footnote:
           'If you did not request this email address change, please contact an administrator immediately.',
       }),
     },
