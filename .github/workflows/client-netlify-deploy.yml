@@ -47,11 +47,15 @@ jobs:
               console.log("VERIFIED_SITE:", site.name, site.id, "team:", site.account_slug);
               console.log("PREVIOUS_PUBLISHED_DEPLOY_ID:", site.published_deploy ? site.published_deploy.id : "none");
 
-              // Ensure RESEND_SEND_ACKNOWLEDGMENTS=true in production context
+              // Ensure RESEND_SEND_ACKNOWLEDGMENTS=true in production, deploy-preview, and branch-deploy contexts
               const envPayload = {
                 key: "RESEND_SEND_ACKNOWLEDGMENTS",
                 scopes: ["builds", "functions", "runtime", "post_processing"],
-                values: [{ value: "true", context: "production" }],
+                values: [
+                  { value: "true", context: "production" },
+                  { value: "true", context: "deploy-preview" },
+                  { value: "true", context: "branch-deploy" }
+                ],
                 is_secret: false
               };
               const putRes = await fetch("https://api.netlify.com/api/v1/accounts/strovyn/env/RESEND_SEND_ACKNOWLEDGMENTS?site_id=" + encodeURIComponent(siteId), {
