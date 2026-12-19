@@ -7,7 +7,7 @@ import {
   isServiceRoleConfigured,
 } from '@/lib/supabase/serviceRole';
 import { sendNotificationEmail } from '@/lib/resend/client';
-import { escapeHtml } from '@/lib/security/escapeHtml';
+import { buildInsuranceNotificationEmail } from '@/lib/resend/templates';
 import { validateUploadFile } from '@/lib/security/fileValidation';
 import { hasEditorialPermission } from './rbac';
 import { EditorialHttpError } from './http';
@@ -168,41 +168,14 @@ function buildAdminZeroPiiAlertEmail(params: {
   subCategoryLabel: string;
   isUrgent: boolean;
   attachmentCount: number;
-}): { subject: string; html: string } {
-  const baseOrigin = (() => {
-    const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim() || '';
-    try {
-      return raw ? new URL(raw).origin : '';
-    } catch {
-      return '';
-    }
-  })();
-
-  const adminHref = baseOrigin ? `${baseOrigin}/admin/insurance` : '/admin/insurance';
-  const safeRef = escapeHtml(params.referenceCode);
-  const safeCategory = escapeHtml(params.subCategoryLabel);
-  const kindTitle =
-    params.enquiryKind === 'incident_report'
-      ? 'Incident Report Notification'
-      : 'Insurance Information Request';
-
-  const subject = params.isUrgent
-    ? `[URGENT INCIDENT] Strovyn Notification — Ref ${params.referenceCode}`
-    : params.enquiryKind === 'incident_report'
-      ? `[INCIDENT REPORT] Strovyn Notification — Ref ${params.referenceCode}`
-      : `Strovyn Insurance Enquiry — Ref ${params.referenceCode}`;
-
-  const html = `
-    <h2>${escapeHtml(kindTitle)}</h2>
-    <p><strong>Reference:</strong> ${safeRef}</p>
-    <p><strong>Category:</strong> ${safeCategory}</p>
-    <p><strong>Priority:</strong> ${params.isUrgent ? 'URGENT — Prompt Admin Review Required' : 'Standard'}</p>
-    <p><strong>Private Supporting Photos:</strong> ${params.attachmentCount}</p>
-    <p>For privacy and security, customer contact details and incident descriptions are omitted from email transit and URLs. Sign in to the restricted Admin Portal to review the record:</p>
-    <p><a href="${escapeHtml(adminHref)}">Open Insurance &amp; Enquiries in Strovyn Admin</a></p>
-  `;
-
-  return { subject, html };
+}): { subject: string; html: string; text: string } {
+  return buildInsuranceNotificationEmail({
+    referenceCode: params.referenceCode,
+    enquiryKind: params.enquiryKind,
+    subCategoryLabel: params.subCategoryLabel,
+    isUrgent: params.isUrgent,
+    attachmentCount: params.attachmentCount,
+  });
 }
 
 /**
@@ -592,6 +565,7 @@ export async function submitPublicInsuranceEnquiry(
     await sendNotificationEmail({
       subject: emailPayload.subject,
       html: emailPayload.html,
+      text: emailPayload.text,
       idempotencyKey: `ins-enq:${enquiryId}`,
     }).catch(() => {});
   }

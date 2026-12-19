@@ -15,6 +15,7 @@ import {
 export interface NotificationEmailPayload {
   subject: string;
   html: string;
+  text?: string;
   recipientKind?: 'default' | 'recruitment';
   replyTo?: string;
 }
@@ -23,6 +24,8 @@ export interface CustomerAcknowledgmentPayload {
   to: string;
   subject: string;
   html: string;
+  text?: string;
+  replyTo?: string;
 }
 
 export interface SubmissionOutcome {

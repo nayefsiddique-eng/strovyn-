@@ -14,6 +14,7 @@ export interface ResendSendClient {
         to: string[];
         subject: string;
         html: string;
+        text?: string;
         replyTo?: string;
         headers?: Record<string, string>;
       },
@@ -83,6 +84,7 @@ export async function sendNotificationEmail(
   {
     subject,
     html,
+    text,
     to,
     recipientKind = 'default',
     replyTo,
@@ -90,6 +92,7 @@ export async function sendNotificationEmail(
   }: {
     subject: string;
     html: string;
+    text?: string;
     to?: string;
     recipientKind?: 'default' | 'recruitment';
     replyTo?: string;
@@ -156,6 +159,7 @@ export async function sendNotificationEmail(
           to: [resolvedTo],
           subject: safeSubject,
           html,
+          ...(text ? { text } : {}),
           ...(safeReplyTo ? { replyTo: safeReplyTo } : {}),
         },
         idempotencyKey ? { idempotencyKey } : undefined
@@ -206,6 +210,8 @@ export async function sendOptionalCustomerAcknowledgment(
     to: string;
     subject: string;
     html: string;
+    text?: string;
+    replyTo?: string;
     idempotencyKey?: string;
   },
   deps?: {
@@ -221,6 +227,8 @@ export async function sendOptionalCustomerAcknowledgment(
       to: params.to,
       subject: params.subject,
       html: params.html,
+      text: params.text,
+      replyTo: params.replyTo ?? 'strovyn@gmail.com',
       idempotencyKey: params.idempotencyKey ? `${params.idempotencyKey}:ack` : undefined,
     },
     deps
