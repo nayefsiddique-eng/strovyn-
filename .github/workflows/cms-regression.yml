@@ -5,6 +5,7 @@ on:
     branches:
       - migration/netlify-rehan
       - hardening/hostinger-preflight
+      - release/netlify-v1.0.0
   workflow_dispatch:
 
 jobs:
