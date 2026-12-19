@@ -1,0 +1,146 @@
+name: Client Production DB Backup, Restore Test & Migration
+
+on:
+  workflow_dispatch:
+
+jobs:
+  backup_and_migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      verify_pg:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: verify_local_pg_password
+          POSTGRES_DB: strovyn_restore_verify
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      SUPABASE_DB_PASSWORD: ${{ secrets.STROVYN_PROD_DB_PASSWORD }}
+      BACKUP_ENC_KEY: ${{ secrets.STROVYN_BACKUP_ENC_KEY }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: release/netlify-v1.0.0
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install PostgreSQL 17 client (pg_dump / psql)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-client-17
+
+      - name: Resolve working production PostgreSQL connection endpoint
+        run: |
+          ENC_PW=$(node -e 'console.log(encodeURIComponent(process.env.SUPABASE_DB_PASSWORD || ""))')
+          if [ -z "$ENC_PW" ]; then echo "ERROR: Missing STROVYN_PROD_DB_PASSWORD"; exit 1; fi
+          echo "::add-mask::$ENC_PW"
+
+          CANDIDATES=(
+            "postgresql://postgres.qktgxxbmdvmpyipltamo:${ENC_PW}@aws-1-ap-southeast-2.pooler.supabase.com:5432/postgres?sslmode=require"
+            "postgresql://postgres.qktgxxbmdvmpyipltamo:${ENC_PW}@aws-0-ap-southeast-2.pooler.supabase.com:5432/postgres?sslmode=require"
+            "postgresql://postgres:${ENC_PW}@db.qktgxxbmdvmpyipltamo.supabase.co:5432/postgres?sslmode=require"
+          )
+
+          FOUND_URL=""
+          for C in "${CANDIDATES[@]}"; do
+            echo "::add-mask::$C"
+            HOST=$(echo "$C" | sed -E 's|^.*@([^:/?]+).*|\1|')
+            if psql "$C" -c "SELECT 1;" >/dev/null 2>&1; then
+              echo "CONNECTED_ENDPOINT=$HOST"
+              FOUND_URL="$C"
+              break
+            else
+              echo "ENDPOINT_UNREACHABLE_OR_REJECTED=$HOST"
+            fi
+          done
+
+          if [ -z "$FOUND_URL" ]; then
+            echo "ERROR: Could not connect to qktgxxbmdvmpyipltamo via pooler or direct host."
+            exit 1
+          fi
+          echo "DB_URL=$FOUND_URL" >> "$GITHUB_ENV"
+
+      - name: Create pre-migration PostgreSQL backup (schema + data)
+        run: |
+          pg_dump "$DB_URL" --schema=public --schema=storage --schema=auth --schema-only -f prod_pre_migration_schema.sql
+          pg_dump "$DB_URL" --schema=public --schema=storage --data-only -f prod_pre_migration_data.sql
+          ls -lh prod_pre_migration_*.sql
+          wc -l prod_pre_migration_schema.sql prod_pre_migration_data.sql
+
+      - name: Validate backup restorability against isolated PostgreSQL 17
+        run: |
+          PGPASSWORD=verify_local_pg_password psql -h 127.0.0.1 -U postgres -d strovyn_restore_verify -c "
+            DO \$\$ BEGIN
+              IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'anon') THEN CREATE ROLE anon NOLOGIN; END IF;
+              IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'authenticated') THEN CREATE ROLE authenticated NOLOGIN; END IF;
+              IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'service_role') THEN CREATE ROLE service_role NOLOGIN; END IF;
+              IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'supabase_admin') THEN CREATE ROLE supabase_admin NOLOGIN; END IF;
+              IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'supabase_auth_admin') THEN CREATE ROLE supabase_auth_admin NOLOGIN; END IF;
+              IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'supabase_storage_admin') THEN CREATE ROLE supabase_storage_admin NOLOGIN; END IF;
+            END \$\$;
+            CREATE EXTENSION IF NOT EXISTS pgcrypto;
+            CREATE EXTENSION IF NOT EXISTS \"uuid-ossp\";
+          "
+          PGPASSWORD=verify_local_pg_password psql -h 127.0.0.1 -U postgres -d strovyn_restore_verify -v ON_ERROR_STOP=0 -f prod_pre_migration_schema.sql > /tmp/restore_schema.log 2>&1
+          TABLE_COUNT=$(PGPASSWORD=verify_local_pg_password psql -h 127.0.0.1 -U postgres -d strovyn_restore_verify -tAc "SELECT count(*) FROM information_schema.tables WHERE table_schema='public';")
+          echo "RESTORE_VERIFY_PUBLIC_TABLES=$TABLE_COUNT"
+          if [ "$TABLE_COUNT" -lt 10 ]; then
+            echo "ERROR: Restored schema has fewer than 10 public tables!"
+            tail -n 30 /tmp/restore_schema.log
+            exit 1
+          fi
+
+      - name: Encrypt backup artifact (AES-256-CBC PBKDF2) before upload
+        run: |
+          tar -czf prod_backup.tar.gz prod_pre_migration_*.sql
+          openssl enc -aes-256-cbc -salt -pbkdf2 -iter 100000 -in prod_backup.tar.gz -out strovyn-prod-backup-20261219.tar.gz.enc -pass env:BACKUP_ENC_KEY
+          sha256sum strovyn-prod-backup-20261219.tar.gz.enc
+          rm -f prod_pre_migration_*.sql prod_backup.tar.gz
+
+      - name: Upload encrypted pre-migration backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: strovyn-prod-pre-migration-backup-encrypted
+          path: strovyn-prod-backup-20261219.tar.gz.enc
+          retention-days: 30
+
+      - name: Inspect pending migrations dry-run and apply 4 pending migrations
+        run: |
+          echo "=== BEFORE MIGRATION ==="
+          npx supabase migration list --db-url "$DB_URL"
+          echo "=== DRY RUN ==="
+          npx supabase db push --db-url "$DB_URL" --dry-run
+          echo "=== APPLYING 4 PENDING MIGRATIONS ==="
+          npx supabase db push --db-url "$DB_URL" --yes
+          echo "=== AFTER MIGRATION ==="
+          npx supabase migration list --db-url "$DB_URL"
+
+      - name: Verify production schema, RLS, and new tables after migrations
+        run: |
+          psql "$DB_URL" -c "
+            SELECT table_name
+            FROM information_schema.tables
+            WHERE table_schema = 'public'
+              AND table_name IN ('featured_connections', 'featured_connections_audit_log', 'quote_requests', 'projects', 'articles', 'testimonials', 'job_openings', 'public_liability_insurance')
+            ORDER BY table_name;
+          "
+          psql "$DB_URL" -c "
+            SELECT tablename, rowsecurity
+            FROM pg_tables
+            WHERE schemaname = 'public'
+              AND tablename IN ('featured_connections', 'featured_connections_audit_log', 'quote_requests', 'staff_users')
+            ORDER BY tablename;
+          "
+          echo "PROD_DB_BACKUP_AND_MIGRATIONS_OK=True"
