@@ -2,7 +2,7 @@ import { escapeHtml } from '@/lib/security/escapeHtml';
 
 const SITE_URL = 'https://strovyn.com';
 const LOGO_URL =
-  'https://qktgxxbmdvmpyipltamo.supabase.co/storage/v1/object/public/project-photos/brand/strovyn-logo.png';
+  'https://qktgxxbmdvmpyipltamo.supabase.co/storage/v1/object/public/project-photos/brand/strovyn-logo-header.png';
 const BUSINESS_EMAIL = 'strovyn@gmail.com';
 const BUSINESS_PHONE = '+61 406 646 061';
 const BUSINESS_LOCATION = 'Adelaide, South Australia';

@@ -57,10 +57,10 @@ export const StrovynWordmark: React.FC<StrovynWordmarkProps> = ({
       )}
     >
       <img
-        src="/images/logo/strovyn-logo.png"
+        src="/images/logo/strovyn-logo-header.png"
         alt="Strovyn Painting Co. — A New Standard In Innovation"
         width={636}
-        height={317}
+        height={262}
         loading="eager"
         decoding="sync"
         className="block w-[120px] min-[390px]:w-[132px] sm:w-[164px] lg:w-[156px] xl:w-[184px] 2xl:w-[196px] h-auto"
