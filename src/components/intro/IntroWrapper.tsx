@@ -5,17 +5,15 @@ import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import { prefersReducedMotion } from '@/lib/motion/gsapConfig';
 
-const INTRO_SESSION_KEY = 'strovyn-intro-seen';
-
 const CinematicIntro = dynamic(
   () => import('./CinematicIntro').then((m) => m.CinematicIntro),
   { ssr: false }
 );
 
 /**
- * Restored non-blocking STROVYN cinematic intro on homepage loads.
- * - Plays once per browsing session (or when `?intro=1` is passed).
- * - Never replays on internal route navigation.
+ * Restored STROVYN cinematic intro on homepage loads.
+ * - Plays on every initial visit, normal refresh, hard refresh, and new tab.
+ * - Never replays during ordinary internal client-side navigation (evaluated once per RootLayout mount).
  * - Never blocks Hero image loading, hydration, or navigation.
  * - Automatically bypassed when `prefers-reduced-motion: reduce` is active.
  */
@@ -35,18 +33,6 @@ export const IntroWrapper = ({ children }: { children: React.ReactNode }) => {
       typeof window === 'undefined'
     ) {
       return;
-    }
-
-    const params = new URLSearchParams(window.location.search);
-    const forceIntro = params.get('intro') === '1';
-
-    try {
-      if (!forceIntro && window.sessionStorage.getItem(INTRO_SESSION_KEY) === '1') {
-        return;
-      }
-      window.sessionStorage.setItem(INTRO_SESSION_KEY, '1');
-    } catch {
-      // Ignore storage access errors in restricted browsing modes
     }
 
     const mobile = window.innerWidth < 768;

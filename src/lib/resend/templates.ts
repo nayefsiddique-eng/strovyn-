@@ -183,15 +183,15 @@ function renderBrandedEmailLayout(opts: {
         <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" class="email-card" bgcolor="#FAF8F5" style="width:100%;max-width:600px;background-color:#FAF8F5;border:1px solid #DFD9CE;">
           <!-- Dark-Mode-Safe Charcoal Header with Ivory Wordmark -->
           <tr>
-            <td class="email-header email-header-pad" bgcolor="#201D1D" style="padding:24px 36px 22px 36px;background-color:#201D1D;border-bottom:3px solid #961E32;">
+            <td class="email-header email-header-pad" bgcolor="#201D1D" style="padding:24px 36px 22px 36px;background-color:#201D1D;background-image:linear-gradient(#201D1D,#201D1D);border-bottom:3px solid #961E32;">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                 <tr>
                   <td align="left" valign="middle">
                     <a href="${SITE_URL}" style="text-decoration:none;color:#F6F4F0;display:inline-block;">
-                      <img src="${LOGO_URL}" alt="STROVYN Painting Co." width="168" style="display:block;width:168px;max-width:100%;height:auto;border:0;font-family:${SANS_FONT};font-size:18px;font-weight:700;letter-spacing:0.06em;color:#F6F4F0;" />
+                      <img src="${LOGO_URL}" alt="STROVYN Painting Co." width="168" style="display:block;width:168px;max-width:100%;height:auto;border:0;font-family:${SANS_FONT};font-size:18px;font-weight:700;letter-spacing:0.04em;color:#F6F4F0;" />
                     </a>
                   </td>
-                  <td align="right" valign="middle" class="email-loc" style="font-family:${SANS_FONT};font-size:11px;font-weight:500;letter-spacing:0.04em;color:#C9C3B9;">
+                  <td align="right" valign="middle" class="email-loc" style="font-family:${SANS_FONT};font-size:11px;font-weight:500;letter-spacing:0.03em;color:#C9C3B9;">
                     ${BUSINESS_LOCATION}
                   </td>
                 </tr>
@@ -212,9 +212,9 @@ function renderBrandedEmailLayout(opts: {
                 safeCtaHref && safeCtaLabel
                   ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:26px 0 6px 0;">
                       <tr>
-                        <td align="center" class="email-btn-td" bgcolor="#961E32" style="background-color:#961E32;border-radius:2px;">
-                          <a href="${safeCtaHref}" class="email-btn-a" style="display:inline-block;padding:13px 26px;font-family:${SANS_FONT};font-size:13px;font-weight:600;letter-spacing:0.04em;color:#FFFFFF;text-decoration:none;border:1px solid #961E32;">
-                            ${safeCtaLabel}
+                        <td align="center" class="email-btn-td" bgcolor="#961E32" style="background-color:#961E32;background-image:linear-gradient(#961E32,#961E32);border-radius:2px;">
+                          <a href="${safeCtaHref}" class="email-btn-a" style="display:inline-block;padding:13px 26px;font-family:${SANS_FONT};font-size:13px;font-weight:600;letter-spacing:0.03em;color:#FFFFFF;text-decoration:none;border:1px solid #961E32;background-image:linear-gradient(#961E32,#961E32);">
+                            <span style="color:#FFFFFF;">${safeCtaLabel}</span>
                           </a>
                         </td>
                       </tr>
