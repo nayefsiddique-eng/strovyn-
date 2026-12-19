@@ -122,9 +122,9 @@ export const Header: React.FC<HeaderProps> = ({ forceSolid = false, className })
           className
         )}
       >
-        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 sm:h-20 lg:h-24 gap-2 sm:gap-5">
-            <div className="flex items-center gap-3 sm:gap-5 shrink-0">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-[4.75rem] sm:h-24 lg:h-[6.25rem] xl:h-[6.75rem] gap-2 sm:gap-4 lg:gap-5">
+            <div className="flex items-center gap-2 sm:gap-4 lg:gap-5 shrink-0">
               <button
                 ref={menuTriggerRef}
                 type="button"

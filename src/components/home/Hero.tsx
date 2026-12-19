@@ -17,7 +17,7 @@ export const Hero: React.FC<HeroProps> = ({
   return (
     <section
       aria-label="Strovyn Painting Co. Hero"
-      className={`relative w-full min-h-[78vh] sm:min-h-[92vh] lg:min-h-screen bg-[#F5F3EF] dark:bg-[#0A0A0A] text-[#20211F] dark:text-white flex flex-col justify-between pt-24 sm:pt-28 pb-8 sm:pb-10 border-b border-black/10 dark:border-white/10 overflow-hidden transition-colors duration-200 ${className}`}
+      className={`relative w-full min-h-[78vh] sm:min-h-[92vh] lg:min-h-screen bg-[#F5F3EF] dark:bg-[#0A0A0A] text-[#20211F] dark:text-white flex flex-col justify-between pt-24 sm:pt-28 lg:pt-32 pb-8 sm:pb-10 border-b border-black/10 dark:border-white/10 overflow-hidden transition-colors duration-200 ${className}`}
     >
       {/* Delicate Architectural Grid */}
       <div

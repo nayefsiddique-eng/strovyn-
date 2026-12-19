@@ -50,7 +50,12 @@ export const StrovynWordmark: React.FC<StrovynWordmarkProps> = ({
 
   // Header & default compact lockup — untouched original 636x317 STROVYN artwork
   return (
-    <span className={cn('inline-flex items-center select-none', className)}>
+    <span
+      className={cn(
+        'inline-flex items-center select-none rounded-[2px] ring-1 ring-black/12 dark:ring-white/15 shadow-sm overflow-hidden',
+        className
+      )}
+    >
       <img
         src="/images/logo/strovyn-logo.png"
         alt="Strovyn Painting Co. — A New Standard In Innovation"
@@ -58,7 +63,7 @@ export const StrovynWordmark: React.FC<StrovynWordmarkProps> = ({
         height={317}
         loading="eager"
         decoding="sync"
-        className="block h-11 sm:h-14 lg:h-16 w-auto object-contain"
+        className="block w-[120px] min-[390px]:w-[132px] sm:w-[164px] lg:w-[156px] xl:w-[184px] 2xl:w-[196px] h-auto"
       />
     </span>
   );
