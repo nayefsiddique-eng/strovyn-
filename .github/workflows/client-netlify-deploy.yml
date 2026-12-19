@@ -4,11 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       deploy_mode:
-        description: "Deployment mode (draft = staging, prod_candidate = unpublished production-context draft)"
+        description: "Deployment mode (prod = publish to strovyn.com, prod_candidate = unpublished prod-context draft, draft = staging)"
         required: true
         default: "prod_candidate"
         type: choice
         options:
+          - prod
           - prod_candidate
           - draft
 
@@ -20,7 +21,7 @@ jobs:
       NETLIFY_AUTH_TOKEN: ${{ secrets.STROVYN_CLIENT_NETLIFY_AUTH_TOKEN }}
       NETLIFY_SITE_ID: ${{ secrets.STROVYN_CLIENT_NETLIFY_SITE_ID }}
     steps:
-      - name: Verify client Netlify account, site ownership, and preserved live deploy
+      - name: Verify client Netlify account, site ownership, and ensure RESEND_SEND_ACKNOWLEDGMENTS=true in production
         run: |
           node -e '
             const token = (process.env.NETLIFY_AUTH_TOKEN || "").trim();
@@ -44,11 +45,31 @@ jobs:
               }
               console.log("VERIFIED_ACCOUNT:", user.email);
               console.log("VERIFIED_SITE:", site.name, site.id, "team:", site.account_slug);
-              console.log("EXISTING_PUBLISHED_DEPLOY_ID:", site.published_deploy ? site.published_deploy.id : "none");
-              if (!site.published_deploy || site.published_deploy.id !== "6accd13e3eee587eeda712ee") {
-                console.error("ERROR: Expected preserved production deploy 6accd13e3eee587eeda712ee");
-                process.exit(1);
+              console.log("PREVIOUS_PUBLISHED_DEPLOY_ID:", site.published_deploy ? site.published_deploy.id : "none");
+
+              // Ensure RESEND_SEND_ACKNOWLEDGMENTS=true in production context
+              const envPayload = {
+                key: "RESEND_SEND_ACKNOWLEDGMENTS",
+                scopes: ["builds", "functions", "runtime", "post_processing"],
+                values: [{ value: "true", context: "production" }],
+                is_secret: false
+              };
+              const putRes = await fetch("https://api.netlify.com/api/v1/accounts/strovyn/env/RESEND_SEND_ACKNOWLEDGMENTS?site_id=" + encodeURIComponent(siteId), {
+                method: "PUT",
+                headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+                body: JSON.stringify(envPayload)
+              });
+              if (putRes.status === 404) {
+                const postRes = await fetch("https://api.netlify.com/api/v1/accounts/strovyn/env?site_id=" + encodeURIComponent(siteId), {
+                  method: "POST",
+                  headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+                  body: JSON.stringify([envPayload])
+                });
+                if (!postRes.ok) throw new Error("POST RESEND_SEND_ACKNOWLEDGMENTS failed: " + postRes.status);
+              } else if (!putRes.ok) {
+                throw new Error("PUT RESEND_SEND_ACKNOWLEDGMENTS failed: " + putRes.status);
               }
+              console.log("SET_PROD_ENV=RESEND_SEND_ACKNOWLEDGMENTS=true");
             })();
           '
 
@@ -66,27 +87,30 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build and deploy unpublished candidate (NO --prod)
+      - name: Build and deploy to client Netlify site
         run: |
           rm -f .netlify/state.json
           MODE="${{ inputs.deploy_mode }}"
           echo "DEPLOY_MODE=$MODE"
-          if [ "$MODE" = "prod_candidate" ]; then
-            npx netlify-cli@27.23.1 deploy --build --context production --site "$NETLIFY_SITE_ID" --json > netlify-draft-deploy.json
+          if [ "$MODE" = "prod" ]; then
+            npx netlify-cli@27.23.1 deploy --build --prod --context production --site "$NETLIFY_SITE_ID" --json > netlify-deploy.json
+          elif [ "$MODE" = "prod_candidate" ]; then
+            npx netlify-cli@27.23.1 deploy --build --context production --site "$NETLIFY_SITE_ID" --json > netlify-deploy.json
           else
-            npx netlify-cli@27.23.1 deploy --build --site "$NETLIFY_SITE_ID" --json > netlify-draft-deploy.json
+            npx netlify-cli@27.23.1 deploy --build --site "$NETLIFY_SITE_ID" --json > netlify-deploy.json
           fi
           node -e '
-            const d = JSON.parse(require("fs").readFileSync("netlify-draft-deploy.json", "utf8"));
-            console.log("DRAFT_DEPLOY_ID:", d.deploy_id);
-            console.log("DRAFT_DEPLOY_URL:", d.deploy_url || d.url);
+            const d = JSON.parse(require("fs").readFileSync("netlify-deploy.json", "utf8"));
+            console.log("DEPLOY_ID:", d.deploy_id);
+            console.log("DEPLOY_URL:", d.deploy_url || d.url);
           '
 
-      - name: Verify existing production deployment 6accd13e3eee587eeda712ee is preserved
+      - name: Verify published deployment state
         run: |
           node -e '
             const token = (process.env.NETLIFY_AUTH_TOKEN || "").trim();
             const siteId = (process.env.NETLIFY_SITE_ID || "").trim();
+            const mode = "${{ inputs.deploy_mode }}";
             (async () => {
               const res = await fetch("https://api.netlify.com/api/v1/sites/" + encodeURIComponent(siteId), {
                 headers: { Authorization: "Bearer " + token }
@@ -94,8 +118,8 @@ jobs:
               const site = await res.json();
               const pubId = site.published_deploy && site.published_deploy.id;
               console.log("POST_DEPLOY_PUBLISHED_ID:", pubId);
-              if (pubId !== "6accd13e3eee587eeda712ee") {
-                console.error("ERROR: Production deploy changed unexpectedly!");
+              if (mode !== "prod" && pubId !== "6accd13e3eee587eeda712ee") {
+                console.error("ERROR: Draft mode altered published deploy!");
                 process.exit(1);
               }
             })();
