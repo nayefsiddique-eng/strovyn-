@@ -58,7 +58,7 @@ export const StrovynWordmark: React.FC<StrovynWordmarkProps> = ({
         height={56}
         loading="eager"
         decoding="sync"
-        className="block dark:hidden h-8 sm:h-10 lg:h-11 w-auto object-contain"
+        className="block dark:hidden h-6 min-[420px]:h-7 sm:h-10 lg:h-11 w-auto object-contain"
       />
       <img
         src="/images/logo/strovyn-wordmark-dark.png"
@@ -67,7 +67,7 @@ export const StrovynWordmark: React.FC<StrovynWordmarkProps> = ({
         height={56}
         loading="eager"
         decoding="sync"
-        className="hidden dark:block h-8 sm:h-10 lg:h-11 w-auto object-contain"
+        className="hidden dark:block h-6 min-[420px]:h-7 sm:h-10 lg:h-11 w-auto object-contain"
       />
     </span>
   );
