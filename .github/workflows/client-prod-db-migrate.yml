@@ -57,12 +57,13 @@ jobs:
           for C in "${CANDIDATES[@]}"; do
             echo "::add-mask::$C"
             HOST=$(echo "$C" | sed -E 's|^.*@([^:/?]+).*|\1|')
+            ERR_MSG=$(psql "$C" -c "SELECT 1;" 2>&1 >/dev/null || true)
             if psql "$C" -c "SELECT 1;" >/dev/null 2>&1; then
               echo "CONNECTED_ENDPOINT=$HOST"
               FOUND_URL="$C"
               break
             else
-              echo "ENDPOINT_UNREACHABLE_OR_REJECTED=$HOST"
+              echo "ENDPOINT_UNREACHABLE_OR_REJECTED=$HOST | $ERR_MSG"
             fi
           done
 
