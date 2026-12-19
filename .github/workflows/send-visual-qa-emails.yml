@@ -2,6 +2,11 @@ name: Send Visual QA Emails (Isolated)
 
 on:
   workflow_dispatch:
+    inputs:
+      only_flows:
+        description: "Which QA flows to send (all or quote_career)"
+        required: false
+        default: "all"
 
 jobs:
   send_qa_emails:
@@ -10,6 +15,7 @@ jobs:
     env:
       RESEND_VISUAL_QA_KEY: ${{ secrets.RESEND_VISUAL_QA_KEY || secrets.STROVYN_VISUAL_QA }}
       RESEND_FROM_EMAIL: "STROVYN Painting Co. <noreply@strovyn.com>"
+      ONLY_FLOWS: ${{ github.event.inputs.only_flows || 'all' }}
     steps:
       - name: Checkout release/netlify-v1.0.0
         uses: actions/checkout@v4
@@ -21,5 +27,33 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Send 8 Visual QA emails to nayefsiddique42@gmail.com
-        run: npx --yes tsx scripts/send-visual-qa-emails.ts
+      - name: Send Visual QA emails to nayefsiddique42@gmail.com
+        run: |
+          if [ "$ONLY_FLOWS" = "quote_career" ]; then
+            npx --yes tsx -e '
+              import { buildCustomerQuoteReceivedEmail, buildCustomerApplicationConfirmationEmail } from "./src/lib/resend/templates";
+              const apiKey = (process.env.RESEND_VISUAL_QA_KEY || "").trim();
+              const from = (process.env.RESEND_FROM_EMAIL || "STROVYN Painting Co. <noreply@strovyn.com>").trim();
+              const items = [
+                { label: "Quotation Request Confirmation", payload: buildCustomerQuoteReceivedEmail({ recipientName: "Nayef Siddique", referenceId: "qa-pfp-quote-001", serviceRequired: "Interior Residential Painting", projectLocation: "Norwood, SA" }) },
+                { label: "Career Application Confirmation", payload: buildCustomerApplicationConfirmationEmail({ recipientName: "Nayef Siddique", position: "Senior Architectural Painter (Visual QA)" }) }
+              ];
+              (async () => {
+                const out = [];
+                for (const it of items) {
+                  const r = await fetch("https://api.resend.com/emails", {
+                    method: "POST",
+                    headers: { Authorization: "Bearer " + apiKey, "Content-Type": "application/json" },
+                    body: JSON.stringify({ from, to: ["nayefsiddique42@gmail.com"], reply_to: "strovyn@gmail.com", subject: "[PFP QA] " + it.payload.subject, html: it.payload.html, text: it.payload.text })
+                  });
+                  const d = await r.json();
+                  out.push({ template: it.label, subject: "[PFP QA] " + it.payload.subject, httpStatus: r.status, delivered: r.ok && Boolean(d.id), messageId: d.id || null, error: r.ok ? null : (d.message || d.name) });
+                  await new Promise(res => setTimeout(res, 650));
+                }
+                console.log(JSON.stringify({ recipient: "nayefsiddique42@gmail.com", from, reply_to: "strovyn@gmail.com", results: out }, null, 2));
+                if (out.some(x => !x.delivered)) process.exit(1);
+              })();
+            '
+          else
+            npx --yes tsx scripts/send-visual-qa-emails.ts
+          fi
