@@ -108,7 +108,7 @@ async function main() {
         email: 'nayefsiddique42@gmail.com',
         phone: '0406 646 061',
         position: 'Senior Architectural Painter',
-        yearsOfExperience: 8,
+        yearsOfExperience: '8 years',
         hasResume: true,
       }),
     },
