@@ -1,0 +1,128 @@
+name: Client Production Preflight Audit (Read-Only)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  preflight_audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      NETLIFY_AUTH_TOKEN: ${{ secrets.STROVYN_CLIENT_NETLIFY_AUTH_TOKEN }}
+      NETLIFY_SITE_ID: ${{ secrets.STROVYN_CLIENT_NETLIFY_SITE_ID }}
+    steps:
+      - name: Audit Netlify env vars, Production Supabase, Resend domain, and Gemini API
+        run: |
+          node -e '
+            const token = (process.env.NETLIFY_AUTH_TOKEN || "").trim();
+            const siteId = (process.env.NETLIFY_SITE_ID || "").trim();
+            if (!token || !siteId) {
+              console.error("ERROR: Missing STROVYN_CLIENT_NETLIFY_AUTH_TOKEN or STROVYN_CLIENT_NETLIFY_SITE_ID.");
+              process.exit(1);
+            }
+
+            (async () => {
+              // 1. Verify site ownership & preserved published deploy
+              const siteRes = await fetch("https://api.netlify.com/api/v1/sites/" + encodeURIComponent(siteId), {
+                headers: { Authorization: "Bearer " + token }
+              });
+              const site = await siteRes.json();
+              console.log("=== 1. NETLIFY SITE ===");
+              console.log("SITE:", site.name, site.id, "TEAM:", site.account_slug, "PUBLISHED_DEPLOY:", site.published_deploy && site.published_deploy.id);
+
+              // 2. Audit env vars (names, secret flag, scopes, contexts — NEVER print values)
+              const envRes = await fetch("https://api.netlify.com/api/v1/accounts/" + encodeURIComponent(site.account_slug) + "/env?site_id=" + encodeURIComponent(siteId), {
+                headers: { Authorization: "Bearer " + token }
+              });
+              const envVars = await envRes.json();
+              console.log("=== 2. NETLIFY ENV INVENTORY (COUNT=" + (Array.isArray(envVars) ? envVars.length : "err") + ") ===");
+              const prodMap = {};
+              for (const ev of envVars) {
+                const contexts = (ev.values || []).map(v => v.context);
+                console.log("ENV:", ev.key, "| secret=" + ev.is_secret, "| scopes=" + JSON.stringify(ev.scopes), "| contexts=" + JSON.stringify(contexts));
+                const prodVal = (ev.values || []).find(v => v.context === "production") || (ev.values || []).find(v => v.context === "all");
+                if (prodVal && prodVal.value) prodMap[ev.key] = prodVal.value;
+              }
+
+              // 3. Production Supabase connectivity & content summary
+              console.log("=== 3. PRODUCTION SUPABASE ===");
+              const sbUrl = (prodMap.NEXT_PUBLIC_SUPABASE_URL || "").trim();
+              const sbAnon = (prodMap.NEXT_PUBLIC_SUPABASE_ANON_KEY || "").trim();
+              const sbService = (prodMap.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+              console.log("PROD_SUPABASE_URL_HOST:", sbUrl ? new URL(sbUrl).host : "MISSING");
+              console.log("PROD_SUPABASE_ANON_SET:", Boolean(sbAnon), "| PREFIX:", sbAnon ? sbAnon.slice(0, 14) + "..." : "none");
+              console.log("PROD_SUPABASE_SERVICE_SET:", Boolean(sbService), "| PREFIX:", sbService ? sbService.slice(0, 12) + "..." : "none");
+
+              if (sbUrl && sbService) {
+                const headers = { apikey: sbService, Authorization: "Bearer " + sbService };
+                const tables = [
+                  ["projects", "id,slug,title,visibility_status"],
+                  ["articles", "id,slug,title,status"],
+                  ["testimonials", "id,customer_name,is_published"],
+                  ["featured_connections", "id,display_name,status"],
+                  ["job_openings", "id,slug,title,publication_status,is_open"],
+                  ["public_liability_insurance", "id,policy_number"],
+                  ["quote_requests", "id,status"],
+                  ["staff_users", "id,email,role,is_active"],
+                ];
+                for (const [t, cols] of tables) {
+                  const r = await fetch(sbUrl + "/rest/v1/" + t + "?select=" + cols, { headers });
+                  if (!r.ok) {
+                    console.log("SB_TABLE", t, "HTTP", r.status, await r.text());
+                  } else {
+                    const rows = await r.json();
+                    console.log("SB_TABLE", t, "COUNT=" + rows.length);
+                    for (const row of rows.slice(0, 10)) {
+                      const safe = { ...row };
+                      if (safe.email) safe.email = safe.email.replace(/^(.).*(@.*)$/, "$1***$2");
+                      console.log("  ROW:", JSON.stringify(safe));
+                    }
+                  }
+                }
+                const bRes = await fetch(sbUrl + "/storage/v1/bucket", { headers });
+                if (bRes.ok) {
+                  const buckets = await bRes.json();
+                  console.log("SB_BUCKETS:", JSON.stringify(buckets.map(b => ({ id: b.id, name: b.name, public: b.public }))));
+                } else {
+                  console.log("SB_BUCKETS_ERR:", bRes.status);
+                }
+              }
+
+              // 4. Resend domain verification status
+              console.log("=== 4. RESEND ===");
+              const resendKey = (prodMap.RESEND_API_KEY || "").trim();
+              console.log("RESEND_API_KEY_SET:", Boolean(resendKey));
+              console.log("RESEND_FROM_EMAIL:", prodMap.RESEND_FROM_EMAIL || "MISSING");
+              if (resendKey) {
+                const dRes = await fetch("https://api.resend.com/domains", {
+                  headers: { Authorization: "Bearer " + resendKey }
+                });
+                const dJson = await dRes.json();
+                console.log("RESEND_DOMAINS_HTTP:", dRes.status);
+                if (Array.isArray(dJson.data)) {
+                  for (const d of dJson.data) {
+                    console.log("DOMAIN:", d.name, "| status=" + d.status, "| region=" + d.region);
+                    if (Array.isArray(d.records)) {
+                      for (const rec of d.records) {
+                        console.log("  REC:", rec.record, rec.type, rec.name, "| status=" + rec.status);
+                      }
+                    }
+                  }
+                } else {
+                  console.log("RESEND_DOMAINS_BODY:", JSON.stringify(dJson));
+                }
+              }
+
+              // 5. Gemini API check
+              console.log("=== 5. GEMINI AI ===");
+              const gemKey = (prodMap.GEMINI_API_KEY || prodMap.STROVYN_AI_API_KEY || "").trim();
+              console.log("GEMINI_API_KEY_SET:", Boolean(gemKey));
+              if (gemKey) {
+                const gRes = await fetch("https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(gemKey));
+                console.log("GEMINI_MODELS_HTTP:", gRes.status);
+              }
+            })().catch(err => {
+              console.error("ERROR:", err.message);
+              process.exit(1);
+            });
+          '
