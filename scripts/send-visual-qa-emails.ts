@@ -12,7 +12,7 @@ async function sendOne(
   apiKey: string,
   from: string,
   label: string,
-  payload: { subject: string; html: string; text: string }
+  payload: { subject: string; html: string; text?: string }
 ) {
   const qaSubject = `[VISUAL QA] ${payload.subject}`;
   const res = await fetch('https://api.resend.com/emails', {
@@ -27,7 +27,7 @@ async function sendOne(
       reply_to: 'strovyn@gmail.com',
       subject: qaSubject,
       html: payload.html,
-      text: payload.text,
+      ...(payload.text ? { text: payload.text } : {}),
     }),
   });
 
@@ -53,7 +53,7 @@ async function main() {
 
   const authTemplates = buildSupabaseAuthTemplates();
 
-  const batch: Array<{ label: string; payload: { subject: string; html: string; text: string } }> = [
+  const batch: Array<{ label: string; payload: { subject: string; html: string; text?: string } }> = [
     {
       label: '1. Customer Quotation Confirmation',
       payload: buildCustomerQuoteReceivedEmail({
@@ -75,7 +75,6 @@ async function main() {
       payload: buildCustomerApplicationConfirmationEmail({
         recipientName: 'Nayef Siddique',
         position: 'Senior Architectural Painter (Visual QA)',
-        referenceId: 'qa-preview-app-003',
       }),
     },
     {
@@ -84,10 +83,11 @@ async function main() {
         fullName: 'Visual QA Synthetic Client',
         email: 'nayefsiddique42@gmail.com',
         phone: '0406 646 061',
-        suburb: 'Norwood, SA',
+        projectLocation: 'Norwood, SA',
         serviceRequired: 'Interior Residential Painting',
         preferredContact: 'email',
-        message: 'Visual QA test submission for mobile & desktop dark-mode inspection.',
+        description: 'Visual QA test submission for mobile & desktop dark-mode inspection.',
+        hasAttachment: false,
       }),
     },
     {
@@ -98,10 +98,6 @@ async function main() {
           '{{ .ConfirmationURL }}',
           'https://strovyn.com/admin/activate?token=visual-qa-preview-only'
         ),
-        text: authTemplates.invite.text.replaceAll(
-          '{{ .ConfirmationURL }}',
-          'https://strovyn.com/admin/activate?token=visual-qa-preview-only'
-        ),
       },
     },
     {
@@ -109,10 +105,6 @@ async function main() {
       payload: {
         subject: authTemplates.recovery.subject,
         html: authTemplates.recovery.html.replaceAll(
-          '{{ .ConfirmationURL }}',
-          'https://strovyn.com/admin/activate?type=recovery&token=visual-qa-preview-only'
-        ),
-        text: authTemplates.recovery.text.replaceAll(
           '{{ .ConfirmationURL }}',
           'https://strovyn.com/admin/activate?type=recovery&token=visual-qa-preview-only'
         ),
