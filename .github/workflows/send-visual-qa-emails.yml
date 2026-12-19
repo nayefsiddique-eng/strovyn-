@@ -8,8 +8,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      NETLIFY_AUTH_TOKEN: ${{ secrets.STROVYN_CLIENT_NETLIFY_AUTH_TOKEN }}
-      NETLIFY_SITE_ID: ${{ secrets.STROVYN_CLIENT_NETLIFY_SITE_ID }}
+      RESEND_VISUAL_QA_KEY: ${{ secrets.RESEND_VISUAL_QA_KEY }}
+      RESEND_FROM_EMAIL: "STROVYN Painting Co. <noreply@strovyn.com>"
     steps:
       - name: Checkout release/netlify-v1.0.0
         uses: actions/checkout@v4
@@ -21,34 +21,5 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Send 6 Visual QA emails to nayefsiddique42@gmail.com
-        run: |
-          node -e '
-            const token = (process.env.NETLIFY_AUTH_TOKEN || "").trim();
-            const siteId = (process.env.NETLIFY_SITE_ID || "").trim();
-            (async () => {
-              const siteRes = await fetch("https://api.netlify.com/api/v1/sites/" + encodeURIComponent(siteId), {
-                headers: { Authorization: "Bearer " + token }
-              });
-              const site = await siteRes.json();
-              const envRes = await fetch("https://api.netlify.com/api/v1/accounts/" + encodeURIComponent(site.account_id) + "/env?site_id=" + encodeURIComponent(siteId), {
-                headers: { Authorization: "Bearer " + token }
-              });
-              const envs = await envRes.json();
-              const pick = (key) => {
-                const entry = envs.find(e => e.key === key);
-                if (!entry || !entry.values) return "";
-                const prod = entry.values.find(v => v.context === "production") || entry.values[0];
-                return prod ? prod.value : "";
-              };
-              const apiKey = pick("RESEND_API_KEY");
-              const fromEmail = pick("RESEND_FROM_EMAIL") || "STROVYN <noreply@strovyn.com>";
-              if (!apiKey) { console.error("Missing RESEND_API_KEY"); process.exit(1); }
-              console.log("::add-mask::" + apiKey);
-              const { execFileSync } = require("child_process");
-              execFileSync("npx", ["--yes", "tsx", "scripts/send-visual-qa-emails.ts"], {
-                stdio: "inherit",
-                env: { ...process.env, RESEND_API_KEY: apiKey, RESEND_FROM_EMAIL: fromEmail }
-              });
-            })();
-          '
+      - name: Send 8 Visual QA emails to nayefsiddique42@gmail.com
+        run: npx --yes tsx scripts/send-visual-qa-emails.ts
