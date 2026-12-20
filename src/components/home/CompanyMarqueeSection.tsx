@@ -1,5 +1,4 @@
 import React from 'react';
-import { listPublishedFeaturedConnections } from '@/lib/cms/featuredConnectionsService';
 
 export interface CompanyMarqueeItem {
   name: string;
@@ -76,19 +75,5 @@ export function CompanyMarqueeBand({
 }
 
 export async function CompanyMarqueeSection() {
-  const cmsConnections = await listPublishedFeaturedConnections();
-  const merged = [...DEFAULT_COMPANY_MARQUEE_ITEMS];
-  const seen = new Set(merged.map((c) => c.name.trim().toLowerCase()));
-
-  for (const conn of cmsConnections) {
-    const url = conn.website_url?.trim();
-    const name = conn.display_name?.trim();
-    if (!url || !name) continue;
-    const key = name.toLowerCase();
-    if (seen.has(key)) continue;
-    seen.add(key);
-    merged.push({ name, href: url });
-  }
-
-  return <CompanyMarqueeBand items={merged} />;
+  return <CompanyMarqueeBand items={DEFAULT_COMPANY_MARQUEE_ITEMS} />;
 }

@@ -14,7 +14,7 @@ export interface IntroArchitecturalBackdropProps {
 
 function createPlasterTexture(): THREE.CanvasTexture | null {
   if (typeof document === 'undefined') return null;
-  const size = 128;
+  const size = 64;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
@@ -62,7 +62,7 @@ function createPlasterTexture(): THREE.CanvasTexture | null {
  */
 function createSunbeamTexture(): THREE.CanvasTexture | null {
   if (typeof document === 'undefined') return null;
-  const size = 64;
+  const size = 32;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
@@ -493,7 +493,9 @@ export function IntroArchitecturalBackdrop({
   const [webglFailed, setWebglFailed] = useState(false);
 
   useEffect(() => {
-    setWebglSupported(canUseWebGL());
+    if (!canUseWebGL()) return;
+    const timer = window.setTimeout(() => setWebglSupported(true), 120);
+    return () => window.clearTimeout(timer);
   }, []);
 
   const handleWebGLError = useCallback(() => {
@@ -541,11 +543,11 @@ export function IntroArchitecturalBackdrop({
       {showCanvas && (
         <WebGLErrorBoundary onError={handleWebGLError}>
           <Canvas
-            dpr={[1, 1.25]}
+            dpr={1}
             frameloop={reducedMotion ? 'demand' : 'always'}
             camera={{ position: [0, 0.14, 6.1], fov: 38, near: 0.1, far: 30 }}
             gl={{
-              antialias: true,
+              antialias: false,
               alpha: true,
               powerPreference: 'high-performance',
             }}
