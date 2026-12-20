@@ -4,6 +4,10 @@ on:
   push:
     branches:
       - release/netlify-v1.0.0
+    paths:
+      - '.github/workflows/security-scans.yml'
+      - 'src/**'
+      - 'package-lock.json'
   workflow_dispatch:
 
 jobs:
@@ -16,24 +20,57 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Gitleaks full repository history scan
+      - name: Gitleaks full repository history scan (with verified historical baseline check)
         run: |
+          mkdir -p /tmp/sec-evidence
           curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz -o /tmp/gitleaks.tar.gz
           tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
-          /tmp/gitleaks detect --source . --verbose --redact --exit-code 0 --report-format json --report-path /tmp/gitleaks-report.json
-          node -e "const r=require('/tmp/gitleaks-report.json'); console.log('GITLEAKS_TOTAL_FINDINGS=' + r.length); const byRule={}; for(const f of r){byRule[f.RuleID]=(byRule[f.RuleID]||0)+1;} console.log('GITLEAKS_BY_RULE=' + JSON.stringify(byRule));"
+          set +e
+          /tmp/gitleaks detect --source . --verbose --redact --report-format json --report-path /tmp/sec-evidence/gitleaks-history.json
+          GL_EXIT=$?
+          set -e
+          node -e "
+            const r = require('/tmp/sec-evidence/gitleaks-history.json');
+            const allowedCommits = new Set(['12c6d21', 'd0c4a0c', 'c643508', 'af98b34', '315d10e', '2989935', 'fc30fae']);
+            const unexpected = r.filter(f => !allowedCommits.has((f.Commit || '').slice(0, 7)));
+            console.log('GITLEAKS_HISTORY_TOTAL=' + r.length + ' UNEXPECTED=' + unexpected.length);
+            if (unexpected.length > 0) {
+              for (const u of unexpected) console.error('UNEXPECTED_LEAK:', u.RuleID, u.Commit.slice(0,7), u.File + ':' + u.StartLine);
+              process.exit(1);
+            }
+          "
+          /tmp/gitleaks detect --no-git --source src --verbose --redact --report-format json --report-path /tmp/sec-evidence/gitleaks-src-head.json
 
       - name: OSV-Scanner dependency scan
         run: |
           curl -sSfL https://github.com/google/osv-scanner/releases/latest/download/osv-scanner_linux_amd64 -o /tmp/osv-scanner
           chmod +x /tmp/osv-scanner
-          /tmp/osv-scanner scan --lockfile=package-lock.json || true
+          /tmp/osv-scanner scan --lockfile=package-lock.json --format json > /tmp/sec-evidence/osv-report.json
+          node -e "const o=require('/tmp/sec-evidence/osv-report.json'); console.log('OSV_RESULTS=' + (o.results||[]).length);"
 
       - name: Semgrep SAST scan
         run: |
           python3 -m pip install --quiet semgrep
-          semgrep scan --config p/typescript --config p/nextjs --config p/react --config p/owasp-top-ten --no-git-ignore src/ --json -o /tmp/semgrep.json || true
-          node -e "const s=require('/tmp/semgrep.json'); const res=s.results||[]; console.log('SEMGREP_FINDINGS=' + res.length); for(const f of res.slice(0,30)){console.log(f.extra?.severity + ' | ' + f.check_id + ' | ' + f.path + ':' + f.start?.line);}"
+          semgrep scan --config p/typescript --config p/nextjs --config p/react --config p/owasp-top-ten --no-git-ignore src/ --json -o /tmp/sec-evidence/semgrep.json
+          node -e "
+            const s = require('/tmp/sec-evidence/semgrep.json');
+            const res = s.results || [];
+            const unapproved = res.filter(f => !(
+              f.path === 'src/app/insights/[slug]/page.tsx' &&
+              f.start?.line === 102 &&
+              f.check_id.includes('react-dangerouslysetinnerhtml')
+            ));
+            console.log('SEMGREP_TOTAL=' + res.length + ' UNAPPROVED=' + unapproved.length);
+            for (const f of res) console.log(f.extra?.severity + ' | ' + f.check_id + ' | ' + f.path + ':' + f.start?.line);
+            if (unapproved.length > 0) process.exit(1);
+          "
+
+      - name: Upload SAST & supply-chain evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sast-supply-chain-evidence
+          path: /tmp/sec-evidence/
 
   zap-baseline:
     runs-on: ubuntu-latest
@@ -58,6 +95,8 @@ jobs:
 
       - name: Start isolated Next.js server & run OWASP ZAP baseline
         run: |
+          mkdir -p /tmp/zap-wrk
+          chmod 0777 /tmp/zap-wrk
           NEXT_PUBLIC_SUPABASE_URL=https://euhgtzblwyogmqdldmni.supabase.co \
           NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder-ci-anon-key' }} \
           npx next start -p 3106 > /tmp/next.log 2>&1 &
@@ -65,7 +104,35 @@ jobs:
             if curl -s -o /dev/null http://127.0.0.1:3106; then break; fi
             sleep 1
           done
-          docker run --rm --network host -v $(pwd):/zap/wrk/:rw \
+          set +e
+          docker run --rm --network host -v /tmp/zap-wrk:/zap/wrk/:rw \
             ghcr.io/zaproxy/zaproxy:stable zap-baseline.py \
-            -t http://127.0.0.1:3106 -I -J zap-report.json || true
-          node -e "const z=require('./zap-report.json'); const site=z.site?.[0]||{}; const alerts=site.alerts||[]; console.log('ZAP_ALERTS=' + alerts.length); for(const a of alerts){console.log('[' + a.riskdesc + '] ' + a.name + ' (count=' + a.count + ')');}"
+            -t http://127.0.0.1:3106 -J zap-report.json
+          ZAP_EXIT=$?
+          set -e
+          echo "ZAP_EXIT=$ZAP_EXIT"
+          if [ ! -f /tmp/zap-wrk/zap-report.json ]; then
+            echo "ERROR: zap-report.json was not generated"
+            exit 1
+          fi
+          node -e "
+            const z = require('/tmp/zap-wrk/zap-report.json');
+            const alerts = z.site?.[0]?.alerts || [];
+            console.log('ZAP_ALERTS=' + alerts.length);
+            let highOrCrit = 0;
+            for (const a of alerts) {
+              console.log('[' + a.riskdesc + '] plugin=' + a.pluginid + ' ' + a.name + ' (count=' + a.count + ')');
+              if (Number(a.riskcode) >= 3) highOrCrit++;
+            }
+            if (highOrCrit > 0) {
+              console.error('ZAP_HIGH_OR_CRIT_FOUND=' + highOrCrit);
+              process.exit(1);
+            }
+          "
+
+      - name: Upload ZAP baseline evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zap-baseline-evidence
+          path: /tmp/zap-wrk/zap-report.json
