@@ -458,6 +458,7 @@ export function AdminConnectionsWorkspace({
             <Link
               href="/#featured-connections"
               target="_blank"
+              title="Published entries with a Website URL also appear in the homepage company marquee"
               className="inline-flex items-center gap-1.5 border border-warm-grey bg-ivory hover:border-charcoal px-3.5 py-2.5 font-mono text-[11px] uppercase tracking-wider text-charcoal transition-colors"
             >
               <span>View Homepage Section</span>
