@@ -8,6 +8,11 @@ on:
         required: false
         default: "false"
         type: boolean
+      provision_cron_secret:
+        description: "Rotate/set a 48-char CRON_SECRET in Netlify and verify cron endpoints"
+        required: false
+        default: "false"
+        type: boolean
 
 jobs:
   preflight_audit:
@@ -114,6 +119,37 @@ jobs:
               if (gemKey) {
                 const gRes = await fetch("https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(gemKey));
                 console.log("GEMINI_MODELS_HTTP:", gRes.status);
+              }
+
+              if ("${{ inputs.provision_cron_secret }}" === "true") {
+                console.log("=== 6. CRON SECRET PROVISIONING ===");
+                const newCronSecret = require("crypto").randomBytes(24).toString("hex");
+                const putRes = await fetch(
+                  "https://api.netlify.com/api/v1/accounts/" + encodeURIComponent(site.account_slug) + "/env/CRON_SECRET?site_id=" + encodeURIComponent(siteId),
+                  {
+                    method: "PUT",
+                    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      key: "CRON_SECRET",
+                      is_secret: true,
+                      scopes: ["builds", "functions", "runtime"],
+                      values: [
+                        { value: newCronSecret, context: "production" },
+                        { value: newCronSecret, context: "deploy-preview" },
+                        { value: newCronSecret, context: "branch-deploy" }
+                      ]
+                    })
+                  }
+                );
+                console.log("NETLIFY_CRON_SECRET_PUT_HTTP:", putRes.status);
+                for (const ep of ["/api/cron/publish-scheduled", "/api/cron/process-email-outbox", "/api/cron/cleanup-uploads"]) {
+                  const unauth = await fetch("https://strovyn.com" + ep, { method: "POST" });
+                  const auth = await fetch("https://strovyn.com" + ep, {
+                    method: "POST",
+                    headers: { Authorization: "Bearer " + newCronSecret }
+                  });
+                  console.log("CRON_TEST:", ep, "| unauth=" + unauth.status, "| auth=" + auth.status, "| body=" + (await auth.text()).slice(0, 140));
+                }
               }
             })().catch(err => {
               console.error("ERROR:", err.message);
