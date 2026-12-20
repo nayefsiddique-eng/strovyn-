@@ -60,14 +60,12 @@ export const metadata: Metadata = {
     'Interior, exterior, commercial, and heritage painting across Adelaide, South Australia — thorough surface preparation, quality paints, and lasting finishes.',
 };
 
-const companyMarqueeItems: Array<{ name: string; href?: string }> = [
-  { name: 'Dulux Trade Systems', href: 'https://www.duluxtrade.com.au/' },
+const companyMarqueeItems: Array<{ name: string; href: string }> = [
+  { name: 'Master Painters Australia', href: 'https://www.mpa.org.au/' },
+  { name: 'Architecture SA', href: 'https://www.architecture.com.au/' },
+  { name: 'Dulux Trade', href: 'https://www.duluxtrade.com.au/' },
   { name: 'Haymes Paint', href: 'https://www.haymespaint.com.au/' },
   { name: "Porter's Paints", href: 'https://www.porterspaints.com/' },
-  { name: 'AS/NZS 2589 Level 5' },
-  { name: 'Heritage Limewash' },
-  { name: 'Adelaide Architectural' },
-  { name: 'Commercial Coatings' },
 ];
 
 export default function HomePage() {
@@ -76,7 +74,7 @@ export default function HomePage() {
       {/* 1. HERO & STROVYN BRANDING */}
       <Hero />
 
-      {/* COMPANY & COATING STANDARDS MARQUEE */}
+      {/* COMPANY TRUST MARQUEE */}
       <section
         aria-labelledby="trusted-companies-heading"
         className="w-full border-b border-black/10 dark:border-white/10 bg-[#ECE8E1]/75 dark:bg-[#0D0D0D] py-12 sm:py-16 select-none transition-colors duration-200"
@@ -86,11 +84,11 @@ export default function HomePage() {
             id="trusted-companies-heading"
             className="font-display text-2xl sm:text-3xl uppercase tracking-wide text-[#20211F] dark:text-white"
           >
-            Architectural Coatings &amp; Trade Standards
+            Trusted Companies We&rsquo;ve Worked With
           </h2>
           <p className="font-sans text-sm sm:text-base text-[#67645F] dark:text-zinc-400 mt-3 leading-relaxed">
-            Every Adelaide commission is specified with proven architectural paint systems,
-            disciplined surface preparation, and lasting trade finishes.
+            We&rsquo;re proud to work alongside respected builders, suppliers, and industry names
+            connected to the spaces we help transform.
           </p>
         </div>
 

@@ -625,7 +625,7 @@ export function CinematicIntro({ onEnter }: CinematicIntroProps) {
               {/* Act II Centerpiece Colophon — positioned outside flow box so center math tracks the exact logo */}
               <p
                 ref={act2CaptionRef}
-                className={`pointer-events-none absolute top-full left-1/2 mt-4 -translate-x-1/2 text-center text-[9px] font-medium tracking-[0.26em] uppercase whitespace-nowrap sm:text-[10px] ${
+                className={`pointer-events-none absolute top-full left-1/2 mt-3.5 -translate-x-1/2 max-w-[88vw] text-center text-[8.5px] font-medium tracking-[0.18em] uppercase whitespace-nowrap sm:mt-4 sm:text-[10px] sm:tracking-[0.26em] ${
                   isDark ? 'text-[#C9B28F]' : 'text-[#6B5335]'
                 }`}
               >
@@ -651,7 +651,7 @@ export function CinematicIntro({ onEnter }: CinematicIntroProps) {
               Bespoke Interiors &amp; Heritage Exteriors
             </span>
 
-            <h1 className="type-hero text-[clamp(1.9rem,6.5vw,3.6rem)] uppercase lg:text-[clamp(2.6rem,4.3vw,4.25rem)]">
+            <h1 className="type-hero text-[clamp(1.75rem,6.2vw,3.6rem)] leading-[1.02] uppercase lg:text-[clamp(2.6rem,4.3vw,4.25rem)]">
               <span className="block overflow-hidden pb-0.5">
                 <span ref={headlineLine1Ref} className="block">
                   Transforming Spaces.
