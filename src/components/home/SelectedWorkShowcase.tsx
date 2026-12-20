@@ -18,7 +18,52 @@ export const SelectedWorkShowcase: React.FC<SelectedWorkShowcaseProps> = ({
   className = '',
 }) => {
   if (!featuredProject) {
-    return null;
+    return (
+      <section
+        id="work"
+        aria-label="Recent Work and Craft Showcase"
+        className={`w-full bg-[#F5F3EF] dark:bg-[#0A0A0A] text-[#20211F] dark:text-white py-20 sm:py-28 border-b border-black/10 dark:border-white/10 transition-colors duration-200 ${className}`}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+            <div>
+              <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#CC0000] dark:text-[#F43125] block mb-3">
+                03 / Featured Work
+              </span>
+              <h2 className="font-display text-4xl sm:text-5xl uppercase tracking-tight">
+                Recent Adelaide Craft
+              </h2>
+            </div>
+            <Link
+              href="/projects"
+              className="font-mono text-xs uppercase tracking-[0.18em] text-[#20211F] dark:text-white hover:text-[#CC0000] dark:hover:text-[#F43125] transition-colors inline-flex items-center gap-2"
+            >
+              <span>View Project Portfolio</span>
+              <span aria-hidden="true">&rarr;</span>
+            </Link>
+          </div>
+          <div className="border border-black/10 dark:border-white/15 bg-white/70 dark:bg-[#141513] p-8 sm:p-12 flex flex-col md:flex-row md:items-center justify-between gap-8">
+            <div className="max-w-2xl">
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#7E6340] dark:text-[#C9B28F] mb-3">
+                Portfolio Curation in Progress
+              </p>
+              <h3 className="font-display text-2xl sm:text-3xl uppercase tracking-tight mb-3">
+                Verified Completed Projects Coming Soon
+              </h3>
+              <p className="font-sans text-sm sm:text-base text-[#67645F] dark:text-zinc-400 leading-relaxed">
+                We only publish verified Adelaide residential, heritage, and commercial commissions photographed with homeowner and client approval. Request an on-site consultation to view relevant finish samples in person.
+              </p>
+            </div>
+            <Link
+              href="/#quote"
+              className="shrink-0 inline-flex items-center justify-center px-6 py-3.5 bg-[#CC0000] hover:bg-[#AA0000] text-white font-mono text-xs uppercase tracking-[0.18em] transition-colors"
+            >
+              Request Site Visit
+            </Link>
+          </div>
+        </div>
+      </section>
+    );
   }
 
   const projectSlug = featuredProject.slug;

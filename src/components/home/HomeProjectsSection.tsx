@@ -11,9 +11,5 @@ export async function HomeProjectsSection({ className }: { className?: string })
     projects[0] ??
     null;
 
-  if (!featured) {
-    return null;
-  }
-
   return <SelectedWorkShowcase featuredProject={featured} className={className} />;
 }

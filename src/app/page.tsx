@@ -2,10 +2,12 @@ import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import dynamic from 'next/dynamic';
 import { Hero, ServicesGrid } from '@/components/home';
-import { DeferBelowFold } from '@/components/ui/DeferBelowFold';
 
 const CraftManifesto = dynamic(() =>
   import('@/components/home/CraftManifesto').then((m) => m.CraftManifesto)
+);
+const SelectedWorkShowcase = dynamic(() =>
+  import('@/components/home/SelectedWorkShowcase').then((m) => m.SelectedWorkShowcase)
 );
 const ConfidenceInEveryCoat = dynamic(() =>
   import('@/components/home/ConfidenceInEveryCoat').then((m) => m.ConfidenceInEveryCoat)
@@ -31,7 +33,15 @@ const HomeInsightsSection = dynamic(() =>
 const FeaturedConnectionsSection = dynamic(() =>
   import('@/components/home/FeaturedConnectionsSection').then((m) => m.FeaturedConnectionsSection)
 );
-
+const ClientExperiencesCarousel = dynamic(() =>
+  import('@/components/home/ClientExperiencesCarousel').then((m) => m.ClientExperiencesCarousel)
+);
+const InsightsArticles = dynamic(() =>
+  import('@/components/home/InsightsArticles').then((m) => m.InsightsArticles)
+);
+const BeforeAfterSection = dynamic(() =>
+  import('@/components/home/BeforeAfterSection').then((m) => m.BeforeAfterSection)
+);
 const FinishExplorer = dynamic(() =>
   import('@/components/home/FinishExplorer').then((m) => m.FinishExplorer)
 );
@@ -50,11 +60,75 @@ export const metadata: Metadata = {
     'Interior, exterior, commercial, and heritage painting across Adelaide, South Australia — thorough surface preparation, quality paints, and lasting finishes.',
 };
 
+const companyMarqueeItems: Array<{ name: string; href?: string }> = [
+  { name: 'Dulux Trade Systems', href: 'https://www.duluxtrade.com.au/' },
+  { name: 'Haymes Paint', href: 'https://www.haymespaint.com.au/' },
+  { name: "Porter's Paints", href: 'https://www.porterspaints.com/' },
+  { name: 'AS/NZS 2589 Level 5' },
+  { name: 'Heritage Limewash' },
+  { name: 'Adelaide Architectural' },
+  { name: 'Commercial Coatings' },
+];
+
 export default function HomePage() {
   return (
     <main className="w-full min-h-screen bg-[#F5F3EF] dark:bg-[#0A0A0A] text-[#20211F] dark:text-[#F5F3EF] flex flex-col selection:bg-[#CC0000] selection:text-white transition-colors duration-200">
       {/* 1. HERO & STROVYN BRANDING */}
       <Hero />
+
+      {/* COMPANY & COATING STANDARDS MARQUEE */}
+      <section
+        aria-labelledby="trusted-companies-heading"
+        className="w-full border-b border-black/10 dark:border-white/10 bg-[#ECE8E1]/75 dark:bg-[#0D0D0D] py-12 sm:py-16 select-none transition-colors duration-200"
+      >
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center mb-8 sm:mb-10">
+          <h2
+            id="trusted-companies-heading"
+            className="font-display text-2xl sm:text-3xl uppercase tracking-wide text-[#20211F] dark:text-white"
+          >
+            Architectural Coatings &amp; Trade Standards
+          </h2>
+          <p className="font-sans text-sm sm:text-base text-[#67645F] dark:text-zinc-400 mt-3 leading-relaxed">
+            Every Adelaide commission is specified with proven architectural paint systems,
+            disciplined surface preparation, and lasting trade finishes.
+          </p>
+        </div>
+
+        <div className="w-full overflow-x-auto sm:overflow-hidden py-2">
+          <div className="animate-marquee hover:[animation-play-state:paused] focus-within:[animation-play-state:paused] motion-reduce:animate-none items-center gap-10 sm:gap-12 font-display text-2xl sm:text-3xl lg:text-4xl uppercase tracking-tight">
+            {[...companyMarqueeItems, ...companyMarqueeItems].map((company, idx) => {
+              const isDuplicate = idx >= companyMarqueeItems.length;
+              const toneClass =
+                idx % 2 === 1
+                  ? 'text-outline'
+                  : 'text-[#20211F] dark:text-white';
+              return (
+                <span
+                  key={`${company.name}-${idx}`}
+                  aria-hidden={isDuplicate || undefined}
+                  className="inline-flex items-center gap-10 sm:gap-12 shrink-0"
+                >
+                  {company.href ? (
+                    <a
+                      href={company.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      tabIndex={isDuplicate ? -1 : undefined}
+                      aria-label={isDuplicate ? undefined : `${company.name} — official website (opens in new tab)`}
+                      className={`${toneClass} hover:text-[#CC0000] dark:hover:text-[#F43125] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CC0000]`}
+                    >
+                      {company.name}
+                    </a>
+                  ) : (
+                    <span className={toneClass}>{company.name}</span>
+                  )}
+                  <span className="text-[#CC0000] text-lg sm:text-xl" aria-hidden="true">&bull;</span>
+                </span>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
       {/* 2. PAINTING SERVICES */}
       <div className="cv-section">
@@ -66,11 +140,16 @@ export default function HomePage() {
         <CraftManifesto />
       </div>
 
-      {/* 4. SELECTED CMS-BACKED PROJECTS (hidden automatically when empty) */}
+      {/* 4. SELECTED CMS-BACKED PROJECTS */}
       <div className="cv-section">
-        <Suspense fallback={null}>
+        <Suspense fallback={<SelectedWorkShowcase />}>
           <HomeProjectsSection />
         </Suspense>
+      </div>
+
+      {/* 4A. BEFORE & AFTER TRANSFORMATION SHOWCASE */}
+      <div className="cv-section">
+        <BeforeAfterSection />
       </div>
 
       {/* 4B. COMMUNITY SPOTLIGHT ("People Behind Great Work.") */}
@@ -87,9 +166,9 @@ export default function HomePage() {
         </Suspense>
       </div>
 
-      {/* 4C. GENUINE CLIENT TESTIMONIALS (CMS-backed, hidden automatically when empty) */}
+      {/* 4D. GENUINE CLIENT TESTIMONIALS (CMS-backed) */}
       <div className="cv-section">
-        <Suspense fallback={null}>
+        <Suspense fallback={<ClientExperiencesCarousel isLoading />}>
           <HomeClientExperiencesSection />
         </Suspense>
       </div>
@@ -100,9 +179,7 @@ export default function HomePage() {
 
       {/* 5. INTERACTIVE FINISH EXPLORER */}
       <div className="cv-section">
-        <DeferBelowFold minHeight="520px">
-          <FinishExplorer />
-        </DeferBelowFold>
+        <FinishExplorer />
       </div>
 
       {/* 6. WALL COLOUR VISUALISER CTA */}
@@ -115,25 +192,21 @@ export default function HomePage() {
         <ServiceAreasBand />
       </div>
 
-      {/* 8. INSIGHTS HIGHLIGHTS (CMS-backed, hidden automatically when empty) */}
+      {/* 8. INSIGHTS HIGHLIGHTS (CMS-backed) */}
       <div className="cv-section">
-        <Suspense fallback={null}>
+        <Suspense fallback={<InsightsArticles isLoading />}>
           <HomeInsightsSection />
         </Suspense>
       </div>
 
       {/* 9. SEARCHABLE FAQS */}
       <div className="cv-section">
-        <DeferBelowFold minHeight="420px">
-          <SearchableFAQ />
-        </DeferBelowFold>
+        <SearchableFAQ />
       </div>
 
       {/* 10. QUOTE REQUEST */}
       <div className="cv-section">
-        <DeferBelowFold id="quote" minHeight="560px">
-          <QuoteConversionSection />
-        </DeferBelowFold>
+        <QuoteConversionSection />
       </div>
     </main>
   );

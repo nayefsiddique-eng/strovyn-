@@ -57,23 +57,6 @@ export function CinematicIntro({ onEnter }: CinematicIntroProps) {
   const [isActive, setIsActive] = useState<boolean>(true);
   const [isExiting, setIsExiting] = useState<boolean>(false);
   const [actPhase, setActPhase] = useState<'I' | 'II' | 'III'>('I');
-  const [enableWebglBackdrop, setEnableWebglBackdrop] = useState<boolean>(false);
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || reducedMotion || window.innerWidth < 1024) {
-      return;
-    }
-    const w = window as unknown as {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-    if (w.requestIdleCallback) {
-      const id = w.requestIdleCallback(() => setEnableWebglBackdrop(true), { timeout: 600 });
-      return () => w.cancelIdleCallback?.(id);
-    }
-    const timer = window.setTimeout(() => setEnableWebglBackdrop(true), 250);
-    return () => window.clearTimeout(timer);
-  }, [reducedMotion]);
 
   // Sync dark/light theme reactively from root <html> class
   useEffect(() => {
@@ -490,50 +473,14 @@ export function CinematicIntro({ onEnter }: CinematicIntroProps) {
         isExiting ? 'pointer-events-none' : 'pointer-events-auto'
       } ${isDark ? 'bg-[#161715] text-[#FAF8F5]' : 'bg-[#EAE4D8] text-[#20211F]'}`}
     >
-      {/* Architectural Sunlit Plaster Backdrop + Deferred Desktop R3F WebGL */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-        <div
-          className="absolute inset-0 transition-colors duration-500"
-          style={{
-            background: isDark
-              ? 'radial-gradient(ellipse 78% 68% at 50% 42%, #292925 0%, #191A17 65%, #111210 100%)'
-              : 'radial-gradient(ellipse 78% 68% at 50% 42%, #F6F2EA 0%, #EAE4D8 62%, #DDD5C6 100%)',
-          }}
-        />
-        <div
-          className="absolute inset-0 transition-opacity duration-700"
-          style={{
-            background: isDark
-              ? 'linear-gradient(118deg, rgba(255, 230, 194, 0.06) 8%, transparent 32%, rgba(255, 230, 194, 0.045) 48%, transparent 72%)'
-              : 'linear-gradient(118deg, rgba(255, 250, 240, 0.55) 8%, rgba(234, 228, 216, 0) 34%, rgba(255, 248, 234, 0.38) 50%, rgba(190, 180, 162, 0.14) 84%)',
-          }}
-        />
-        <div
-          className="absolute right-0 bottom-0 left-0 h-[16%]"
-          style={{
-            background: isDark
-              ? 'linear-gradient(to top, rgba(10,11,9,0.55), transparent)'
-              : 'linear-gradient(to top, rgba(145,134,116,0.16), transparent)',
-          }}
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background: isDark
-              ? 'radial-gradient(circle at 50% 48%, transparent 36%, rgba(12,13,11,0.52) 100%)'
-              : 'radial-gradient(circle at 50% 48%, transparent 40%, rgba(28,27,24,0.12) 100%)',
-          }}
-        />
-      </div>
-      {enableWebglBackdrop && (
-        <IntroArchitecturalBackdrop
-          isDark={isDark}
-          isActive={isActive}
-          pointerRef={pointerRef}
-          actProgressRef={actProgressRef}
-          reducedMotion={reducedMotion}
-        />
-      )}
+      {/* Dynamic R3F Sunlit Architectural Plaster Backdrop + Non-WebGL Fallback */}
+      <IntroArchitecturalBackdrop
+        isDark={isDark}
+        isActive={isActive}
+        pointerRef={pointerRef}
+        actProgressRef={actProgressRef}
+        reducedMotion={reducedMotion}
+      />
 
       {/* Subtle architectural axis line (desktop grid split) */}
       <div
@@ -547,7 +494,7 @@ export function CinematicIntro({ onEnter }: CinematicIntroProps) {
       {/* Top Editorial Utility Rail — Interactive from frame 0 */}
       <div
         ref={headerRailRef}
-        className="relative z-20 mx-auto w-full max-w-[1440px] px-5 pt-4 sm:px-10 sm:pt-7 lg:px-14"
+        className="relative z-20 mx-auto w-full max-w-[1440px] px-5 pt-[max(1rem,env(safe-area-inset-top))] sm:px-10 sm:pt-7 lg:px-14"
       >
         <div className="flex items-center justify-between gap-3 pb-3 sm:pb-4">
           <div className="flex min-w-0 items-center gap-2 text-[9.5px] font-medium tracking-[0.11em] uppercase sm:gap-2.5 sm:text-[11px] sm:tracking-[0.2em]">
@@ -615,7 +562,7 @@ export function CinematicIntro({ onEnter }: CinematicIntroProps) {
 
         <div className="grid w-full grid-cols-1 items-center gap-5 sm:gap-7 lg:grid-cols-12 lg:gap-12">
           {/* Left Architectural Column (Origin & Settled Anchor of Official Strovyn Logo) */}
-          <div className="flex flex-col items-start lg:col-span-5">
+          <div className="flex flex-col items-center lg:items-start lg:col-span-5">
             <div
               ref={logoStageRef}
               className="relative flex w-fit flex-col items-center will-change-transform"
@@ -771,7 +718,7 @@ export function CinematicIntro({ onEnter }: CinematicIntroProps) {
         />
         <div
           ref={footerMetaRef}
-          className={`flex flex-wrap items-center justify-between gap-2 text-[9px] font-medium tracking-[0.22em] uppercase sm:text-[10px] ${
+          className={`flex flex-wrap items-center justify-between gap-2 pb-[env(safe-area-inset-bottom)] text-[9px] font-medium tracking-[0.22em] uppercase sm:text-[10px] ${
             isDark ? 'text-[#B8B5AE]/80' : 'text-[#595651]/80'
           }`}
         >

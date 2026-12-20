@@ -5,10 +5,6 @@ import { CommunitySpotlightCarousel } from './CommunitySpotlightCarousel';
 export async function FeaturedConnectionsSection() {
   const connections = await listPublishedFeaturedConnections();
 
-  if (connections.length === 0) {
-    return null;
-  }
-
   return <CommunitySpotlightCarousel connections={connections} />;
 }
 
