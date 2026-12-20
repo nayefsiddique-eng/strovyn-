@@ -187,16 +187,16 @@ export const CommunitySpotlightCarousel: React.FC<
     }
   };
 
-  if (!current) return null;
-
-  const workGallery = (current.work_images ?? []).slice(0, 6);
-  const heroVisual =
-    workGallery[activeWorkPhotoIdx] ?? workGallery[0] ?? current.image_url ?? null;
-  const exploreHref =
-    current.website_url ||
-    current.social_url ||
-    (current.linked_project_slug ? `/projects/${current.linked_project_slug}` : null);
-  const exploreExternal = Boolean(current.website_url || current.social_url);
+  const workGallery = current ? (current.work_images ?? []).slice(0, 6) : [];
+  const heroVisual = current
+    ? workGallery[activeWorkPhotoIdx] ?? workGallery[0] ?? current.image_url ?? null
+    : null;
+  const exploreHref = current
+    ? current.website_url ||
+      current.social_url ||
+      (current.linked_project_slug ? `/projects/${current.linked_project_slug}` : null)
+    : null;
+  const exploreExternal = Boolean(current && (current.website_url || current.social_url));
 
   return (
     <section
@@ -269,6 +269,30 @@ export const CommunitySpotlightCarousel: React.FC<
         </div>
 
         {/* Active Spotlight Card */}
+        {!current ? (
+          <div
+            data-testid="community-spotlight-empty"
+            className="bg-white dark:bg-[#141414] border border-black/10 dark:border-white/10 p-8 sm:p-12 shadow-sm dark:shadow-none flex flex-col lg:flex-row lg:items-center justify-between gap-8"
+          >
+            <div className="max-w-2xl">
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#CC0000] dark:text-[#FF7A70] mb-3">
+                Community Spotlight · Curated Profiles
+              </p>
+              <h3 className="font-display text-2xl sm:text-3xl uppercase tracking-tight text-[#20211F] dark:text-[#F5F3EF] mb-3">
+                Featured Trade &amp; Design Profiles Coming Soon
+              </h3>
+              <p className="font-sans text-sm sm:text-base text-[#67645F] dark:text-zinc-300 leading-relaxed">
+                We only feature verified Adelaide builders, architects, and craftspeople with their explicit permission. Approved profiles published through the STROVYN CMS appear here automatically with their profile photo, work gallery, and direct links.
+              </p>
+            </div>
+            <Link
+              href="/contact"
+              className="shrink-0 inline-flex items-center justify-center rounded-full bg-[#CC0000] hover:bg-[#20211F] dark:hover:bg-white text-white dark:hover:text-[#0A0A0A] px-6 py-3 font-mono text-xs uppercase tracking-[0.18em] transition-colors"
+            >
+              Connect With Strovyn
+            </Link>
+          </div>
+        ) : (
         <div
           ref={cardRef}
           data-testid="community-spotlight-card"
@@ -438,6 +462,7 @@ export const CommunitySpotlightCarousel: React.FC<
             </div>
           </div>
         </div>
+        )}
 
         {/* Carousel Navigation Controls (only when 2+ profiles are published) */}
         {canNavigate && (
