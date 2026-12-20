@@ -57,6 +57,29 @@ export function CinematicIntro({ onEnter }: CinematicIntroProps) {
   const [isActive, setIsActive] = useState<boolean>(true);
   const [isExiting, setIsExiting] = useState<boolean>(false);
   const [actPhase, setActPhase] = useState<'I' | 'II' | 'III'>('I');
+  const [enableWebglBackdrop, setEnableWebglBackdrop] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || reducedMotion) return;
+    const isDesktopViewport = window.innerWidth >= 1024;
+    const isCoarsePointer = window.matchMedia?.('(pointer: coarse)')?.matches ?? false;
+    const cores = navigator.hardwareConcurrency ?? 8;
+    const mem = (navigator as unknown as { deviceMemory?: number }).deviceMemory ?? 8;
+    const saveData = (navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData ?? false;
+    if (!isDesktopViewport || isCoarsePointer || cores <= 4 || mem <= 4 || saveData) {
+      return;
+    }
+    const w = window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(() => setEnableWebglBackdrop(true), { timeout: 600 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(() => setEnableWebglBackdrop(true), 300);
+    return () => window.clearTimeout(timer);
+  }, [reducedMotion]);
 
   // Sync dark/light theme reactively from root <html> class
   useEffect(() => {
@@ -473,14 +496,50 @@ export function CinematicIntro({ onEnter }: CinematicIntroProps) {
         isExiting ? 'pointer-events-none' : 'pointer-events-auto'
       } ${isDark ? 'bg-[#161715] text-[#FAF8F5]' : 'bg-[#EAE4D8] text-[#20211F]'}`}
     >
-      {/* Dynamic R3F Sunlit Architectural Plaster Backdrop + Non-WebGL Fallback */}
-      <IntroArchitecturalBackdrop
-        isDark={isDark}
-        isActive={isActive}
-        pointerRef={pointerRef}
-        actProgressRef={actProgressRef}
-        reducedMotion={reducedMotion}
-      />
+      {/* Architectural Sunlit Plaster Backdrop + Capability-Gated Desktop R3F WebGL */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        <div
+          className="absolute inset-0 transition-colors duration-500"
+          style={{
+            background: isDark
+              ? 'radial-gradient(ellipse 78% 68% at 50% 42%, #292925 0%, #191A17 65%, #111210 100%)'
+              : 'radial-gradient(ellipse 78% 68% at 50% 42%, #F6F2EA 0%, #EAE4D8 62%, #DDD5C6 100%)',
+          }}
+        />
+        <div
+          className="absolute inset-0 transition-opacity duration-700"
+          style={{
+            background: isDark
+              ? 'linear-gradient(118deg, rgba(255, 230, 194, 0.06) 8%, transparent 32%, rgba(255, 230, 194, 0.045) 48%, transparent 72%)'
+              : 'linear-gradient(118deg, rgba(255, 250, 240, 0.55) 8%, rgba(234, 228, 216, 0) 34%, rgba(255, 248, 234, 0.38) 50%, rgba(190, 180, 162, 0.14) 84%)',
+          }}
+        />
+        <div
+          className="absolute right-0 bottom-0 left-0 h-[16%]"
+          style={{
+            background: isDark
+              ? 'linear-gradient(to top, rgba(10,11,9,0.55), transparent)'
+              : 'linear-gradient(to top, rgba(145,134,116,0.16), transparent)',
+          }}
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background: isDark
+              ? 'radial-gradient(circle at 50% 48%, transparent 36%, rgba(12,13,11,0.52) 100%)'
+              : 'radial-gradient(circle at 50% 48%, transparent 40%, rgba(28,27,24,0.12) 100%)',
+          }}
+        />
+      </div>
+      {enableWebglBackdrop && (
+        <IntroArchitecturalBackdrop
+          isDark={isDark}
+          isActive={isActive}
+          pointerRef={pointerRef}
+          actProgressRef={actProgressRef}
+          reducedMotion={reducedMotion}
+        />
+      )}
 
       {/* Subtle architectural axis line (desktop grid split) */}
       <div

@@ -2,6 +2,7 @@ import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import dynamic from 'next/dynamic';
 import { Hero, ServicesGrid } from '@/components/home';
+import { DeferBelowFold } from '@/components/ui/DeferBelowFold';
 import {
   CompanyMarqueeBand,
   CompanyMarqueeSection,
@@ -124,7 +125,9 @@ export default function HomePage() {
 
       {/* 5. INTERACTIVE FINISH EXPLORER */}
       <div className="cv-section">
-        <FinishExplorer />
+        <DeferBelowFold minHeight="520px">
+          <FinishExplorer />
+        </DeferBelowFold>
       </div>
 
       {/* 6. WALL COLOUR VISUALISER CTA */}
@@ -146,12 +149,16 @@ export default function HomePage() {
 
       {/* 9. SEARCHABLE FAQS */}
       <div className="cv-section">
-        <SearchableFAQ />
+        <DeferBelowFold minHeight="420px">
+          <SearchableFAQ />
+        </DeferBelowFold>
       </div>
 
       {/* 10. QUOTE REQUEST */}
       <div className="cv-section">
-        <QuoteConversionSection />
+        <DeferBelowFold id="quote" minHeight="560px">
+          <QuoteConversionSection />
+        </DeferBelowFold>
       </div>
     </main>
   );
