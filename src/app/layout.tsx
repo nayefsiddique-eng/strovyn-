@@ -70,45 +70,59 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               '@context': 'https://schema.org',
-              '@type': 'PaintingContractor',
-              name: COMPANY_INFO.name,
-              url: CANONICAL_SITE_URL,
-              telephone: WHATSAPP_DETAILS.internationalRaw,
-              email: COMPANY_INFO.contact.email,
-              sameAs: [
-                COMPANY_INFO.socialMedia.facebook,
-                COMPANY_INFO.socialMedia.instagram,
-              ].filter(Boolean),
-              areaServed: [
+              '@graph': [
                 {
-                  '@type': 'City',
-                  name: 'Adelaide',
-                  containedInPlace: {
-                    '@type': 'State',
-                    name: 'South Australia',
+                  '@type': 'WebSite',
+                  '@id': `${CANONICAL_SITE_URL}/#website`,
+                  url: CANONICAL_SITE_URL,
+                  name: COMPANY_INFO.name,
+                  inLanguage: 'en-AU',
+                },
+                {
+                  '@type': ['PaintingContractor', 'LocalBusiness', 'Organization'],
+                  '@id': `${CANONICAL_SITE_URL}/#business`,
+                  name: COMPANY_INFO.name,
+                  url: CANONICAL_SITE_URL,
+                  logo: `${CANONICAL_SITE_URL}/images/strovyn-logo-header.png`,
+                  image: `${CANONICAL_SITE_URL}/images/painting/hero-painting-craft.jpg`,
+                  telephone: WHATSAPP_DETAILS.internationalRaw,
+                  email: COMPANY_INFO.contact.email,
+                  sameAs: [
+                    COMPANY_INFO.socialMedia.facebook,
+                    COMPANY_INFO.socialMedia.instagram,
+                  ].filter(Boolean),
+                  areaServed: [
+                    {
+                      '@type': 'City',
+                      name: 'Adelaide',
+                      containedInPlace: {
+                        '@type': 'State',
+                        name: 'South Australia',
+                      },
+                    },
+                    ...[
+                      'North Adelaide',
+                      'Norwood',
+                      'Unley',
+                      'Burnside',
+                      'Glenelg',
+                      'Prospect',
+                      'Mitcham',
+                      'Adelaide Hills',
+                      'Marion',
+                    ].map((suburb) => ({
+                      '@type': 'Place',
+                      name: `${suburb}, SA`,
+                    })),
+                  ],
+                  address: {
+                    '@type': 'PostalAddress',
+                    addressLocality: 'Adelaide',
+                    addressRegion: 'SA',
+                    addressCountry: 'AU',
                   },
                 },
-                ...[
-                  'North Adelaide',
-                  'Norwood',
-                  'Unley',
-                  'Burnside',
-                  'Glenelg',
-                  'Prospect',
-                  'Mitcham',
-                  'Adelaide Hills',
-                  'Marion',
-                ].map((suburb) => ({
-                  '@type': 'Place',
-                  name: `${suburb}, SA`,
-                })),
               ],
-              address: {
-                '@type': 'PostalAddress',
-                addressLocality: 'Adelaide',
-                addressRegion: 'SA',
-                addressCountry: 'AU',
-              },
             }),
           }}
         />

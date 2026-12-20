@@ -1,7 +1,15 @@
 import React, { Suspense } from 'react';
+import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { getProjectsWithOverridesAsync } from '@/lib/projectPhotos';
 import { PublicProjectsCatalog } from '@/components/projects/PublicProjectsCatalog';
+
+export const metadata: Metadata = {
+  title: 'Painting Projects & Craft Portfolio',
+  description:
+    'Explore STROVYN Painting Co. residential, heritage, and commercial painting projects and finish studies across Adelaide, South Australia.',
+  alternates: { canonical: '/projects' },
+};
 
 async function DynamicPublicProjects() {
   await connection();

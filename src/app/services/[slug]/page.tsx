@@ -24,6 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: service.title,
     description: service.shortDescription,
+    alternates: { canonical: `/services/${slug}` },
   };
 }
 
@@ -38,8 +39,39 @@ export default async function ServiceDetailPage({ params }: Props) {
     notFound();
   }
 
+  const serviceLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Service',
+        name: service.title,
+        description: service.shortDescription,
+        provider: { '@id': 'https://strovyn.com/#business' },
+        areaServed: { '@type': 'City', name: 'Adelaide, SA' },
+        url: `https://strovyn.com/services/${service.slug}`,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://strovyn.com/' },
+          { '@type': 'ListItem', position: 2, name: 'Services', item: 'https://strovyn.com/services' },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: service.title,
+            item: `https://strovyn.com/services/${service.slug}`,
+          },
+        ],
+      },
+    ],
+  };
+
   return (
     <main className="w-full min-h-screen bg-ivory text-charcoal">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceLd) }}
+      />
       {/* Breadcrumb & Hero */}
       <section className="relative pt-36 pb-16 md:pt-44 md:pb-24 border-b border-warm-grey/30 px-6 sm:px-8 lg:px-12 max-w-7xl mx-auto">
         <nav className="font-sans text-xs uppercase tracking-widest text-warm-grey-dark mb-6 flex items-center gap-2">
