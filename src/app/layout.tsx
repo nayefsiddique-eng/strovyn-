@@ -79,7 +79,7 @@ export default function RootLayout({
                   inLanguage: 'en-AU',
                 },
                 {
-                  '@type': ['PaintingContractor', 'LocalBusiness', 'Organization'],
+                  '@type': ['HomeAndConstructionBusiness', 'LocalBusiness', 'Organization'],
                   '@id': `${CANONICAL_SITE_URL}/#business`,
                   name: COMPANY_INFO.name,
                   url: CANONICAL_SITE_URL,
