@@ -83,7 +83,7 @@ export default function RootLayout({
                   '@id': `${CANONICAL_SITE_URL}/#business`,
                   name: COMPANY_INFO.name,
                   url: CANONICAL_SITE_URL,
-                  logo: `${CANONICAL_SITE_URL}/images/strovyn-logo-header.png`,
+                  logo: `${CANONICAL_SITE_URL}/images/logo/strovyn-logo-header.png`,
                   image: `${CANONICAL_SITE_URL}/images/painting/hero-painting-craft.jpg`,
                   telephone: WHATSAPP_DETAILS.internationalRaw,
                   email: COMPANY_INFO.contact.email,
