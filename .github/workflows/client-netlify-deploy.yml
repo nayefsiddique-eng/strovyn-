@@ -11,6 +11,11 @@ on:
         options:
           - prod_candidate
           - draft
+      publish_deploy_id:
+        description: "Optional exact approved deploy ID to publish directly without rebuilding"
+        required: false
+        default: ""
+        type: string
 
 jobs:
   deploy_draft:
@@ -21,6 +26,7 @@ jobs:
       NETLIFY_SITE_ID: ${{ secrets.STROVYN_CLIENT_NETLIFY_SITE_ID }}
     steps:
       - name: Verify client Netlify account, site ownership, and preserved live deploy
+        if: ${{ inputs.publish_deploy_id == '' }}
         run: |
           node -e '
             const token = (process.env.NETLIFY_AUTH_TOKEN || "").trim();
@@ -53,20 +59,24 @@ jobs:
           '
 
       - name: Checkout repository
+        if: ${{ inputs.publish_deploy_id == '' }}
         uses: actions/checkout@v4
         with:
           ref: release/netlify-v1.0.0
 
       - name: Setup Node.js 22
+        if: ${{ inputs.publish_deploy_id == '' }}
         uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: "npm"
 
       - name: Install dependencies
+        if: ${{ inputs.publish_deploy_id == '' }}
         run: npm ci
 
       - name: Build and deploy unpublished candidate (NO --prod)
+        if: ${{ inputs.publish_deploy_id == '' }}
         run: |
           rm -f .netlify/state.json
           MODE="${{ inputs.deploy_mode }}"
@@ -83,6 +93,7 @@ jobs:
           '
 
       - name: Verify existing production deployment 6accd13e3eee587eeda712ee is preserved
+        if: ${{ inputs.publish_deploy_id == '' }}
         run: |
           node -e '
             const token = (process.env.NETLIFY_AUTH_TOKEN || "").trim();
@@ -96,6 +107,55 @@ jobs:
               console.log("POST_DEPLOY_PUBLISHED_ID:", pubId);
               if (pubId !== "6b265a9dbf7e442b4ebc7195") {
                 console.error("ERROR: Production deploy changed unexpectedly!");
+                process.exit(1);
+              }
+            })();
+          '
+
+      - name: Publish exact approved deploy without rebuilding
+        if: ${{ inputs.publish_deploy_id != '' }}
+        env:
+          PUBLISH_DEPLOY_ID: ${{ inputs.publish_deploy_id }}
+        run: |
+          node -e '
+            const token = (process.env.NETLIFY_AUTH_TOKEN || "").trim();
+            const siteId = (process.env.NETLIFY_SITE_ID || "").trim();
+            const deployId = (process.env.PUBLISH_DEPLOY_ID || "").trim();
+            (async () => {
+              const userRes = await fetch("https://api.netlify.com/api/v1/user", {
+                headers: { Authorization: "Bearer " + token }
+              });
+              const user = await userRes.json();
+              if (user.email !== "strovyn@gmail.com") {
+                console.error("ERROR: Account mismatch:", user.email);
+                process.exit(1);
+              }
+              const siteRes = await fetch("https://api.netlify.com/api/v1/sites/" + encodeURIComponent(siteId), {
+                headers: { Authorization: "Bearer " + token }
+              });
+              const site = await siteRes.json();
+              if (site.id !== "57d87fb9-0ff7-4561-acda-84e98ea4ddca" || site.name !== "strovyn") {
+                console.error("ERROR: Site mismatch:", site.id, site.name);
+                process.exit(1);
+              }
+              console.log("PRE_PUBLISH_DEPLOY_ID:", site.published_deploy && site.published_deploy.id);
+              const pubRes = await fetch(
+                "https://api.netlify.com/api/v1/sites/" + encodeURIComponent(siteId) + "/deploys/" + encodeURIComponent(deployId) + "/restore",
+                { method: "POST", headers: { Authorization: "Bearer " + token } }
+              );
+              const pubJson = await pubRes.json();
+              if (!pubRes.ok) {
+                console.error("ERROR: Publish failed:", pubRes.status, JSON.stringify(pubJson));
+                process.exit(1);
+              }
+              console.log("PUBLISH_API_STATUS:", pubRes.status, "PUBLISHED_ID:", pubJson.id, "STATE:", pubJson.state);
+              const verifyRes = await fetch("https://api.netlify.com/api/v1/sites/" + encodeURIComponent(siteId), {
+                headers: { Authorization: "Bearer " + token }
+              });
+              const verifySite = await verifyRes.json();
+              console.log("POST_PUBLISH_DEPLOY_ID:", verifySite.published_deploy && verifySite.published_deploy.id);
+              if (!verifySite.published_deploy || verifySite.published_deploy.id !== deployId) {
+                console.error("ERROR: Site published_deploy mismatch");
                 process.exit(1);
               }
             })();
