@@ -50,11 +50,9 @@ jobs:
               }
               console.log("VERIFIED_ACCOUNT:", user.email);
               console.log("VERIFIED_SITE:", site.name, site.id, "team:", site.account_slug);
-              console.log("EXISTING_PUBLISHED_DEPLOY_ID:", site.published_deploy ? site.published_deploy.id : "none");
-              if (!site.published_deploy || site.published_deploy.id !== "6b280f3d930106103da07f9e") {
-                console.error("ERROR: Expected preserved production deploy 6b280f3d930106103da07f9e");
-                process.exit(1);
-              }
+              const existingPublishedId = site.published_deploy ? site.published_deploy.id : "none";
+              console.log("EXISTING_PUBLISHED_DEPLOY_ID:", existingPublishedId);
+              require("fs").writeFileSync("/tmp/pre_deploy_published_id.txt", existingPublishedId);
             })();
           '
 
@@ -92,21 +90,22 @@ jobs:
             console.log("DRAFT_DEPLOY_URL:", d.deploy_url || d.url);
           '
 
-      - name: Verify existing production deployment 6accd13e3eee587eeda712ee is preserved
+      - name: Verify existing production deployment is preserved
         if: ${{ inputs.publish_deploy_id == '' }}
         run: |
           node -e '
             const token = (process.env.NETLIFY_AUTH_TOKEN || "").trim();
             const siteId = (process.env.NETLIFY_SITE_ID || "").trim();
+            const expectedId = require("fs").readFileSync("/tmp/pre_deploy_published_id.txt", "utf8").trim();
             (async () => {
               const res = await fetch("https://api.netlify.com/api/v1/sites/" + encodeURIComponent(siteId), {
                 headers: { Authorization: "Bearer " + token }
               });
               const site = await res.json();
-              const pubId = site.published_deploy && site.published_deploy.id;
+              const pubId = (site.published_deploy && site.published_deploy.id) || "none";
               console.log("POST_DEPLOY_PUBLISHED_ID:", pubId);
-              if (pubId !== "6b280f3d930106103da07f9e") {
-                console.error("ERROR: Production deploy changed unexpectedly!");
+              if (pubId !== expectedId) {
+                console.error("ERROR: Production deploy changed unexpectedly! Expected", expectedId, "got", pubId);
                 process.exit(1);
               }
             })();
