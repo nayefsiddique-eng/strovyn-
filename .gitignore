@@ -50,3 +50,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+*.db
+*.sqlite3
+__pycache__/
+node_modules/
+.venv/
+*.egg-info/
+temp.txt
