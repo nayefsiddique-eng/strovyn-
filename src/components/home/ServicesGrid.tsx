@@ -49,6 +49,17 @@ const featuredServices = [
     alt: 'Restored Adelaide heritage hallway with ornate plaster cornices and protective drop sheets',
     span: 'lg:col-span-7',
   },
+  {
+    number: '05',
+    title: 'Roof Painting Adelaide',
+    slug: 'roof-painting-adelaide',
+    description:
+      'Tile and Colorbond metal roof painting with thorough pressure washing, primers, and trade-grade roof membranes.',
+    tags: ['Tile Roofs', 'Metal & Colorbond', 'Fascia & Gutters'],
+    image: '/images/roof/01-roof-hero-monument.webp',
+    alt: 'Adelaide residence featuring a freshly coated Monument charcoal tiled roof and matching gutters',
+    span: 'lg:col-span-12',
+  },
 ];
 
 export const ServicesGrid: React.FC = () => {
@@ -87,7 +98,9 @@ export const ServicesGrid: React.FC = () => {
             <Link
               key={service.slug}
               href={`/services/${service.slug}`}
-              className={`${service.span} group relative aspect-[4/3] sm:aspect-auto sm:min-h-[400px] rounded-xl overflow-hidden border border-black/10 dark:border-white/10 hover:border-[#CC0000]/60 bg-[#141414] flex flex-col justify-end p-6 sm:p-8 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CC0000]`}
+              className={`${service.span} group relative aspect-[4/3] sm:aspect-auto ${
+                service.span === 'lg:col-span-12' ? 'sm:min-h-[340px]' : 'sm:min-h-[400px]'
+              } rounded-xl overflow-hidden border border-black/10 dark:border-white/12 hover:border-[#A31900] dark:hover:border-[#CC0000]/75 bg-[#141111] flex flex-col justify-end p-6 sm:p-8 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CC0000]`}
             >
               <Image
                 src={service.image}

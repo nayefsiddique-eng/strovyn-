@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic';
 import {
   CircularColourWheel,
   ARCHITECTURAL_WHEEL_COLOURS,
+  ROOF_WHEEL_COLOURS,
   type WheelColour,
 } from './CircularColourWheel';
 
@@ -70,6 +71,8 @@ const DEFAULT_LIGHT_ANGLE = 42;
 const DEFAULT_LIGHT_TEMP: 'daylight' | 'warm' = 'daylight';
 
 export const FinishExplorer: React.FC = () => {
+  const [paletteMode, setPaletteMode] = useState<'interior' | 'roof'>('interior');
+  const activePalette = paletteMode === 'roof' ? ROOF_WHEEL_COLOURS : ARCHITECTURAL_WHEEL_COLOURS;
   const [activeColour, setActiveColour] = useState<WheelColour>(DEFAULT_COLOUR);
   const [activeFinish, setActiveFinish] = useState<FinishOption>(DEFAULT_FINISH);
   const [lightAngleDeg, setLightAngleDeg] = useState<number>(DEFAULT_LIGHT_ANGLE);
@@ -77,6 +80,17 @@ export const FinishExplorer: React.FC = () => {
   const [resetTrigger, setResetTrigger] = useState<number>(0);
   const [studioActive, setStudioActive] = useState<boolean>(false);
   const studioContainerRef = useRef<HTMLDivElement | null>(null);
+
+  const handlePaletteSwitch = (mode: 'interior' | 'roof') => {
+    setPaletteMode(mode);
+    if (mode === 'roof') {
+      setActiveColour(ROOF_WHEEL_COLOURS[0]);
+      setActiveFinish(FINISH_OPTIONS[3]); // Satin is representative of satin/low-sheen roof coatings
+    } else {
+      setActiveColour(ARCHITECTURAL_WHEEL_COLOURS[0]);
+      setActiveFinish(FINISH_OPTIONS[0]);
+    }
+  };
 
   useEffect(() => {
     if (studioActive) return;
@@ -99,8 +113,8 @@ export const FinishExplorer: React.FC = () => {
   }, [studioActive]);
 
   const handleReset = () => {
-    setActiveColour(DEFAULT_COLOUR);
-    setActiveFinish(DEFAULT_FINISH);
+    setActiveColour(paletteMode === 'roof' ? ROOF_WHEEL_COLOURS[0] : DEFAULT_COLOUR);
+    setActiveFinish(paletteMode === 'roof' ? FINISH_OPTIONS[3] : DEFAULT_FINISH);
     setLightAngleDeg(DEFAULT_LIGHT_ANGLE);
     setLightTemp(DEFAULT_LIGHT_TEMP);
     setResetTrigger((prev) => prev + 1);
@@ -132,9 +146,42 @@ export const FinishExplorer: React.FC = () => {
             </div>
 
             <p className="font-sans text-sm sm:text-base leading-relaxed text-[#67645F] dark:text-zinc-400 max-w-md">
-              A curated palette of architectural colours and painting finishes. Select a
-              tone on the wheel to inspect its sheen and daylight response in real time.
+              A curated palette of architectural interior paints and Adelaide roof coating tones.
+              Select a shade on the wheel to inspect its daylight response and surface sheen.
             </p>
+
+            {/* Palette Mode Switcher: Architectural Wall vs Roof Coating Palette */}
+            <div className="space-y-2">
+              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#67645F] dark:text-zinc-400 block">
+                Palette Collection
+              </span>
+              <div className="inline-flex rounded-full border border-black/15 dark:border-white/20 p-1 bg-white/70 dark:bg-[#141414]" role="group" aria-label="Finish Studio palette">
+                <button
+                  type="button"
+                  onClick={() => handlePaletteSwitch('interior')}
+                  aria-pressed={paletteMode === 'interior'}
+                  className={`px-4 py-1.5 rounded-full font-mono text-[10px] uppercase tracking-[0.16em] transition-colors cursor-pointer ${
+                    paletteMode === 'interior'
+                      ? 'bg-[#20211F] dark:bg-white text-white dark:text-[#0A0A0A]'
+                      : 'text-[#67645F] dark:text-zinc-300 hover:text-[#20211F] dark:hover:text-white'
+                  }`}
+                >
+                  Architectural (12)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handlePaletteSwitch('roof')}
+                  aria-pressed={paletteMode === 'roof'}
+                  className={`px-4 py-1.5 rounded-full font-mono text-[10px] uppercase tracking-[0.16em] transition-colors cursor-pointer ${
+                    paletteMode === 'roof'
+                      ? 'bg-[#CC0000] text-white'
+                      : 'text-[#67645F] dark:text-zinc-300 hover:text-[#20211F] dark:hover:text-white'
+                  }`}
+                >
+                  Roof Colours (8)
+                </button>
+              </div>
+            </div>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
@@ -145,7 +192,11 @@ export const FinishExplorer: React.FC = () => {
                 <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">&#8599;</span>
               </Link>
               <Link
-                href={`/contact?finish=${encodeURIComponent(activeColour.name)}&hex=${encodeURIComponent(activeColour.hex)}`}
+                href={
+                  paletteMode === 'roof'
+                    ? `/contact?service=roof-painting&finish=${encodeURIComponent(activeColour.name)}&hex=${encodeURIComponent(activeColour.hex)}`
+                    : `/contact?finish=${encodeURIComponent(activeColour.name)}&hex=${encodeURIComponent(activeColour.hex)}`
+                }
                 className="inline-flex items-center justify-center gap-2 rounded-full border border-black/20 dark:border-white/25 hover:border-[#20211F] dark:hover:border-white px-5 py-3 font-mono text-xs uppercase tracking-[0.18em] text-[#20211F] dark:text-white transition-all duration-200 active:scale-[0.98]"
               >
                 <span>Request Sample</span>
@@ -153,14 +204,16 @@ export const FinishExplorer: React.FC = () => {
             </div>
 
             <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-600 dark:text-zinc-400">
-              Illustrative finish &amp; colour studio — physical sample boards matched on site.
+              {paletteMode === 'roof'
+                ? 'Illustrative pigment & sheen response only — roof drawdowns verified on-site in full Adelaide sun.'
+                : 'Illustrative finish & colour studio — physical sample boards matched on site.'}
             </p>
           </div>
 
-          {/* Center Column: Interactive 12-Segment SVG Circular Colour Wheel */}
+          {/* Center Column: Interactive SVG Circular Colour Wheel */}
           <div className="lg:col-span-4 flex flex-col items-center justify-center">
             <CircularColourWheel
-              colours={ARCHITECTURAL_WHEEL_COLOURS}
+              colours={activePalette}
               activeId={activeColour.id}
               onSelect={setActiveColour}
             />

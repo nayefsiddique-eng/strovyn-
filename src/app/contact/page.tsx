@@ -30,6 +30,7 @@ const INITIAL_FORM_STATE = {
 const SERVICE_QUERY_MAP: Record<string, { service: string; scopeNote?: string }> = {
   interior: { service: 'Interior Residential Painting' },
   exterior: { service: 'Exterior House & Facade Painting' },
+  'roof-painting': { service: 'Roof Painting (Tile & Metal)' },
   'surface-restoration': {
     service: 'Interior Residential Painting',
     scopeNote: 'Requested focus: Interior Surface Preparation & Repainting',
@@ -40,6 +41,9 @@ const SERVICE_QUERY_MAP: Record<string, { service: string; scopeNote?: string }>
 function ContactFormContent() {
   const searchParams = useSearchParams();
   const [formState, setFormState] = useState(INITIAL_FORM_STATE);
+  const [roofType, setRoofType] = useState('Concrete Tile');
+  const [roofStoreys, setRoofStoreys] = useState('1');
+  const [roofColour, setRoofColour] = useState('Monument');
   const idempotencyKeyRef = React.useRef<string>('');
 
   // Prefill query parameters safely without overwriting user-entered text
@@ -161,8 +165,14 @@ function ContactFormContent() {
         : searchParams.get('finish')
           ? 'visualiser'
           : 'contact_page';
+      const isRoofService = formState.serviceRequired === 'Roof Painting (Tile & Metal)';
+      const roofDetails = isRoofService
+        ? `\nRoof Type: ${roofType} | Storeys: ${roofStoreys === '3' ? '3+ / Split-level' : `${roofStoreys} storey`} | Preferred Roof Colour: ${roofColour}`
+        : '';
       const payload = {
         ...formState,
+        ...(isRoofService ? { storeys: Number(roofStoreys) } : {}),
+        description: `${formState.description.trim()}${roofDetails}`,
         leadSource,
         attachmentUrl: formState.attachmentUrl || undefined,
         attachmentToken: formState.attachmentToken || undefined,
@@ -411,6 +421,7 @@ function ContactFormContent() {
                       options={[
                         { value: 'Interior Residential Painting', label: 'Interior Painting (Walls, Ceilings, Trim)' },
                         { value: 'Exterior House & Facade Painting', label: 'Exterior Painting & Weatherproofing' },
+                        { value: 'Roof Painting (Tile & Metal)', label: 'Roof Painting (Tile, Metal & Colorbond)' },
                         { value: 'Surface Preparation & Repainting', label: 'Surface Preparation & Repainting' },
                         { value: 'Decorative & Specialty Finishes', label: 'Decorative & Specialty Finishes' },
                         { value: 'Commercial & Heritage Painting', label: 'Commercial & Heritage Restoration' },
@@ -429,6 +440,48 @@ function ContactFormContent() {
                       ]}
                     />
                   </div>
+
+                  {formState.serviceRequired === 'Roof Painting (Tile & Metal)' && (
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 bg-ivory border border-warm-grey/40">
+                      <Select
+                        label="Roof Surface"
+                        value={roofType}
+                        onChange={(e) => setRoofType(e.target.value)}
+                        options={[
+                          { value: 'Concrete Tile', label: 'Concrete Tile' },
+                          { value: 'Terracotta Tile', label: 'Terracotta Tile' },
+                          { value: 'Corrugated / Metal (Colorbond)', label: 'Metal / Colorbond' },
+                          { value: 'Not Sure', label: 'Not Sure' },
+                        ]}
+                      />
+                      <Select
+                        label="Storeys"
+                        value={roofStoreys}
+                        onChange={(e) => setRoofStoreys(e.target.value)}
+                        options={[
+                          { value: '1', label: 'Single Storey (1)' },
+                          { value: '2', label: 'Two Storeys (2)' },
+                          { value: '3', label: '3+ / Split-Level' },
+                        ]}
+                      />
+                      <Select
+                        label="Roof Colour"
+                        value={roofColour}
+                        onChange={(e) => setRoofColour(e.target.value)}
+                        options={[
+                          { value: 'Monument', label: 'Monument' },
+                          { value: 'Basalt', label: 'Basalt' },
+                          { value: 'Woodland Grey', label: 'Woodland Grey' },
+                          { value: 'Surfmist', label: 'Surfmist' },
+                          { value: 'Shale Grey', label: 'Shale Grey' },
+                          { value: 'Manor Red', label: 'Manor Red' },
+                          { value: 'Jasper', label: 'Jasper' },
+                          { value: 'Night Sky', label: 'Night Sky' },
+                          { value: 'Undecided / Advice Wanted', label: 'Undecided / Advice Wanted' },
+                        ]}
+                      />
+                    </div>
+                  )}
 
                   <div className="space-y-2">
                     <span className="font-sans text-xs uppercase tracking-wider text-warm-grey-dark block">

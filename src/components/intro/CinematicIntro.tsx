@@ -627,55 +627,32 @@ export function CinematicIntro({ onEnter }: CinematicIntroProps) {
               className="relative flex w-fit flex-col items-center will-change-transform"
               data-testid="intro-logo-stage"
             >
-              {/* Tight w-fit wrapper around ONLY the official 2:1 logo plate & corner frame */}
+              {/* Tight w-fit wrapper around the transparent approved STROVYN wordmark */}
               <div className="relative inline-block w-fit">
                 <div
                   ref={logoBezelRef}
                   aria-hidden="true"
-                  className={`pointer-events-none absolute -inset-2.5 sm:-inset-3 border transition-colors ${
-                    isDark ? 'border-[#C9B28F]/40' : 'border-[#7E6340]/40'
-                  }`}
-                >
-                  <span
-                    className={`absolute -top-0.5 -left-0.5 h-2 w-2 border-t border-l ${
-                      isDark ? 'border-[#C9B28F]' : 'border-[#7E6340]'
-                    }`}
-                  />
-                  <span
-                    className={`absolute -top-0.5 -right-0.5 h-2 w-2 border-t border-r ${
-                      isDark ? 'border-[#C9B28F]' : 'border-[#7E6340]'
-                    }`}
-                  />
-                  <span
-                    className={`absolute -bottom-0.5 -left-0.5 h-2 w-2 border-b border-l ${
-                      isDark ? 'border-[#C9B28F]' : 'border-[#7E6340]'
-                    }`}
-                  />
-                  <span
-                    className={`absolute -right-0.5 -bottom-0.5 h-2 w-2 border-r border-b ${
-                      isDark ? 'border-[#C9B28F]' : 'border-[#7E6340]'
-                    }`}
-                  />
-                </div>
+                  className="pointer-events-none absolute -inset-2 sm:-inset-3"
+                />
 
-                {/* Official Strovyn Brand Plate — exact original proportions & colors */}
-                <div className="relative w-fit overflow-hidden shadow-[0_24px_64px_-14px_rgba(0,0,0,0.45)]">
+                {/* Official Transparent Strovyn Wordmark — exact original proportions & colors */}
+                <div className="relative w-fit overflow-hidden">
                   <Image
-                    src="/images/strovyn-logo.png"
+                    src={isDark ? '/images/logo/strovyn-logo-dark.png' : '/images/logo/strovyn-logo-light.png'}
                     alt="Strovyn Painting Co. — A New Standard In Innovation"
-                    width={636}
-                    height={317}
+                    width={543}
+                    height={177}
                     priority
-                    className="block h-auto w-[184px] object-contain sm:w-[250px] lg:w-[295px]"
+                    className="block h-auto w-[200px] object-contain sm:w-[270px] lg:w-[320px]"
                   />
-                  {/* Controlled Specular Studio Sweep Across Plate */}
+                  {/* Controlled Specular Studio Sweep */}
                   <div
                     ref={logoSheenRef}
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0"
                     style={{
                       background:
-                        'linear-gradient(112deg, transparent 22%, rgba(255, 246, 232, 0.28) 49%, transparent 78%)',
+                        'linear-gradient(112deg, transparent 22%, rgba(255, 246, 232, 0.22) 49%, transparent 78%)',
                     }}
                   />
                 </div>

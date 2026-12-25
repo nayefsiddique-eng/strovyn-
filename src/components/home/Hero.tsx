@@ -17,12 +17,12 @@ export const Hero: React.FC<HeroProps> = ({
   return (
     <section
       aria-label="Strovyn Painting Co. Hero"
-      className={`relative w-full min-h-[78vh] sm:min-h-[92vh] lg:min-h-screen bg-[#F5F3EF] dark:bg-[#0A0A0A] text-[#20211F] dark:text-white flex flex-col justify-between pt-24 sm:pt-28 lg:pt-32 pb-8 sm:pb-10 border-b border-black/10 dark:border-white/10 overflow-hidden transition-colors duration-200 ${className}`}
+      className={`relative w-full min-h-[78vh] sm:min-h-[92vh] lg:min-h-screen bg-[#F5F3EF] dark:bg-[#0D0A0A] text-[#20211F] dark:text-white flex flex-col justify-between pt-24 sm:pt-28 lg:pt-32 pb-20 sm:pb-10 border-b border-black/10 dark:border-white/10 overflow-hidden transition-colors duration-200 ${className}`}
     >
       {/* Delicate Architectural Grid */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.06] dark:opacity-[0.055]"
+        className="pointer-events-none absolute inset-0 opacity-[0.055] dark:opacity-[0.045]"
         style={{
           backgroundImage:
             'linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)',
@@ -38,48 +38,63 @@ export const Hero: React.FC<HeroProps> = ({
           fill
           priority
           fetchPriority="high"
-          quality={80}
+          quality={85}
           sizes="100vw"
-          className="object-cover object-[68%_center] sm:object-[72%_center] opacity-85 sm:opacity-95 lg:opacity-100 dark:opacity-45 dark:sm:opacity-55 dark:lg:opacity-65 transition-opacity duration-300"
+          className="object-cover object-[68%_center] sm:object-[72%_center] opacity-85 sm:opacity-95 lg:opacity-100 dark:opacity-60 dark:sm:opacity-72 dark:lg:opacity-80 transition-opacity duration-300"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#F5F3EF]/98 via-[#F5F3EF]/85 sm:via-[#F5F3EF]/70 via-55% sm:via-40% to-[#F5F3EF]/15 sm:to-transparent dark:from-[#0A0A0A] dark:via-[#0A0A0A]/82 dark:to-[#0A0A0A]/30" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#F5F3EF]/75 via-transparent to-[#F5F3EF]/20 dark:from-[#0A0A0A] dark:via-transparent dark:to-[#0A0A0A]/65" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#F5F3EF]/98 via-[#F5F3EF]/84 sm:via-[#F5F3EF]/66 via-55% sm:via-42% to-[#F5F3EF]/10 sm:to-transparent dark:from-[#0D0A0A] dark:via-[#140B0B]/78 dark:via-48% dark:to-[#0D0A0A]/22" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#F5F3EF]/80 via-transparent to-[#F5F3EF]/25 dark:from-[#0D0A0A]/90 dark:via-transparent dark:to-[#0D0A0A]/60" />
+        {/* Restrained STROVYN Deep Burgundy Atmospheric Radial Depth */}
+        <div
+          aria-hidden="true"
+          className="hidden dark:block absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 68% 62% at 24% 44%, rgba(163, 25, 0, 0.24) 0%, rgba(92, 12, 8, 0.12) 45%, rgba(13, 10, 10, 0) 76%)',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="block dark:hidden absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 64% 58% at 20% 42%, rgba(163, 25, 0, 0.055) 0%, rgba(245, 243, 239, 0) 72%)',
+          }}
+        />
       </div>
 
       {/* Main Art-Directed Composition: Brand -> Headline -> Description -> Action */}
-      <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 my-auto py-10 sm:py-14">
+      <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 my-auto py-6 sm:py-8">
         <div className="max-w-3xl motion-safe:animate-[fadeIn_0.75s_cubic-bezier(0.25,1,0.5,1)_both]">
           {/* 1. Brand Moment */}
-          <div data-testid="hero-brand-moment" className="mb-8 sm:mb-10">
+          <div data-testid="hero-brand-moment" className="mb-4 sm:mb-5">
             <StrovynWordmark variant="hero" showSublabel />
           </div>
 
           {/* 2. Art-Directed 3-Line Editorial Headline */}
-          <div className="border-l-2 border-[#CC0000]/80 pl-4 sm:pl-6 mb-6 sm:mb-7">
-            <h1
-              data-testid="hero-headline"
-              className="font-display uppercase flex flex-col items-start gap-y-1.5 sm:gap-y-2 select-none"
-            >
-              <span className="block text-[clamp(1.65rem,4.2vw,2.85rem)] leading-[1.0] tracking-[0.04em] text-[#20211F] dark:text-[#F5F3EF]">
-                A NEW
-              </span>
-              <span className="block text-[clamp(2.15rem,5.8vw,4rem)] leading-[0.96] tracking-[0.02em] text-outline-hero">
-                STANDARD
-              </span>
-              <span className="block text-[clamp(1.75rem,4.6vw,3.15rem)] leading-[1.0] tracking-[0.02em] text-[#20211F] dark:text-[#F5F3EF]">
-                IN EVERY <span className="text-[#CC0000]">STROKE.</span>
-              </span>
-            </h1>
-          </div>
+          <h1
+            data-testid="hero-headline"
+            className="font-display uppercase flex flex-col items-start gap-y-1 sm:gap-y-1.5 select-none mb-4 sm:mb-5"
+          >
+            <span className="block text-[clamp(1.85rem,4.3vw,3rem)] leading-[0.98] tracking-[0.03em] text-[#20211F] dark:text-[#F5F3EF]">
+              A NEW
+            </span>
+            <span className="block text-[clamp(2.45rem,6.2vw,4.25rem)] leading-[0.93] tracking-[0.02em] text-outline-hero">
+              STANDARD
+            </span>
+            <span className="block text-[clamp(1.95rem,4.8vw,3.25rem)] leading-[0.98] tracking-[0.02em] text-[#20211F] dark:text-[#F5F3EF]">
+              IN EVERY <span className="text-[#CC0000]">STROKE.</span>
+            </span>
+          </h1>
 
           {/* 3. Refined Supporting Copy */}
-          <p className="font-sans text-[15px] sm:text-base text-[#67645F] dark:text-zinc-300/95 max-w-lg leading-[1.7] mb-8 sm:mb-9">
-            Interior, exterior, heritage and commercial painting across Adelaide &mdash;
+          <p className="font-sans text-[15px] sm:text-base text-[#67645F] dark:text-zinc-300/95 max-w-lg leading-[1.68] mb-6 sm:mb-7">
+            Interior, exterior, heritage and commercial painting across Adelaide,
             delivered with patient preparation, trade-grade coatings and clean execution.
           </p>
 
           {/* 4. Primary & Secondary Actions */}
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3.5 sm:gap-4">
             <Link
               href={quoteHref}
               className="group inline-flex items-center gap-2.5 rounded-full bg-[#CC0000] hover:bg-[#20211F] dark:hover:bg-white text-white dark:hover:text-[#0A0A0A] px-7 py-3.5 font-mono text-xs uppercase tracking-[0.18em] transition-all duration-200 active:scale-[0.98]"
@@ -98,15 +113,15 @@ export const Hero: React.FC<HeroProps> = ({
       </div>
 
       {/* Bottom Trust & Scroll Strip */}
-      <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-black/10 dark:border-white/15 pt-5 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-[#67645F] dark:text-zinc-400">
-          <div className="flex flex-wrap items-center gap-5 sm:gap-8">
+      <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-black/10 dark:border-white/15 pt-4 sm:pt-5 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.2em] sm:tracking-[0.22em] text-[#67645F] dark:text-zinc-400">
+          <div className="flex flex-wrap items-center gap-4 sm:gap-8">
             <span>SA Owned &amp; Operated</span>
             <span className="hidden sm:inline">Adelaide Metro &amp; Hills</span>
           </div>
           <a
             href="#services"
-            className="inline-flex items-center gap-2 text-[#20211F] dark:text-zinc-300 hover:text-[#CC0000] dark:hover:text-white transition-colors"
+            className="hidden sm:inline-flex items-center gap-2 text-[#20211F] dark:text-zinc-300 hover:text-[#CC0000] dark:hover:text-white transition-colors"
           >
             <span>Scroll</span>
             <span aria-hidden="true">&darr;</span>

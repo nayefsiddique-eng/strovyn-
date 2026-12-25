@@ -5,6 +5,7 @@ import {
   StaffAuthError,
 } from '@/lib/cms/staffAuth';
 import { sanitizeAdminRedirectPath } from '@/lib/cms/stage1Access';
+import { AdminWorkspaceShell } from '@/components/cms/AdminWorkspaceShell';
 import { AdminInsightsQueue } from '@/components/cms/AdminInsightsQueue';
 import {
   StaffAccessDeniedCard,
@@ -63,15 +64,17 @@ async function AuthenticatedInsightsGate({
     );
   }
 
+  const viewerIdentity = {
+    id: staff.id,
+    email: staff.email,
+    full_name: staff.full_name,
+    role: staff.role,
+  };
+
   return (
-    <AdminInsightsQueue
-      initialStaff={{
-        id: staff.id,
-        email: staff.email,
-        full_name: staff.full_name,
-        role: staff.role,
-      }}
-    />
+    <AdminWorkspaceShell staff={viewerIdentity} activeModule="articles">
+      <AdminInsightsQueue initialStaff={viewerIdentity} />
+    </AdminWorkspaceShell>
   );
 }
 

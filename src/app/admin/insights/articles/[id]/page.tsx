@@ -11,6 +11,7 @@ import {
 } from '@/lib/cms/staffAuth';
 import { sanitizeAdminRedirectPath } from '@/lib/cms/stage1Access';
 import { UuidParamSchema } from '@/lib/cms/validators';
+import { AdminWorkspaceShell } from '@/components/cms/AdminWorkspaceShell';
 import { AdminArticleEditor } from '@/components/cms/AdminArticleEditor';
 import {
   StaffAccessDeniedCard,
@@ -109,16 +110,20 @@ async function AuthenticatedArticleEditorContent({
     );
   }
 
+  const viewerIdentity = {
+    id: staff.id,
+    email: staff.email,
+    full_name: staff.full_name,
+    role: staff.role,
+  };
+
   return (
-    <AdminArticleEditor
-      initialStaff={{
-        id: staff.id,
-        email: staff.email,
-        full_name: staff.full_name,
-        role: staff.role,
-      }}
-      initialArticle={article}
-    />
+    <AdminWorkspaceShell staff={viewerIdentity} activeModule="articles">
+      <AdminArticleEditor
+        initialStaff={viewerIdentity}
+        initialArticle={article}
+      />
+    </AdminWorkspaceShell>
   );
 }
 

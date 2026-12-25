@@ -11,7 +11,7 @@ interface Props {
 }
 
 export async function generateStaticParams() {
-  return SERVICES_DATA.map((service) => ({
+  return SERVICES_DATA.filter((s) => s.slug !== 'roof-painting-adelaide').map((service) => ({
     slug: service.slug,
   }));
 }
@@ -241,6 +241,16 @@ export default async function ServiceDetailPage({ params }: Props) {
                   </li>
                 ))}
               </ul>
+              {service.slug === 'exterior-facade-restoration' && (
+                <div className="mt-4 pt-4 border-t border-white/15">
+                  <Link
+                    href="/services/roof-painting-adelaide"
+                    className="text-xs text-bronze-light hover:text-white underline underline-offset-4 block"
+                  >
+                    Pairing facade painting with your roof? Explore Roof Painting Adelaide &rarr;
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
         </div>

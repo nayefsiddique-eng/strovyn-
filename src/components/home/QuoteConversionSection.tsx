@@ -15,7 +15,10 @@ export const QuoteConversionSection: React.FC = () => {
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [projectLocation, setProjectLocation] = useState('');
-  const [serviceRequired, setServiceRequired] = useState('Interior Precision Painting');
+  const [serviceRequired, setServiceRequired] = useState('Interior Residential Painting');
+  const [roofType, setRoofType] = useState<'Concrete Tile' | 'Terracotta Tile' | 'Corrugated / Metal (Colorbond)' | 'Not Sure'>('Concrete Tile');
+  const [roofStoreys, setRoofStoreys] = useState<'1' | '2' | '3'>('1');
+  const [roofColour, setRoofColour] = useState('Monument');
   const [propertyType, setPropertyType] = useState('Residential Villa / Home');
   const [preferredTimeframe, setPreferredTimeframe] = useState('Within 1 month');
   const [visitDate, setVisitDate] = useState('');
@@ -76,8 +79,17 @@ export const QuoteConversionSection: React.FC = () => {
     const visitSummary = visitDate
       ? `Site visit requested (subject to confirmation): ${visitDate} (${visitWindow})`
       : '';
+    const isRoofService = serviceRequired === 'Roof Painting (Tile & Metal)';
+    const roofScopeDetails = isRoofService
+      ? [
+          `Roof type: ${roofType}`,
+          `Storeys: ${roofStoreys === '3' ? '3+ / Split-level' : `${roofStoreys} storey`}`,
+          `Preferred roof colour: ${roofColour}`,
+        ].join(' | ')
+      : '';
     const fullDescriptionParts = [
       description.trim() || `${serviceRequired} enquiry for ${projectLocation.trim()}.`,
+      roofScopeDetails,
       `Preferred timeframe: ${preferredTimeframe}`,
       visitSummary,
     ].filter(Boolean);
@@ -103,6 +115,7 @@ export const QuoteConversionSection: React.FC = () => {
           projectLocation: projectLocation.trim(),
           serviceRequired,
           propertyType,
+          ...(isRoofService ? { storeys: Number(roofStoreys) } : {}),
           preferredContact,
           leadSource: 'homepage_smart_quote',
           siteVisitRequested: Boolean(visitDate),
@@ -293,10 +306,71 @@ export const QuoteConversionSection: React.FC = () => {
                       >
                         <option value="Interior Residential Painting">Interior Residential Painting</option>
                         <option value="Exterior House & Facade Painting">Exterior House &amp; Building Painting</option>
+                        <option value="Roof Painting (Tile & Metal)">Roof Painting (Tile &amp; Metal)</option>
                         <option value="Surface Preparation & Repainting">Surface Preparation &amp; Repainting</option>
                         <option value="Commercial & Heritage Painting">Heritage &amp; Commercial Painting</option>
                       </select>
                     </div>
+                    {serviceRequired === 'Roof Painting (Tile & Metal)' && (
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 bg-[#FAF8F4] dark:bg-[#0A0A0A] border border-black/10 dark:border-white/10">
+                        <div>
+                          <label htmlFor="quote-step1-roof-type" className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#67645F] dark:text-zinc-400 mb-1.5">
+                            Roof Type
+                          </label>
+                          <select
+                            id="quote-step1-roof-type"
+                            value={roofType}
+                            onChange={(e) =>
+                              setRoofType(
+                                e.target.value as 'Concrete Tile' | 'Terracotta Tile' | 'Corrugated / Metal (Colorbond)' | 'Not Sure'
+                              )
+                            }
+                            className="w-full bg-white dark:bg-[#141414] border border-black/15 dark:border-white/15 px-2.5 py-2 text-xs text-[#20211F] dark:text-white focus:outline-none focus:border-[#CC0000]"
+                          >
+                            <option value="Concrete Tile">Concrete Tile</option>
+                            <option value="Terracotta Tile">Terracotta Tile</option>
+                            <option value="Corrugated / Metal (Colorbond)">Metal / Colorbond</option>
+                            <option value="Not Sure">Not Sure</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label htmlFor="quote-step1-roof-storeys" className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#67645F] dark:text-zinc-400 mb-1.5">
+                            Storeys
+                          </label>
+                          <select
+                            id="quote-step1-roof-storeys"
+                            value={roofStoreys}
+                            onChange={(e) => setRoofStoreys(e.target.value as '1' | '2' | '3')}
+                            className="w-full bg-white dark:bg-[#141414] border border-black/15 dark:border-white/15 px-2.5 py-2 text-xs text-[#20211F] dark:text-white focus:outline-none focus:border-[#CC0000]"
+                          >
+                            <option value="1">Single Storey (1)</option>
+                            <option value="2">Two Storeys (2)</option>
+                            <option value="3">3+ / Split-Level</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label htmlFor="quote-step1-roof-colour" className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#67645F] dark:text-zinc-400 mb-1.5">
+                            Roof Colour
+                          </label>
+                          <select
+                            id="quote-step1-roof-colour"
+                            value={roofColour}
+                            onChange={(e) => setRoofColour(e.target.value)}
+                            className="w-full bg-white dark:bg-[#141414] border border-black/15 dark:border-white/15 px-2.5 py-2 text-xs text-[#20211F] dark:text-white focus:outline-none focus:border-[#CC0000]"
+                          >
+                            <option value="Monument">Monument</option>
+                            <option value="Basalt">Basalt</option>
+                            <option value="Woodland Grey">Woodland Grey</option>
+                            <option value="Surfmist">Surfmist</option>
+                            <option value="Shale Grey">Shale Grey</option>
+                            <option value="Manor Red">Manor Red</option>
+                            <option value="Jasper">Jasper</option>
+                            <option value="Night Sky">Night Sky</option>
+                            <option value="Undecided / Advice Wanted">Undecided / Need Advice</option>
+                          </select>
+                        </div>
+                      </div>
+                    )}
                     <div>
                       <label htmlFor="quote-step1-property" className="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#67645F] dark:text-zinc-400 mb-2">
                         Property Type

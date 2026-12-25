@@ -97,6 +97,65 @@ export const ARCHITECTURAL_WHEEL_COLOURS: WheelColour[] = [
   },
 ];
 
+export const ROOF_WHEEL_COLOURS: WheelColour[] = [
+  {
+    id: 'roof-monument',
+    name: 'Monument',
+    hex: '#363837',
+    family: 'Roof Coatings',
+    description: 'Deep charcoal satin roof membrane suited to contemporary render and stone.',
+  },
+  {
+    id: 'roof-basalt',
+    name: 'Basalt',
+    hex: '#5B5F5E',
+    family: 'Roof Coatings',
+    description: 'Balanced volcanic mid-grey harmonising with brick, timber and neutral facades.',
+  },
+  {
+    id: 'roof-woodland-grey',
+    name: 'Woodland Grey',
+    hex: '#4B4E46',
+    family: 'Roof Coatings',
+    description: 'Muted bushland grey-green tailored to Adelaide Hills and leafy surrounds.',
+  },
+  {
+    id: 'roof-surfmist',
+    name: 'Surfmist',
+    hex: '#D5D7D2',
+    family: 'Roof Coatings',
+    description: 'Light coastal off-white reflecting summer solar load across bright elevations.',
+  },
+  {
+    id: 'roof-shale-grey',
+    name: 'Shale Grey',
+    hex: '#BDBFB8',
+    family: 'Roof Coatings',
+    description: 'Soft silvered mid-light grey pairing cleanly with crisp white fascia and trim.',
+  },
+  {
+    id: 'roof-manor-red',
+    name: 'Manor Red',
+    hex: '#5E2823',
+    family: 'Roof Coatings',
+    description: 'Rich heritage red calibrated for character bungalows, villas and sandstone.',
+  },
+  {
+    id: 'roof-jasper',
+    name: 'Jasper',
+    hex: '#6C6255',
+    family: 'Roof Coatings',
+    description: 'Warm earthy brown-grey complementing clay brick, mortar and sandstone tones.',
+  },
+  {
+    id: 'roof-night-sky',
+    name: 'Night Sky',
+    hex: '#22252A',
+    family: 'Roof Coatings',
+    description: 'Crisp near-black accent finish engineered for sharp dark contemporary rooflines.',
+  },
+];
+
 function polarToCartesian(cx: number, cy: number, radius: number, angleDeg: number) {
   const rad = ((angleDeg - 90) * Math.PI) / 180;
   return {

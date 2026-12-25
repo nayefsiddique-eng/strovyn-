@@ -380,10 +380,10 @@ export function AdminArticleEditor({
     : null;
 
   return (
-    <main className="w-full min-h-screen bg-ivory text-charcoal pt-24 pb-24">
+    <div className="space-y-6">
       {/* Sticky Top Action & Concurrency Bar */}
-      <div className="sticky top-16 sm:top-20 z-30 bg-white/95 backdrop-blur border-b border-warm-grey/60 px-4 sm:px-6 lg:px-10 py-3.5">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div className="sticky top-20 sm:top-24 z-20 bg-white/95 backdrop-blur border border-warm-grey/60 px-4 sm:px-5 py-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href="/admin/insights"
@@ -462,7 +462,7 @@ export function AdminArticleEditor({
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pt-8 space-y-6">
+      <div className="space-y-6">
         {/* Session Expired Non-Destructive Warning */}
         {sessionExpiredBanner && (
           <div
@@ -983,6 +983,6 @@ export function AdminArticleEditor({
           setSessionExpiredBanner(true);
         }}
       />
-    </main>
+    </div>
   );
 }

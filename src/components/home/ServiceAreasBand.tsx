@@ -21,7 +21,7 @@ export const ServiceAreasBand: React.FC = () => {
     <section
       id="areas"
       aria-label="South Australia Service Areas"
-      className="w-full bg-[#CC0000] text-white py-20 sm:py-28 border-b border-white/10"
+      className="w-full bg-gradient-to-br from-[#7E0D06] via-[#A31900] to-[#C20A04] text-white py-20 sm:py-28 border-b border-white/10"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-3 mb-5">

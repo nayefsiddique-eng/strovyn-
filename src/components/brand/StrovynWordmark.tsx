@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { cn } from '@/lib/utils';
 
 export interface StrovynWordmarkProps {
@@ -7,25 +7,35 @@ export interface StrovynWordmarkProps {
   className?: string;
 }
 
+// Authentic vector contours extracted directly from STROVYN's condensed display wordmark (543x124 bounds)
+const STROVYN_LETTER_PATHS =
+  'M36.33,1.66C33.25,1.68,30.05,1.83,27,2.33C24.55,2.72,22.09,3.48,19.76,4.33C17.88,5.03,15.96,5.90,14.28,7C12.42,8.22,10.60,9.69,9.11,11.33C7.51,13.08,6.14,15.14,5,17.21C4.11,18.82,3.47,20.64,3,22.43C2.44,24.56,2.05,26.81,1.90,29C1.67,32.40,1.59,35.93,1.86,39.33C2.07,42.10,2.37,45.01,3.33,47.61C4.53,50.85,6.24,54.05,8.33,56.80C10.15,59.19,12.58,61.19,15,62.97L36.34,77.33C37.99,78.54,39.44,80.21,40.67,81.75C41.25,82.49,41.65,83.42,41.90,84.33C42.28,85.73,42.58,87.22,42.56,88.67C42.54,90.88,41.98,93.67,41.78,95.33L40.08,97.67C39.48,97.89,38.51,98.44,37.67,98.56C36.69,98.70,35.61,98.73,34.67,98.44C33.51,98.08,32.27,97.11,31.46,96.67C31.08,95.67,30.09,94.07,29.92,92.67C29.52,89.29,29.80,84.05,29.64,81.33C29.62,80.97,29.30,80.58,29.19,80.33L28,79.93L2.33,80.04L1.28,81.67C1.27,84.25,1.08,88.59,1.24,92C1.35,94.43,1.57,96.95,2.10,99.33C2.58,101.49,3.31,103.68,4.28,105.67C5.31,107.78,6.66,109.83,8.13,111.67C9.14,112.93,10.42,114.05,11.73,115C13.37,116.18,15.15,117.29,17,118.10C19.44,119.16,22.08,119.99,24.67,120.65C26.61,121.14,28.67,121.43,30.67,121.57C33.74,121.80,36.92,121.90,40,121.77C42.33,121.68,44.72,121.39,47,120.91C49.36,120.40,51.79,119.74,54,118.76C56.33,117.73,58.65,116.41,60.67,114.84C62.54,113.38,64.25,111.57,65.67,109.67C66.94,107.96,67.96,105.98,68.73,104C69.67,101.55,70.29,98.25,70.81,96.33L70.88,80.67C70.32,78.43,69.58,74.58,68.67,71.72C68.22,70.31,67.52,68.93,66.73,67.67C65.86,66.26,64.83,64.88,63.67,63.69C61.79,61.78,59.77,59.88,57.59,58.33L37,44.72C35.31,43.53,33.58,42.19,32.33,40.55C31.34,39.24,30.58,37.62,30.36,36C30.03,33.49,30.62,30.25,30.70,28.33L32.33,25.77L34.67,24.56L37.67,24.66L40.32,26.33C40.70,27.25,41.66,28.70,41.81,30C42.18,33.08,41.96,37.75,42.01,40.33L43.67,41.33L69,41.17L70.04,39.67C70.05,37.92,70.21,34.97,70.09,32.67C69.95,30.02,69.73,27.28,69.27,24.67C68.93,22.74,68.42,20.77,67.67,18.97C66.89,17.09,65.85,15.24,64.67,13.59C63.52,11.98,62.13,10.47,60.67,9.15C59.37,7.98,57.87,6.94,56.33,6.10C54.77,5.24,53.04,4.56,51.33,4.03C48.96,3.28,46.46,2.63,44,2.24C41.49,1.85,38.87,1.65,36.33,1.66Z M260.67,1.66C257.01,1.91,253.20,2.28,249.67,3.28C246.75,4.10,243.89,5.51,241.33,7.12C239.12,8.53,236.95,10.27,235.33,12.33C233.27,14.94,231.69,18.04,230.33,21.07C229.56,22.81,229.22,24.79,228.91,26.67C228.53,28.96,228.28,31.35,228.25,33.67L228.35,91.33C228.42,94.24,229.14,97.19,229.87,100C230.42,102.16,231.22,104.34,232.22,106.33C233.04,107.97,234.16,109.51,235.33,110.92C236.52,112.34,237.86,113.74,239.33,114.86C240.95,116.09,242.80,117.11,244.63,118C246.33,118.84,248.15,119.63,250,120.08C253.14,120.84,256.45,121.39,259.67,121.67C262.41,121.91,265.26,121.88,268,121.63C271.22,121.34,274.59,121.04,277.67,120.03C280.69,119.05,283.60,117.43,286.25,115.67C288.29,114.31,290.11,112.51,291.73,110.67C292.94,109.29,293.89,107.62,294.75,106C295.52,104.57,296.30,103.04,296.67,101.46C297.49,97.94,298.41,93.83,298.51,90L298.54,33.33C298.52,31.12,298.27,28.83,297.82,26.67C297.32,24.25,296.66,21.76,295.67,19.50C294.67,17.22,293.29,15.02,291.84,13C290.78,11.53,289.51,10.13,288.10,9C286.24,7.50,284.14,6.17,282,5.09C280.34,4.25,278.47,3.70,276.67,3.25C274.28,2.65,271.78,2.16,269.33,1.91C266.49,1.63,263.52,1.46,260.67,1.66Z M77.33,3.65L76.33,3.93L75.89,5.33L76.06,27.33L77.67,27.91L93,27.96L94.26,29.33L94.52,118.67L96,119.86L122.14,119.67L122.99,118.67C123.03,118.17,123.15,117.33,123.15,116.67C123.19,96.94,123.18,50.92,123.18,29L124.67,27.95L140.33,27.98L141.39,27.33L141.67,4.65L140.33,3.54L77.33,3.65Z M150.67,3.62L149.71,4.33C149.63,4.75,149.41,5.44,149.41,6C149.42,31.23,149.68,90.75,149.76,119L150.67,119.72C151.33,119.76,152.45,119.90,153.33,119.88C159.27,119.79,171.58,119.45,177.67,119.31L178.24,78L178.67,77.23C179.25,77.18,180.23,77.02,181,77.01C181.55,77.01,182.25,77.15,182.67,77.20C182.92,77.75,183.47,78.64,183.67,79.41C186.01,88.68,190.92,109.33,193.33,119.31L195,119.88L221.67,119.66L222.40,118.67C222.36,118.33,222.35,117.76,222.23,117.33C219.41,106.77,212.74,82.33,209.58,70.67C211.19,68.61,214.14,65.31,216,62.45C216.93,61.01,217.52,59.31,218.02,57.67C218.58,55.84,219.01,53.90,219.19,52C219.56,48.19,219.70,44.19,219.69,40.33C219.69,36.59,219.55,32.72,219.16,29C218.96,27.10,218.47,25.16,217.91,23.33C217.32,21.39,216.66,19.38,215.67,17.61C214.61,15.72,213.23,13.93,211.78,12.33C210.69,11.13,209.37,10.05,208,9.16C206.12,7.94,204.09,6.81,202,5.99C199.88,5.16,197.58,4.57,195.33,4.21C192.39,3.74,189.31,3.53,186.33,3.49C176.51,3.36,159.58,3.59,150.67,3.62Z M302.67,3.62L301.99,4.33C301.98,4.75,301.88,5.46,301.97,6L305.26,24.33C310.10,49.12,319.29,95.08,323.97,118.67L326,119.88L356.95,119.67C357.20,119.33,357.78,118.86,357.95,118.33C358.41,116.94,358.69,114.99,359,113.33C363.78,88.25,374.50,31.57,379.67,4.32L378,3.52L353.33,3.50L350.56,4.33L341.67,76.06L340.67,77.83L331.36,4.33L330,3.55L302.67,3.62Z M384.67,3.57L383.99,4.33C384.06,4.83,384.04,5.70,384.24,6.33C389.51,22.91,402.01,61.33,407.93,79.67L408.33,118.87L410.67,119.86L435.67,119.64L436.60,118.67C436.65,118.25,436.79,117.55,436.79,117C436.87,108.42,436.92,89,436.96,79.67L460.88,4.33L459,3.63C453.17,3.60,441.46,3.49,435.67,3.50C434.68,3.50,433.42,3.61,432.67,3.65L431.71,4.33L423.58,45.33L422.67,46.73L413.67,4.16L411,3.54L384.67,3.57Z M468.67,3.61L467.33,4.63C467.29,5.30,467.16,6.44,467.16,7.33C467.23,32.50,467.51,91.08,467.62,119L468.67,119.73C469.33,119.76,470.45,119.85,471.33,119.85C476.47,119.85,486.83,119.79,492,119.77L493.80,119C493.80,105.42,493.68,77.21,493.80,64.67C493.81,63.76,494.20,62.65,494.33,61.98L514.44,119L516.67,119.83L541.33,119.39C541.49,118.29,541.94,116.46,541.94,115C541.98,89.69,541.60,32,541.48,4.33C541.11,4.16,540.54,3.69,540,3.66C537.11,3.49,532.18,3.55,528.33,3.55C524.59,3.54,519.79,3.47,517,3.65C516.50,3.68,516,4.18,515.67,4.35L515.33,57C514.07,53.91,511.78,48.80,510.28,44.67C506.09,33.08,499.79,14.42,496.29,4.33L494.33,3.54L468.67,3.61Z M261.78,25.67L265.33,25.51L267.67,26.85C268,27.39,268.73,28.21,269,29C269.42,30.27,269.70,31.66,269.72,33C269.88,46.71,269.72,76.75,269.73,91.33L267.67,96.12L263.33,97.64L259.33,96.61C258.88,95.95,257.93,94.96,257.50,94C257.14,93.18,257.02,92.23,257.02,91.33C256.93,77.62,257.08,46.58,257.10,31.67L258.48,27.67L261.78,25.67Z M179.56,26.33C180.80,26.27,182.77,26.21,184.33,26.42C185.28,26.55,186.29,26.80,187.09,27.33C188.10,28.02,189.02,28.96,189.66,30C190.20,30.88,190.32,32.25,190.54,33L190.41,48.33L188.67,52.04C187.83,52.52,186.57,53.66,185.33,53.96C183.51,54.40,181.08,54.14,179.67,54.20L178.23,53.33L178.21,28L178.67,26.70C178.89,26.61,179.24,26.35,179.56,26.33Z';
+
 export const StrovynWordmark: React.FC<StrovynWordmarkProps> = ({
   variant = 'header',
   showSublabel = false,
   className,
 }) => {
+  const rawId = useId();
+  const safeId = rawId.replace(/[^a-zA-Z0-9_-]/g, '');
+
   if (variant === 'hero') {
     return (
       <div className={cn('inline-flex flex-col items-start select-none', className)}>
-        <span className="font-display uppercase text-[clamp(3.25rem,11.5vw,7.75rem)] leading-[0.9] tracking-[0.03em] text-[#20211F] dark:text-white transition-colors duration-200">
-          STROVYN
-        </span>
-        <div className="mt-3.5 sm:mt-4 flex items-center gap-3.5 w-full">
-          <span className="w-14 sm:w-20 h-[2px] bg-[#CC0000] shrink-0" aria-hidden="true" />
-          {showSublabel && (
-            <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.28em] text-[#67645F] dark:text-zinc-300 transition-colors duration-200">
-              PAINTING CO. &middot; ADELAIDE &amp; SOUTH AUSTRALIA
-            </span>
-          )}
-        </div>
+        <svg
+          viewBox="1 1 541 121"
+          role="img"
+          aria-label="Strovyn Painting Co."
+          className="block w-[174px] sm:w-[206px] lg:w-[232px] h-auto text-[#20211F] dark:text-[#F5F3EF] transition-colors duration-200"
+        >
+          <path fill="currentColor" fillRule="evenodd" d={STROVYN_LETTER_PATHS} />
+        </svg>
+        {showSublabel && (
+          <div className="mt-2 sm:mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[9.5px] sm:text-[10.5px] uppercase tracking-[0.22em] sm:tracking-[0.26em] text-[#67645F] dark:text-zinc-300/90 transition-colors duration-200">
+            <span>PAINTING CO.</span>
+            <span className="text-[#A31900] dark:text-[#D93829]">ADELAIDE &amp; SA</span>
+          </div>
+        )}
       </div>
     );
   }
@@ -33,14 +43,26 @@ export const StrovynWordmark: React.FC<StrovynWordmarkProps> = ({
   if (variant === 'footer') {
     return (
       <div className={cn('inline-flex flex-col items-start select-none', className)}>
-        <div className="inline-flex items-baseline gap-2">
-          <span className="font-display uppercase text-3xl sm:text-4xl leading-none tracking-[0.04em] text-[#20211F] dark:text-white transition-colors duration-200">
-            STROVYN
-          </span>
-          <span className="w-2 h-2 bg-[#CC0000] inline-block shrink-0" aria-hidden="true" />
-        </div>
+        <img
+          src="/images/logo/strovyn-logo-light.png"
+          alt="Strovyn Painting Co. — A New Standard In Innovation"
+          width={543}
+          height={177}
+          loading="lazy"
+          decoding="async"
+          className="block dark:hidden w-[152px] sm:w-[176px] h-auto"
+        />
+        <img
+          src="/images/logo/strovyn-logo-dark.png"
+          alt="Strovyn Painting Co. — A New Standard In Innovation"
+          width={543}
+          height={177}
+          loading="lazy"
+          decoding="async"
+          className="hidden dark:block w-[152px] sm:w-[176px] h-auto"
+        />
         {showSublabel && (
-          <span className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.26em] text-[#67645F] dark:text-zinc-400">
+          <span className="mt-2 font-mono text-[10px] uppercase tracking-[0.26em] text-[#67645F] dark:text-zinc-400">
             PAINTING CO.
           </span>
         )}
@@ -48,23 +70,44 @@ export const StrovynWordmark: React.FC<StrovynWordmarkProps> = ({
     );
   }
 
-  // Header & default compact lockup — untouched original 636x317 STROVYN artwork
+  // Header & mobile drawer knockout wordmark:
+  // Rich crimson-burgundy rectangular plate with true SVG <mask> transparent letter cutouts
+  // so the underlying website header background shines cleanly through every letterform.
+  const maskId = `strovyn-knockout-mask-${safeId}`;
+  const gradId = `strovyn-knockout-fill-${safeId}`;
+
   return (
-    <span
-      className={cn(
-        'inline-flex items-center select-none rounded-[2px] ring-1 ring-black/12 dark:ring-white/15 shadow-sm overflow-hidden',
-        className
-      )}
-    >
-      <img
-        src="/images/logo/strovyn-logo-header.png"
-        alt="Strovyn Painting Co. — A New Standard In Innovation"
-        width={636}
-        height={262}
-        loading="eager"
-        decoding="sync"
-        className="block w-[120px] min-[390px]:w-[132px] sm:w-[164px] lg:w-[156px] xl:w-[184px] 2xl:w-[196px] h-auto"
-      />
+    <span className={cn('inline-flex items-center select-none', className)}>
+      <svg
+        data-testid="strovyn-knockout-wordmark"
+        viewBox="0 0 615 186"
+        role="img"
+        aria-label="Strovyn Painting Co."
+        className="block w-[108px] min-[390px]:w-[120px] sm:w-[134px] lg:w-[136px] xl:w-[144px] h-auto"
+      >
+        <defs>
+          <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#CC0D06" />
+            <stop offset="55%" stopColor="#A61404" />
+            <stop offset="100%" stopColor="#890F05" />
+          </linearGradient>
+          <mask id={maskId}>
+            <rect x="0" y="0" width="615" height="186" fill="white" />
+            <g transform="translate(36, 31)">
+              <path fill="black" fillRule="evenodd" d={STROVYN_LETTER_PATHS} />
+            </g>
+          </mask>
+        </defs>
+        <rect
+          x="0"
+          y="0"
+          width="615"
+          height="186"
+          rx="4"
+          fill={`url(#${gradId})`}
+          mask={`url(#${maskId})`}
+        />
+      </svg>
     </span>
   );
 };

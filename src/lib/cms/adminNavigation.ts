@@ -4,6 +4,7 @@ export type AdminModuleId =
   | 'overview'
   | 'articles'
   | 'projects'
+  | 'featured-companies'
   | 'featured-connections'
   | 'testimonials'
   | 'careers'
@@ -57,6 +58,16 @@ export const ADMIN_NAVIGATION_ITEMS: readonly AdminNavItem[] = [
     status: 'live',
     phaseLabel: 'Phase B',
     description: 'Portfolio case studies, photo overrides, and before/after management.',
+    allowedRoles: ['editor', 'publisher', 'admin'],
+  },
+  {
+    id: 'featured-companies',
+    label: 'Manage Companies',
+    href: '/admin/companies',
+    group: 'core',
+    status: 'live',
+    phaseLabel: 'Homepage',
+    description: 'Trusted Companies carousel — add, edit, upload transparent logos, reorder, and toggle visibility.',
     allowedRoles: ['editor', 'publisher', 'admin'],
   },
   {

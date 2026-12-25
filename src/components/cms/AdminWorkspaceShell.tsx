@@ -5,12 +5,16 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   Briefcase,
+  Building2,
   Camera,
+  ChevronDown,
+  ChevronUp,
   FileText,
   FolderKanban,
   Inbox,
   LayoutDashboard,
   LogOut,
+  Menu,
   MessageSquareQuote,
   ShieldCheck,
   Sparkles,
@@ -33,6 +37,8 @@ function getModuleIcon(id: AdminModuleId) {
       return <FileText className="w-4 h-4" aria-hidden="true" />;
     case 'projects':
       return <FolderKanban className="w-4 h-4" aria-hidden="true" />;
+    case 'featured-companies':
+      return <Building2 className="w-4 h-4" aria-hidden="true" />;
     case 'featured-connections':
       return <Users className="w-4 h-4" aria-hidden="true" />;
     case 'testimonials':
@@ -66,6 +72,7 @@ export function AdminWorkspaceShell({
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [newPassword, setNewPassword] = useState('');
@@ -278,13 +285,79 @@ export function AdminWorkspaceShell({
           </div>
         )}
 
-        {/* Mobile Horizontal Module Nav */}
-        <nav
-          aria-label="Business CMS modules"
-          className="lg:hidden flex items-center gap-2 overflow-x-auto pb-3 mb-6"
-        >
-          {navItems.map((item) => renderNavLink(item, true))}
-        </nav>
+        {/* Mobile Collapsible Sidebar + Quick Module Strip */}
+        <div className="lg:hidden mb-6 space-y-2.5">
+          <div className="flex items-center justify-between gap-2 bg-white border border-warm-grey/60 px-3.5 py-2.5">
+            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-charcoal">
+              <Menu className="w-4 h-4 text-bronze" aria-hidden="true" />
+              <span>CMS Navigation &middot; {navItems.find((i) => i.id === activeModule)?.label || 'Overview'}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-cms-sidebar-panel"
+              className="inline-flex items-center gap-1 px-2.5 py-1 border border-warm-grey text-[10px] font-mono uppercase tracking-wider text-charcoal hover:border-charcoal cursor-pointer"
+            >
+              <span>{mobileMenuOpen ? 'Collapse' : 'Menu'}</span>
+              {mobileMenuOpen ? (
+                <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+
+          {mobileMenuOpen && (
+            <nav
+              id="mobile-cms-sidebar-panel"
+              aria-label="Business CMS mobile navigation"
+              className="bg-white border border-warm-grey/60 p-4 space-y-4"
+            >
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-bronze mb-2">
+                  Content &amp; Showcase
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                  {navItems
+                    .filter((i) => i.group === 'core')
+                    .map((item) => renderNavLink(item))}
+                </div>
+              </div>
+              {navItems.some((i) => i.group === 'submissions') && (
+                <div className="pt-3 border-t border-warm-grey/30">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-bronze mb-2">
+                    Client Submissions
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                    {navItems
+                      .filter((i) => i.group === 'submissions')
+                      .map((item) => renderNavLink(item))}
+                  </div>
+                </div>
+              )}
+              {navItems.some((i) => i.group === 'future') && (
+                <div className="pt-3 border-t border-warm-grey/30">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-bronze mb-2">
+                    Drafting Tools
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                    {navItems
+                      .filter((i) => i.group === 'future')
+                      .map((item) => renderNavLink(item))}
+                  </div>
+                </div>
+              )}
+            </nav>
+          )}
+
+          <nav
+            aria-label="Business CMS modules"
+            className="flex items-center gap-2 overflow-x-auto pb-1"
+          >
+            {navItems.map((item) => renderNavLink(item, true))}
+          </nav>
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Desktop Unified Navigation Sidebar */}

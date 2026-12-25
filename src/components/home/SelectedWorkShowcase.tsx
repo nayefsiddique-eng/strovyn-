@@ -31,6 +31,14 @@ const showcaseStudies = [
     image: '/images/architectural-paint-swatch.jpg',
     alt: 'Warm matte architectural paint finish sample under natural daylight',
   },
+  {
+    label: 'Conceptual Roof Study · Illustrative',
+    title: 'Monument & Heritage Roof Profiles',
+    subtitle: 'Illustrative Tile & Metal Coating Study',
+    image: '/images/roof/05-heritage-finished-roof.webp',
+    alt: 'Illustrative conceptual roof finish study of a heritage Adelaide residence with charcoal tiled roof',
+    href: '/services/roof-painting-adelaide',
+  },
 ];
 
 const ILLUSTRATIVE_RESIDENCE_STAGES: GalleryStageItem[] = [
@@ -213,34 +221,49 @@ export const SelectedWorkShowcase: React.FC<SelectedWorkShowcaseProps> = ({
           </div>
         </div>
 
-        {/* 3 Craft & Finish Specification Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
-          {showcaseStudies.map((item) => (
-            <div
-              key={item.title}
-              className="group relative aspect-[4/3] rounded-xl overflow-hidden border border-black/10 dark:border-white/10 bg-[#141414]"
-            >
-              <Image
-                src={item.image}
-                alt={item.alt}
-                fill
-                sizes="(max-width: 768px) 100vw, 33vw"
-                className="object-cover object-center transition-transform duration-700 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
-              <div className="absolute bottom-5 left-5 right-5">
-                <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#F43125] block mb-1">
-                  {item.label}
-                </span>
-                <h3 className="font-display uppercase text-2xl text-white tracking-tight">
-                  {item.title}
-                </h3>
-                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-300 mt-1">
-                  {item.subtitle}
-                </p>
+        {/* Craft & Illustrative Finish Specification Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+          {showcaseStudies.map((item) => {
+            const cardInner = (
+              <>
+                <Image
+                  src={item.image}
+                  alt={item.alt}
+                  fill
+                  sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                  className="object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
+                <div className="absolute bottom-5 left-5 right-5">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#F43125] block mb-1">
+                    {item.label}
+                  </span>
+                  <h3 className="font-display uppercase text-xl sm:text-2xl text-white tracking-tight">
+                    {item.title}
+                  </h3>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-300 mt-1">
+                    {item.subtitle}
+                  </p>
+                </div>
+              </>
+            );
+            return 'href' in item && item.href ? (
+              <Link
+                key={item.title}
+                href={item.href}
+                className="group relative aspect-[4/3] rounded-xl overflow-hidden border border-black/10 dark:border-white/10 hover:border-[#CC0000]/60 bg-[#141414] block"
+              >
+                {cardInner}
+              </Link>
+            ) : (
+              <div
+                key={item.title}
+                className="group relative aspect-[4/3] rounded-xl overflow-hidden border border-black/10 dark:border-white/10 bg-[#141414]"
+              >
+                {cardInner}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

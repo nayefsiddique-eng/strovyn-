@@ -12,6 +12,7 @@ export interface FooterProps {
 const servicesLinks = [
   { label: "Interior Painting", href: "/services/interior-architectural-painting" },
   { label: "Exterior Painting", href: "/services/exterior-facade-restoration" },
+  { label: "Roof Painting", href: "/services/roof-painting-adelaide" },
   { label: "Heritage Homes", href: "/services/historic-heritage-conservation" },
   { label: "Commercial Painting", href: "/services/commercial-hospitality-finishes" },
   { label: "All Services", href: "/services" },
@@ -51,7 +52,7 @@ export const Footer: React.FC<FooterProps> = ({ className }) => {
 
   return (
     <footer
-      className={`bg-[#ECE8E1] dark:bg-[#0A0A0A] text-[#20211F] dark:text-[#F5F3EF] border-t border-black/10 dark:border-white/10 font-sans transition-colors duration-200 ${
+      className={`bg-[#ECE8E1] dark:bg-[#0D0A0A] text-[#20211F] dark:text-[#F5F3EF] border-t border-black/10 dark:border-white/10 font-sans transition-colors duration-200 ${
         className || ""
       }`}
     >
