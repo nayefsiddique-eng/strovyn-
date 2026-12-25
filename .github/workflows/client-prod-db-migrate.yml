@@ -43,26 +43,34 @@ jobs:
 
       - name: Resolve working production PostgreSQL connection endpoint
         run: |
-          ENC_PW=$(node -e 'console.log(encodeURIComponent(process.env.SUPABASE_DB_PASSWORD || ""))')
-          if [ -z "$ENC_PW" ]; then echo "ERROR: Missing STROVYN_PROD_DB_PASSWORD"; exit 1; fi
+          CLEAN_PW=$(printf '%s' "$SUPABASE_DB_PASSWORD" | tr -d '\r\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
+          ENC_PW=$(node -e 'console.log(encodeURIComponent((process.env.SUPABASE_DB_PASSWORD || "").trim()))')
+          if [ -z "$CLEAN_PW" ]; then echo "ERROR: Missing STROVYN_PROD_DB_PASSWORD"; exit 1; fi
+          echo "::add-mask::$CLEAN_PW"
           echo "::add-mask::$ENC_PW"
 
           CANDIDATES=(
-            "postgresql://postgres.qktgxxbmdvmpyipltamo:${ENC_PW}@aws-1-ap-southeast-2.pooler.supabase.com:5432/postgres?sslmode=require"
-            "postgresql://postgres.qktgxxbmdvmpyipltamo:${ENC_PW}@aws-0-ap-southeast-2.pooler.supabase.com:5432/postgres?sslmode=require"
-            "postgresql://postgres:${ENC_PW}@db.qktgxxbmdvmpyipltamo.supabase.co:5432/postgres?sslmode=require"
+            "aws-1-ap-southeast-2.pooler.supabase.com|5432|postgres.qktgxxbmdvmpyipltamo"
+            "aws-0-ap-southeast-2.pooler.supabase.com|5432|postgres.qktgxxbmdvmpyipltamo"
+            "db.qktgxxbmdvmpyipltamo.supabase.co|5432|postgres"
           )
 
           FOUND_URL=""
-          for C in "${CANDIDATES[@]}"; do
-            echo "::add-mask::$C"
-            HOST=$(echo "$C" | sed -E 's|^.*@([^:/?]+).*|\1|')
-            if psql "$C" -c "SELECT 1;" >/dev/null 2>&1; then
-              echo "CONNECTED_ENDPOINT=$HOST"
-              FOUND_URL="$C"
+          for SPEC in "${CANDIDATES[@]}"; do
+            IFS='|' read -r HOST PORT PGUSER <<< "$SPEC"
+            URI="postgresql://${PGUSER}:${ENC_PW}@${HOST}:${PORT}/postgres?sslmode=require"
+            echo "::add-mask::$URI"
+            set +e
+            ERR_OUT=$(PGPASSWORD="$CLEAN_PW" PGSSLMODE=require psql -h "$HOST" -p "$PORT" -U "$PGUSER" -d postgres -c "SELECT 1;" 2>&1)
+            RC=$?
+            set -e
+            if [ $RC -eq 0 ]; then
+              echo "CONNECTED_ENDPOINT=$HOST:$PORT ($PGUSER)"
+              FOUND_URL="$URI"
               break
             else
-              echo "ENDPOINT_UNREACHABLE_OR_REJECTED=$HOST"
+              SAFE_ERR=$(printf '%s' "$ERR_OUT" | tr '\r\n' ' ' | sed -E 's/:[^:@/]+@/:***@/g' | head -c 180)
+              echo "ENDPOINT_UNREACHABLE_OR_REJECTED=$HOST:$PORT | ERR=$SAFE_ERR"
             fi
           done
 
@@ -133,14 +141,19 @@ jobs:
             SELECT table_name
             FROM information_schema.tables
             WHERE table_schema = 'public'
-              AND table_name IN ('featured_connections', 'featured_connections_audit_log', 'quote_requests', 'projects', 'articles', 'testimonials', 'job_openings', 'public_liability_insurance')
+              AND table_name IN ('featured_companies', 'featured_companies_audit_log', 'featured_connections', 'featured_connections_audit_log', 'quote_requests', 'projects', 'articles', 'testimonials', 'job_openings', 'public_liability_insurance')
             ORDER BY table_name;
           "
           psql "$DB_URL" -c "
             SELECT tablename, rowsecurity
             FROM pg_tables
             WHERE schemaname = 'public'
-              AND tablename IN ('featured_connections', 'featured_connections_audit_log', 'quote_requests', 'staff_users')
+              AND tablename IN ('featured_companies', 'featured_companies_audit_log', 'featured_connections', 'featured_connections_audit_log', 'quote_requests', 'staff_users')
             ORDER BY tablename;
+          "
+          psql "$DB_URL" -c "
+            SELECT id, name, is_visible, sort_order
+            FROM public.featured_companies
+            ORDER BY sort_order ASC;
           "
           echo "PROD_DB_BACKUP_AND_MIGRATIONS_OK=True"
